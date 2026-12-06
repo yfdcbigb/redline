@@ -1,0 +1,13 @@
+# secrets: never commit
+secrets/
+*.mnemonic
+*.key
+.env
+.env.*
+*.pem
+
+# local toolchain, keybase (public devtest key only) and logs
+.tools/
+*.formatted
+*.log
+BRIEF-*.md
