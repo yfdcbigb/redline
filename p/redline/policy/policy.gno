@@ -349,3 +349,89 @@ type parseError struct{ msg string }
 func (e parseError) Error() string { return "policy: " + e.msg }
 
 func perr(m string) error { return parseError{m} }
+
+// ---- introspection (for UIs)
+
+// Check is one rule of a policy evaluated on a merge request.
+type Check struct {
+	Rule   string // what the rule requires, e.g. "2 of 3 reviewers approve"
+	OK     bool
+	Detail string // current state, e.g. "1 of 2 required approvals", "until block 130 (5 more blocks)"
+}
+
+// Explain evaluates every rule of p on v, in order, without stopping at
+// the first failure (CanMerge does). Timelocks report the block (or unix
+// time) at which they open; AllOf and Timelock are flattened.
+func Explain(p Policy, v MRView) []Check {
+	switch q := p.(type) {
+	case ownerOnly:
+		ok, why := q.CanMerge(v)
+		if ok {
+			why = "the owner presses Merge"
+		}
+		return []Check{{Rule: "only the owner " + q.owner.String() + " merges", OK: ok, Detail: why}}
+	case nOfM:
+		ok, why := q.CanMerge(v)
+		return []Check{{Rule: strconv.Itoa(q.n) + " of " + strconv.Itoa(len(q.reviewers)) + " reviewers approve, none rejects",
+			OK: ok, Detail: why}}
+	case unanimous:
+		ok, why := q.CanMerge(v)
+		return []Check{{Rule: "all " + strconv.Itoa(len(q.reviewers)) + " reviewers approve", OK: ok, Detail: why}}
+	case timelock:
+		var c Check
+		if q.seconds {
+			at := v.OpenedTime + q.wait
+			c = Check{Rule: "wait " + strconv.FormatInt(q.wait, 10) + " seconds after the last change", OK: v.NowTime >= at}
+			if c.OK {
+				c.Detail = "opened at unix time " + strconv.FormatInt(at, 10)
+			} else {
+				c.Detail = "until unix time " + strconv.FormatInt(at, 10) + " (" + strconv.FormatInt(at-v.NowTime, 10) + " more seconds)"
+			}
+		} else {
+			at := v.OpenedAt + q.wait
+			c = Check{Rule: "wait " + strconv.FormatInt(q.wait, 10) + " blocks after the last change", OK: v.Now >= at}
+			if c.OK {
+				c.Detail = "opened at block " + strconv.FormatInt(at, 10)
+			} else {
+				c.Detail = "until block " + strconv.FormatInt(at, 10) + " (" + strconv.FormatInt(at-v.Now, 10) + " more blocks)"
+			}
+		}
+		return append([]Check{c}, Explain(q.inner, v)...)
+	case allOf:
+		var out []Check
+		for _, s := range q.ps {
+			out = append(out, Explain(s, v)...)
+		}
+		return out
+	}
+	ok, why := p.CanMerge(v)
+	return []Check{{Rule: p.String(), OK: ok, Detail: why}}
+}
+
+// Reviewers lists the addresses whose reviews count under p, in policy
+// order without duplicates (nil for a policy type it does not know).
+func Reviewers(p Policy) []address {
+	var out reviewerSet
+	add := func(as []address) {
+		for _, a := range as {
+			if !out.has(a) {
+				out = append(out, a)
+			}
+		}
+	}
+	switch q := p.(type) {
+	case ownerOnly:
+		add([]address{q.owner})
+	case nOfM:
+		add(q.reviewers)
+	case unanimous:
+		add(q.reviewers)
+	case timelock:
+		add(Reviewers(q.inner))
+	case allOf:
+		for _, s := range q.ps {
+			add(Reviewers(s))
+		}
+	}
+	return []address(out)
+}

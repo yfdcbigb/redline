@@ -140,3 +140,59 @@ func TestParse(t *testing.T) {
 		}
 	}
 }
+
+func TestExplain(t *testing.T) {
+	p, err := Parse("allof:timelock:10:nofm:2:"+alice.String()+","+bob.String()+","+carol.String()+"|owner", owner)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v := MRView{Merger: owner, Approvals: []address{alice}, OpenedAt: 120, Now: 125}
+	cs := Explain(p, v)
+	if len(cs) != 3 {
+		t.Fatalf("want 3 checks, got %d", len(cs))
+	}
+	want := []struct {
+		ok     bool
+		rule   string
+		detail string
+	}{
+		{false, "wait 10 blocks after the last change", "until block 130 (5 more blocks)"},
+		{false, "2 of 3 reviewers approve, none rejects", "1 of 2 required approvals"},
+		{true, "only the owner " + owner.String() + " merges", "the owner presses Merge"},
+	}
+	for i, w := range want {
+		if cs[i].OK != w.ok || cs[i].Rule != w.rule || cs[i].Detail != w.detail {
+			t.Errorf("check %d = %+v, want %+v", i, cs[i], w)
+		}
+	}
+	v.Now, v.Approvals = 130, []address{alice, bob}
+	for i, c := range Explain(p, v) {
+		if !c.OK {
+			t.Errorf("check %d still failing: %+v", i, c)
+		}
+	}
+	if d := Explain(p, v)[0].Detail; d != "opened at block 130" {
+		t.Errorf("timelock detail %q", d)
+	}
+	s := Explain(TimelockSeconds(60, Unanimous([]address{dave})), MRView{OpenedTime: 1000, NowTime: 1015})
+	if s[0].OK || s[0].Detail != "until unix time 1060 (45 more seconds)" || s[1].Detail != "0 of 1 reviewers approved (unanimous)" {
+		t.Errorf("seconds: %+v", s)
+	}
+}
+
+func TestReviewers(t *testing.T) {
+	p, _ := Parse("allof:nofm:1:"+alice.String()+","+bob.String()+"|timelock:5:unanimous:"+bob.String()+","+carol.String()+"|owner", owner)
+	rs := Reviewers(p)
+	want := []address{alice, bob, carol, owner}
+	if len(rs) != len(want) {
+		t.Fatalf("got %v", rs)
+	}
+	for i := range want {
+		if rs[i] != want[i] {
+			t.Errorf("reviewer %d = %s, want %s", i, rs[i], want[i])
+		}
+	}
+	if r := Reviewers(OwnerOnly(owner)); len(r) != 1 || r[0] != owner {
+		t.Errorf("owner policy reviewers %v", r)
+	}
+}

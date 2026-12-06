@@ -216,16 +216,49 @@ func Resolve(cur realm, repo string, mr int, path, content string) {
 		panic("redline: only the author or the repo owner can resolve !" + strconv.Itoa(mr))
 	}
 	r.mustBeFresh(m)
+	fs, idx := m.mustFile(path)
+	r.resolveFile(m, fs, idx, content)
+}
+
+// ResolveRegion is Resolve for web forms: `text` replaces only the region
+// shown on the merge request page for `path` (lines MidStart+1 .. +n of
+// the cached result, conflict markers included), and the rest of the file
+// is taken from the target branch. The region of a 1-conflict MR is a few
+// lines, so it fits the 10-row gnoweb textarea; a whole-file Resolve
+// needs gnokey or the CLI.
+func ResolveRegion(cur realm, repo string, mr int, path, text string) {
+	caller := cur.Previous().Address()
+	r := mustRepo(repo)
+	m := r.mustOpenMR(mr)
+	if caller != m.Author && caller != r.Owner {
+		panic("redline: only the author or the repo owner can resolve !" + strconv.Itoa(mr))
+	}
+	r.mustBeFresh(m)
+	fs, idx := m.mustFile(path)
+	f := fs[idx]
+	if f.Status == fsTheirs {
+		panic("redline: " + strconv.Quote(path) + " has no merged region in !" + strconv.Itoa(mr))
+	}
+	eO, _ := r.entries(r.loadCommit(m.DstHead), path)
+	text = normalize(text)
+	content := r.textOf(eO[:f.DstPK]) + text + r.textOf(eO[f.DstSK:])
+	r.resolveFile(m, fs, idx, content)
+}
+
+// mustFile returns the MR's file list and the index of path in it.
+func (m *MR) mustFile(path string) ([]mrFile, int) {
 	fs := m.fileList()
-	idx := -1
 	for i, f := range fs {
 		if f.Path == path {
-			idx = i
+			return fs, i
 		}
 	}
-	if idx < 0 {
-		panic("redline: " + strconv.Quote(path) + " is not part of !" + strconv.Itoa(mr))
-	}
+	panic("redline: " + strconv.Quote(path) + " is not part of !" + strconv.Itoa(m.ID))
+}
+
+// resolveFile replaces the cached result of fs[idx] by content.
+func (r *Repo) resolveFile(m *MR, fs []mrFile, idx int, content string) {
+	path, repo, mr := fs[idx].Path, r.ID, m.ID
 	content = normalize(content)
 	if len(content) > MaxFileBytes {
 		panic("redline: file larger than " + strconv.Itoa(MaxFileBytes) + " bytes")

@@ -143,3 +143,44 @@ func CommitInfo(repo, ref string) (seq, ins, del, newChunks, shared, newBytes in
 	c := mustRepo(repo).resolve(ref)
 	return c.Seq, c.Ins, c.Del, c.NewChunks, c.Shared, c.NewBytes
 }
+
+// Signatures lists every signature in repo, sorted by signer, one per
+// line: "<signer>\t<commit id>\t<height>\t<pkgpath>" (pkgpath is "" for a
+// user). Each signer has one signature: signing again replaces it.
+func Signatures(repo string) string {
+	r := mustRepo(repo)
+	var sb strings.Builder
+	for _, k := range sortedKeys(r.sigs) {
+		s, _ := r.signature(address(k))
+		sb.WriteString(k + "\t" + hexID(s.Commit) + "\t" + strconv.FormatInt(s.Height, 10) + "\t" + s.PkgPath + "\n")
+	}
+	return sb.String()
+}
+
+// Version returns the 1-based position of commit `ref` on the first-parent
+// history of `branch` (1 = the branch's root commit), or 0 if the commit
+// is not on it. The charter "v7" labels come from here.
+func Version(repo, branch, ref string) int {
+	r := mustRepo(repo)
+	b := r.mustBranch(branch)
+	if b.Head == "" {
+		return 0
+	}
+	want := r.resolve(ref).ID
+	c := r.loadCommit(b.Head)
+	depth, at := 1, -1
+	for {
+		if c.ID == want {
+			at = depth
+		}
+		if len(c.Parents) == 0 {
+			break
+		}
+		c = r.loadCommit(c.Parents[0])
+		depth++
+	}
+	if at < 0 {
+		return 0
+	}
+	return depth - at + 1
+}

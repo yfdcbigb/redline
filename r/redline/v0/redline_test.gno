@@ -216,9 +216,10 @@ func TestRenderRoutes(cur realm, t *testing.T) {
 	uassert.True(t, strings.Contains(df, "**+1 −1** lines in 1 hunks"), df)
 
 	bl := redline.Render(siteID + "/-/blame/main/CHARTER.md")
-	uassert.True(t, strings.Contains(bl, "| 4 | ["+id2[:8]+"]"), bl)
-	uassert.True(t, strings.Contains(bl, "| 5 | ["+id1[:8]+"]"), bl)
-	uassert.True(t, strings.Contains(bl, "Amended \\| with a pipe"), bl)
+	a := alice.String()
+	uassert.True(t, strings.Contains(bl, "\n 4  "+id2[:8]+"  "+a[:6]+"…"+a[len(a)-4:]+"  Article 4. Amended | with a pipe.\n"), bl)
+	uassert.True(t, strings.Contains(bl, "\n 5  "+id1[:8]+"  "), bl)
+	uassert.True(t, strings.Contains(bl, "| ["+id2[:8]+"]("), bl) // authors table links the commit
 
 	uassert.True(t, strings.Contains(redline.Render("nope"), "No repo"))
 	uassert.True(t, strings.Contains(redline.Render(siteID+"/-/zzz"), "Unknown route"))
