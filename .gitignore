@@ -11,3 +11,6 @@ secrets/
 *.formatted
 *.log
 BRIEF-*.md
+
+# Claude Code local state
+.claude/
