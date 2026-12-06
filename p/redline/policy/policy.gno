@@ -2,7 +2,15 @@
 //
 // Policies live in a /p/ package so they are immutable once deployed: a
 // repo that says "2-of-3 reviewers" cannot have that rule silently
-// rewritten by a realm upgrade.
+// rewritten by a realm upgrade. A repo picks one at CreateRepo (or with the
+// owner-only SetPolicy); Merge calls CanMerge and Review calls IsReviewer.
+//
+//	OwnerOnly(owner)            only the owner merges; the owner is the reviewer
+//	NOfM(reviewers, n)          >= n distinct approvals, no rejection
+//	Unanimous(reviewers)        every reviewer approved, no rejection
+//	Timelock(blocks, inner)     wait `blocks` blocks after the last change, then inner
+//	TimelockSeconds(s, inner)   wait `s` seconds (block time), then inner
+//	AllOf(p, q, ...)            every policy passes (renamed from All in Phase 2)
 package policy
 
 import (
@@ -12,19 +20,23 @@ import (
 
 // MRView is the read-only view of a merge request a policy decides on.
 type MRView struct {
-	Repo      string
-	Owner     address   // repo owner
-	Author    address   // who opened the MR
-	Merger    address   // who is trying to merge now
-	Approvals []address // distinct approving reviewers
-	Rejects   []address // distinct rejecting reviewers
-	OpenedAt  int64     // block height when opened (or last updated)
-	Now       int64     // current block height
+	Repo       string
+	Owner      address   // repo owner
+	Author     address   // who opened the MR
+	Merger     address   // who is trying to merge now
+	Approvals  []address // distinct approving reviewers
+	Rejects    []address // distinct rejecting reviewers
+	OpenedAt   int64     // block height of the MR's last content change
+	Now        int64     // current block height
+	OpenedTime int64     // unix seconds of the MR's last content change
+	NowTime    int64     // current block time, unix seconds
 }
 
 // Policy decides whether a merge request may be merged.
 type Policy interface {
 	CanMerge(v MRView) (bool, string)
+	// IsReviewer reports whether a's review counts under this policy.
+	IsReviewer(a address) bool
 	String() string
 }
 
@@ -42,28 +54,26 @@ func (p ownerOnly) CanMerge(v MRView) (bool, string) {
 	return true, "merger is the owner"
 }
 
+func (p ownerOnly) IsReviewer(a address) bool { return a == p.owner }
+
 func (p ownerOnly) String() string { return "owner(" + p.owner.String() + ")" }
 
-// ---- NOfM
+// ---- reviewer sets
 
-type nOfM struct {
-	reviewers []address
-	n         int
-}
+type reviewerSet []address
 
-// NOfM requires at least n approvals from the reviewer set and no
-// rejection from it. Anyone may press merge once that holds.
-func NOfM(reviewers []address, n int) Policy {
-	if n < 1 || n > len(reviewers) {
-		panic("policy: NOfM needs 1 <= n <= len(reviewers)")
+func newSet(rs []address) reviewerSet {
+	out := make(reviewerSet, 0, len(rs))
+	for _, r := range rs {
+		if !reviewerSet(out).has(r) {
+			out = append(out, r)
+		}
 	}
-	rs := make([]address, len(reviewers))
-	copy(rs, reviewers)
-	return nOfM{rs, n}
+	return out
 }
 
-func (p nOfM) isReviewer(a address) bool {
-	for _, r := range p.reviewers {
+func (s reviewerSet) has(a address) bool {
+	for _, r := range s {
 		if r == a {
 			return true
 		}
@@ -71,78 +81,153 @@ func (p nOfM) isReviewer(a address) bool {
 	return false
 }
 
-func (p nOfM) CanMerge(v MRView) (bool, string) {
+// count returns distinct approvals from the set and the first rejecting
+// member ("" if none).
+func (s reviewerSet) count(v MRView) (int, address) {
 	seen := map[address]bool{}
 	ok := 0
 	for _, a := range v.Approvals {
-		if p.isReviewer(a) && !seen[a] {
+		if s.has(a) && !seen[a] {
 			seen[a] = true
 			ok++
 		}
 	}
 	for _, a := range v.Rejects {
-		if p.isReviewer(a) {
-			return false, "rejected by reviewer " + a.String()
+		if s.has(a) {
+			return ok, a
 		}
 	}
-	if ok < p.n {
-		return false, strconv.Itoa(ok) + " of " + strconv.Itoa(p.n) + " required approvals"
-	}
-	return true, strconv.Itoa(ok) + " of " + strconv.Itoa(p.n) + " required approvals"
+	return ok, ""
 }
 
-func (p nOfM) String() string {
-	parts := make([]string, len(p.reviewers))
-	for i, r := range p.reviewers {
+func (s reviewerSet) String() string {
+	parts := make([]string, len(s))
+	for i, r := range s {
 		parts[i] = r.String()
 	}
-	return strconv.Itoa(p.n) + "-of-" + strconv.Itoa(len(p.reviewers)) + "(" + strings.Join(parts, ",") + ")"
+	return strings.Join(parts, ",")
 }
+
+// ---- NOfM
+
+type nOfM struct {
+	reviewers reviewerSet
+	n         int
+}
+
+// NOfM requires at least n approvals from the reviewer set and no
+// rejection from it. Anyone may press merge once that holds.
+func NOfM(reviewers []address, n int) Policy {
+	rs := newSet(reviewers)
+	if n < 1 || n > len(rs) {
+		panic("policy: NOfM needs 1 <= n <= distinct reviewers")
+	}
+	return nOfM{rs, n}
+}
+
+func (p nOfM) CanMerge(v MRView) (bool, string) {
+	ok, rej := p.reviewers.count(v)
+	if rej != "" {
+		return false, "rejected by reviewer " + rej.String()
+	}
+	msg := strconv.Itoa(ok) + " of " + strconv.Itoa(p.n) + " required approvals"
+	return ok >= p.n, msg
+}
+
+func (p nOfM) IsReviewer(a address) bool { return p.reviewers.has(a) }
+
+func (p nOfM) String() string {
+	return strconv.Itoa(p.n) + "-of-" + strconv.Itoa(len(p.reviewers)) + "(" + p.reviewers.String() + ")"
+}
+
+// ---- Unanimous
+
+type unanimous struct{ reviewers reviewerSet }
+
+// Unanimous requires an approval from every reviewer and no rejection.
+func Unanimous(reviewers []address) Policy {
+	rs := newSet(reviewers)
+	if len(rs) == 0 {
+		panic("policy: Unanimous needs at least one reviewer")
+	}
+	return unanimous{rs}
+}
+
+func (p unanimous) CanMerge(v MRView) (bool, string) {
+	ok, rej := p.reviewers.count(v)
+	if rej != "" {
+		return false, "rejected by reviewer " + rej.String()
+	}
+	msg := strconv.Itoa(ok) + " of " + strconv.Itoa(len(p.reviewers)) + " reviewers approved (unanimous)"
+	return ok == len(p.reviewers), msg
+}
+
+func (p unanimous) IsReviewer(a address) bool { return p.reviewers.has(a) }
+
+func (p unanimous) String() string { return "unanimous(" + p.reviewers.String() + ")" }
 
 // ---- Timelock
 
 type timelock struct {
-	blocks int64
-	inner  Policy
+	wait    int64
+	seconds bool // wait is in seconds of block time, else in blocks
+	inner   Policy
 }
 
-// Timelock requires `blocks` blocks to pass since the MR was opened, then
-// defers to inner.
+// Timelock requires `blocks` blocks to pass since the MR's last content
+// change (open, new source commits, resolution), then defers to inner.
 func Timelock(blocks int64, inner Policy) Policy {
 	if blocks < 0 || inner == nil {
 		panic("policy: Timelock needs blocks >= 0 and an inner policy")
 	}
-	return timelock{blocks, inner}
+	return timelock{blocks, false, inner}
+}
+
+// TimelockSeconds is Timelock measured in seconds of block time.
+func TimelockSeconds(seconds int64, inner Policy) Policy {
+	if seconds < 0 || inner == nil {
+		panic("policy: TimelockSeconds needs seconds >= 0 and an inner policy")
+	}
+	return timelock{seconds, true, inner}
 }
 
 func (p timelock) CanMerge(v MRView) (bool, string) {
-	waited := v.Now - v.OpenedAt
-	if waited < p.blocks {
-		return false, "timelock: " + strconv.FormatInt(p.blocks-waited, 10) + " more blocks"
+	if p.seconds {
+		if waited := v.NowTime - v.OpenedTime; waited < p.wait {
+			return false, "timelock: " + strconv.FormatInt(p.wait-waited, 10) + " more seconds"
+		}
+	} else if waited := v.Now - v.OpenedAt; waited < p.wait {
+		return false, "timelock: " + strconv.FormatInt(p.wait-waited, 10) + " more blocks"
 	}
 	return p.inner.CanMerge(v)
 }
 
+func (p timelock) IsReviewer(a address) bool { return p.inner.IsReviewer(a) }
+
 func (p timelock) String() string {
-	return "timelock(" + strconv.FormatInt(p.blocks, 10) + "," + p.inner.String() + ")"
+	unit := ""
+	if p.seconds {
+		unit = "s"
+	}
+	return "timelock(" + strconv.FormatInt(p.wait, 10) + unit + "," + p.inner.String() + ")"
 }
 
-// ---- All
+// ---- AllOf
 
-type all struct{ ps []Policy }
+type allOf struct{ ps []Policy }
 
-// All passes only if every policy passes; the first failure's reason is
-// returned.
-func All(ps ...Policy) Policy {
+// AllOf passes only if every policy passes; the first failure's reason is
+// returned. A review counts if it counts for any of the policies.
+func AllOf(ps ...Policy) Policy {
 	if len(ps) == 0 {
-		panic("policy: All needs at least one policy")
+		panic("policy: AllOf needs at least one policy")
 	}
 	cp := make([]Policy, len(ps))
 	copy(cp, ps)
-	return all{cp}
+	return allOf{cp}
 }
 
-func (p all) CanMerge(v MRView) (bool, string) {
+func (p allOf) CanMerge(v MRView) (bool, string) {
 	reasons := make([]string, 0, len(p.ps))
 	for _, q := range p.ps {
 		ok, why := q.CanMerge(v)
@@ -154,22 +239,33 @@ func (p all) CanMerge(v MRView) (bool, string) {
 	return true, strings.Join(reasons, "; ")
 }
 
-func (p all) String() string {
+func (p allOf) IsReviewer(a address) bool {
+	for _, q := range p.ps {
+		if q.IsReviewer(a) {
+			return true
+		}
+	}
+	return false
+}
+
+func (p allOf) String() string {
 	parts := make([]string, len(p.ps))
 	for i, q := range p.ps {
 		parts[i] = q.String()
 	}
-	return "all(" + strings.Join(parts, ",") + ")"
+	return "allof(" + strings.Join(parts, ",") + ")"
 }
 
-// ---- spec parsing (used by CreateRepo's policySpec argument)
+// ---- spec parsing (CreateRepo / SetPolicy argument)
 
 // Parse builds a policy from a compact spec:
 //
-//	""  or "owner"            -> OwnerOnly(owner)
-//	"nofm:2:g1a,g1b,g1c"      -> NOfM([g1a g1b g1c], 2)
-//	"timelock:100:<spec>"     -> Timelock(100, <spec>)
-//	"all:<spec>|<spec>|..."   -> All(...)  (no nested all)
+//	""  or "owner"             -> OwnerOnly(owner)
+//	"nofm:2:g1a,g1b,g1c"       -> NOfM([g1a g1b g1c], 2)
+//	"unanimous:g1a,g1b"        -> Unanimous([g1a g1b])
+//	"timelock:100:<spec>"      -> Timelock(100 blocks, <spec>)
+//	"timelock:3600s:<spec>"    -> TimelockSeconds(3600, <spec>)
+//	"allof:<spec>|<spec>|..."  -> AllOf(...)  (no nested allof)
 func Parse(spec string, owner address) (Policy, error) {
 	spec = strings.TrimSpace(spec)
 	switch {
@@ -184,37 +280,46 @@ func Parse(spec string, owner address) (Policy, error) {
 		if err != nil {
 			return nil, perr("nofm: bad N")
 		}
-		var rs []address
-		for _, s := range strings.Split(parts[1], ",") {
-			a := address(strings.TrimSpace(s))
-			if !a.IsValid() {
-				return nil, perr("nofm: bad address " + s)
-			}
-			rs = append(rs, a)
+		rs, err := parseAddrs(parts[1])
+		if err != nil {
+			return nil, err
 		}
-		if n < 1 || n > len(rs) {
-			return nil, perr("nofm: need 1 <= N <= reviewers")
+		if n < 1 || n > len(newSet(rs)) {
+			return nil, perr("nofm: need 1 <= N <= distinct reviewers")
 		}
 		return NOfM(rs, n), nil
+	case strings.HasPrefix(spec, "unanimous:"):
+		rs, err := parseAddrs(spec[len("unanimous:"):])
+		if err != nil {
+			return nil, err
+		}
+		return Unanimous(rs), nil
 	case strings.HasPrefix(spec, "timelock:"):
 		parts := strings.SplitN(spec[len("timelock:"):], ":", 2)
 		if len(parts) != 2 {
-			return nil, perr("timelock:BLOCKS:<spec>")
+			return nil, perr("timelock:BLOCKS:<spec> or timelock:SECONDSs:<spec>")
 		}
-		b, err := strconv.ParseInt(parts[0], 10, 64)
+		num, secs := parts[0], false
+		if strings.HasSuffix(num, "s") {
+			num, secs = num[:len(num)-1], true
+		}
+		b, err := strconv.ParseInt(num, 10, 64)
 		if err != nil || b < 0 {
-			return nil, perr("timelock: bad BLOCKS")
+			return nil, perr("timelock: bad wait")
 		}
 		inner, err := Parse(parts[1], owner)
 		if err != nil {
 			return nil, err
 		}
+		if secs {
+			return TimelockSeconds(b, inner), nil
+		}
 		return Timelock(b, inner), nil
-	case strings.HasPrefix(spec, "all:"):
+	case strings.HasPrefix(spec, "allof:"):
 		var ps []Policy
-		for _, s := range strings.Split(spec[len("all:"):], "|") {
-			if strings.HasPrefix(strings.TrimSpace(s), "all:") {
-				return nil, perr("all: nesting not supported")
+		for _, s := range strings.Split(spec[len("allof:"):], "|") {
+			if strings.HasPrefix(strings.TrimSpace(s), "allof:") {
+				return nil, perr("allof: nesting not supported")
 			}
 			p, err := Parse(s, owner)
 			if err != nil {
@@ -222,9 +327,21 @@ func Parse(spec string, owner address) (Policy, error) {
 			}
 			ps = append(ps, p)
 		}
-		return All(ps...), nil
+		return AllOf(ps...), nil
 	}
 	return nil, perr("unknown policy " + spec)
+}
+
+func parseAddrs(s string) ([]address, error) {
+	var rs []address
+	for _, part := range strings.Split(s, ",") {
+		a := address(strings.TrimSpace(part))
+		if !a.IsValid() {
+			return nil, perr("bad address " + part)
+		}
+		rs = append(rs, a)
+	}
+	return rs, nil
 }
 
 type parseError struct{ msg string }

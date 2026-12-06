@@ -55,6 +55,7 @@ type Repo struct {
 	refs   map[string]string             // branch name -> packed branchRef
 	sigs   map[string]string             // signer address -> packed signature
 	seqIDs string                        // raw commit ids by seq
+	mrs    []*MR                         // merge requests, !N at index N-1
 
 	seq        int
 	nChunks    int // chunks stored
@@ -210,26 +211,6 @@ func Sign(cur realm, repo, ref string) string {
 	r.setSignature(signature{Signer: prev.Address(), PkgPath: prev.PkgPath(), Commit: c.ID, Height: runtime.ChainHeight()})
 	chain.Emit("Signed", "repo", repo, "commit", hexID(c.ID), "signer", prev.Address().String())
 	return hexID(c.ID)
-}
-
-// OpenMR opens a merge request from src into dst. TODO(D5).
-func OpenMR(cur realm, repo, src, dst, title string) uint64 {
-	panic("redline: merge requests are not implemented yet (TODO D5)")
-}
-
-// Review approves or rejects a merge request. TODO(D5).
-func Review(cur realm, repo string, mr uint64, approve bool, note string) {
-	panic("redline: merge requests are not implemented yet (TODO D5)")
-}
-
-// Resolve submits a conflict resolution for a merge request. TODO(D5).
-func Resolve(cur realm, repo string, mr uint64, path, content string) {
-	panic("redline: merge requests are not implemented yet (TODO D5)")
-}
-
-// Merge merges an approved merge request under the repo policy. TODO(D5).
-func Merge(cur realm, repo string, mr uint64) string {
-	panic("redline: merge requests are not implemented yet (TODO D5)")
 }
 
 // ---------------------------------------------------------------------------
@@ -431,8 +412,7 @@ func (r *Repo) finishCommit(author address, authorPkg string, b branchRef, head 
 	} else {
 		c.Gen = 1
 	}
-	h := sha256.Sum256([]byte(fc.manifest))
-	nf := fileEntry{Path: path, Lines: fc.lines, Bytes: fc.bytes, Hash: string(h[:]), Manifest: fc.manifest}
+	nf := fileEntry{Path: path, Lines: fc.lines, Bytes: fc.bytes, Hash: hashOf(fc.manifest), Manifest: fc.manifest}
 	c.Files = withFile(parentFiles, nf)
 	c.ID = commitID(c)
 	r.storeCommit(c)
@@ -444,6 +424,11 @@ func (r *Repo) finishCommit(author address, authorPkg string, b branchRef, head 
 	chain.Emit("Commit", "repo", r.ID, "branch", b.Name, "id", hexID(c.ID), "path", path,
 		"ins", strconv.Itoa(fc.ins), "del", strconv.Itoa(fc.del), "newBytes", strconv.Itoa(fc.newBytes))
 	return hexID(c.ID)
+}
+
+func hashOf(s string) string {
+	h := sha256.Sum256([]byte(s))
+	return string(h[:])
 }
 
 // inherit copies a commit's file list for a child commit: manifests that

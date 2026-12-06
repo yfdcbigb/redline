@@ -23,6 +23,8 @@ const realmURL = "/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0"
 //	"{repo}/-/commit/{id}"              commit + diff vs its parent
 //	"{repo}/-/diff/{a}..{b}/{path}"     redline between two refs
 //	"{repo}/-/blame/{ref}/{path}"       per-line origin commit
+//	"{repo}/-/mrs"                      merge requests
+//	"{repo}/-/mr/{n}"                   merge request !n: cached merge, conflicts, reviews
 func Render(path string) string {
 	if i := strings.Index(path, "?"); i >= 0 {
 		path = path[:i]
@@ -72,6 +74,16 @@ func Render(path string) string {
 	case "blame":
 		if ref, p, ok := r.splitRef(rest); ok {
 			return renderBlame(r, ref, p)
+		}
+	case "mrs":
+		return renderMRs(r)
+	case "mr":
+		if len(rest) == 1 {
+			if n, err := strconv.Atoi(rest[0]); err == nil {
+				if m, ok := r.mr(n); ok {
+					return renderMR(r, m)
+				}
+			}
 		}
 	}
 	return "# Not found\n\nUnknown route " + sanitize.InlineCode(path) + ".\n"
@@ -173,7 +185,14 @@ func renderRepo(r *Repo) string {
 				link("blame", r.ID+"/-/blame/main/"+f.Path) + " |\n")
 		}
 	}
-	sb.WriteString("\n" + link("History", r.ID+"/-/log") + "\n")
+	open := 0
+	for _, m := range r.mrs {
+		if m.State == MROpen {
+			open++
+		}
+	}
+	sb.WriteString("\n" + link("History", r.ID+"/-/log") + " · " + link("Merge requests", r.ID+"/-/mrs") +
+		" (" + itoa(len(r.mrs)) + ", " + itoa(open) + " open)\n")
 	return sb.String()
 }
 
@@ -242,12 +261,28 @@ func renderCommit(r *Repo, ref string) string {
 	sb.WriteString("\n- changed: " + sanitize.InlineCode(c.Path) + " · +" + itoa(c.Ins) + " −" + itoa(c.Del) + " lines\n")
 	sb.WriteString("- storage: " + itoa(c.NewChunks) + " new chunks (" + itoa(c.NewBytes) + " record bytes), " +
 		itoa(c.Shared) + " chunks shared with earlier versions\n")
-	if len(c.Parents) > 0 {
-		p := r.loadCommit(c.Parents[0])
-		sb.WriteString("- parent: " + link(short(hexID(p.ID)), r.ID+"/-/commit/"+hexID(p.ID)) + "\n\n")
-		sb.WriteString(renderDiffBody(r, p, c, c.Path))
-	} else {
+	if c.MR > 0 {
+		sb.WriteString("- merges " + link("!"+itoa(c.MR), r.ID+"/-/mr/"+itoa(c.MR)) + "\n")
+	}
+	if len(c.Parents) == 0 {
 		sb.WriteString("- root commit\n")
+		return sb.String()
+	}
+	p := r.loadCommit(c.Parents[0])
+	sb.WriteString("- parent: " + link(short(hexID(p.ID)), r.ID+"/-/commit/"+hexID(p.ID)))
+	if len(c.Parents) > 1 {
+		q := r.loadCommit(c.Parents[1])
+		sb.WriteString(", " + link(short(hexID(q.ID)), r.ID+"/-/commit/"+hexID(q.ID)))
+	}
+	sb.WriteString("\n\n")
+	for _, f := range c.Files {
+		if pf, ok := p.file(f.Path); ok && pf.Hash == f.Hash {
+			continue
+		}
+		if len(c.Parents) > 1 || c.Path == "" {
+			sb.WriteString("### " + sanitize.InlineText(f.Path) + "\n\n")
+		}
+		sb.WriteString(renderDiffBody(r, p, c, f.Path))
 	}
 	return sb.String()
 }
@@ -311,4 +346,128 @@ func sortedKeys(m map[string]string) []string {
 		out[i] = k
 	}
 	return out
+}
+
+func renderMRs(r *Repo) string {
+	var sb strings.Builder
+	sb.WriteString("# " + r.Name + " merge requests\n\n" + link(r.ID, r.ID) + " · policy `" + r.Policy.String() + "`\n\n")
+	if len(r.mrs) == 0 {
+		sb.WriteString("_None yet._ Open one with `OpenMR(repo, src, dst, title)`.\n")
+		return sb.String()
+	}
+	sb.WriteString("| # | title | branches | state | lines | conflicts | reviews |\n|---:|---|---|---|---|---:|---|\n")
+	for i := len(r.mrs) - 1; i >= 0; i-- {
+		m := r.mrs[i]
+		ok, no := 0, 0
+		for _, rv := range m.reviewList() {
+			if rv.Approve {
+				ok++
+			} else {
+				no++
+			}
+		}
+		state := m.State
+		if m.State == MROpen && r.staleReason(m) != "" {
+			state = "open (stale)"
+		}
+		sb.WriteString("| " + link("!"+itoa(m.ID), r.ID+"/-/mr/"+itoa(m.ID)) + " | " + sanitize.TableCell(m.Title) +
+			" | `" + m.Src + "` → `" + m.Dst + "` | " + state + " | +" + itoa(m.Ins) + " −" + itoa(m.Del) +
+			" | " + itoa(m.Conflicts) + " | " + itoa(ok) + " approve, " + itoa(no) + " changes |\n")
+	}
+	return sb.String()
+}
+
+// renderMR shows the cached merge result; it runs no diff or merge.
+func renderMR(r *Repo, m *MR) string {
+	var sb strings.Builder
+	sb.WriteString("# !" + itoa(m.ID) + " " + sanitize.InlineText(m.Title) + "\n\n")
+	sb.WriteString(link(r.ID, r.ID) + " · `" + m.Src + "` → `" + m.Dst + "` · **" + m.State + "** · opened by `" +
+		m.Author.String() + "` at height " + strconv.FormatInt(m.OpenedAt, 10) + "\n\n")
+	sb.WriteString("- base " + commitLink(r, m.Base) + " · source head " + commitLink(r, m.SrcHead) +
+		" · target head " + commitLink(r, m.DstHead) + " (merge computed at height " +
+		strconv.FormatInt(m.ComputedAt, 10) + ")\n")
+	sb.WriteString("- **+" + itoa(m.Ins) + " −" + itoa(m.Del) + "** lines vs `" + m.Dst + "` · **" + itoa(m.Conflicts) +
+		"** unresolved conflicts\n")
+	switch m.State {
+	case MRMerged:
+		sb.WriteString("- merged as " + commitLink(r, m.MergedAs) + "\n")
+	case MRClosed:
+		sb.WriteString("- closed by `" + m.ClosedBy.String() + "`\n")
+	default:
+		if why := r.staleReason(m); why != "" {
+			sb.WriteString("- **stale**: " + why + ". Call `Refresh` to recompute the merge.\n")
+		}
+		ok, why := r.Policy.CanMerge(r.view(m, r.Owner))
+		switch {
+		case m.Conflicts > 0:
+			ok, why = false, itoa(m.Conflicts)+" unresolved conflicts"
+		case r.staleReason(m) != "":
+			ok, why = false, "stale"
+		}
+		verdict := "no"
+		if ok {
+			verdict = "yes"
+		}
+		sb.WriteString("- policy `" + r.Policy.String() + "`: can the owner merge now? **" + verdict + "** (" +
+			sanitize.InlineText(why) + ")\n")
+	}
+
+	sb.WriteString("\n## Reviews\n\n")
+	rvs := m.reviewList()
+	if len(rvs) == 0 {
+		sb.WriteString("_No reviews yet._\n")
+	} else {
+		sb.WriteString("| reviewer | verdict | height | note |\n|---|---|---:|---|\n")
+		for _, rv := range rvs {
+			v := "approve"
+			if !rv.Approve {
+				v = "request changes"
+			}
+			sb.WriteString("| `" + rv.Reviewer.String() + "` | " + v + " | " + strconv.FormatInt(rv.Height, 10) +
+				" | " + sanitize.TableCell(rv.Note) + " |\n")
+		}
+	}
+
+	sb.WriteString("\n## Files\n\n| path | result | lines | +/− vs " + m.Dst + " | conflicts |\n|---|---|---:|---|---:|\n")
+	fs := m.fileList()
+	for _, f := range fs {
+		sb.WriteString("| " + sanitize.TableCell(f.Path) + " | " + statusNames[f.Status] + " | " + itoa(f.Lines) +
+			" | +" + itoa(f.Ins) + " −" + itoa(f.Del) + " | " + itoa(f.Conflicts) + " |\n")
+	}
+	for _, f := range fs {
+		if f.Status == fsTheirs {
+			continue
+		}
+		mid := r.region(m, f)
+		n := len(mid)
+		sb.WriteString("\n### " + sanitize.InlineText(f.Path) + ": " + statusNames[f.Status] + ", lines " +
+			itoa(f.MidStart+1) + "–" + itoa(f.MidStart+n) + "\n\n")
+		if f.Status == fsConflict {
+			sb.WriteString("`ours` is `" + m.Dst + "`, `theirs` is `" + m.Src + "`, `base` is the merge base.\n\n")
+		}
+		if n == 0 {
+			sb.WriteString("_The region is empty (lines removed)._\n")
+			continue
+		}
+		sb.WriteString(sanitize.CodeBlock(strings.Join(mid, "\n")))
+	}
+
+	if m.State == MROpen {
+		id := itoa(m.ID)
+		sb.WriteString("\n## Act\n\n")
+		sb.WriteString("<gno-form exec=\"Review\">\n<gno-input name=\"repo\" value=\"" + r.ID + "\" readonly=\"true\" />\n" +
+			"<gno-input name=\"mr\" value=\"" + id + "\" readonly=\"true\" />\n" +
+			"<gno-input name=\"approve\" value=\"true\" placeholder=\"true = approve, false = request changes\" />\n" +
+			"<gno-input name=\"note\" placeholder=\"note\" />\n</gno-form>\n\n")
+		sb.WriteString("<gno-form exec=\"Merge\">\n<gno-input name=\"repo\" value=\"" + r.ID + "\" readonly=\"true\" />\n" +
+			"<gno-input name=\"mr\" value=\"" + id + "\" readonly=\"true\" />\n</gno-form>\n")
+	}
+	return sb.String()
+}
+
+func commitLink(r *Repo, raw string) string {
+	if raw == "" {
+		return "(none)"
+	}
+	return link(short(hexID(raw)), r.ID+"/-/commit/"+hexID(raw))
 }

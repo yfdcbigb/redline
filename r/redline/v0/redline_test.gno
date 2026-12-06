@@ -136,9 +136,6 @@ func TestConcurrencyAndAuth(cur realm, t *testing.T) {
 	uassert.AbortsContains(t, cur, "already exists", func() {
 		redline.CreateRepo(cross(cur), "tos", "")
 	})
-	uassert.AbortsContains(t, cur, "not implemented", func() {
-		redline.OpenMR(cross(cur), tosID, "bob/fix", "main", "fix")
-	})
 }
 
 func TestPatchAndMultiFile(cur realm, t *testing.T) {
