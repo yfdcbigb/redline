@@ -39,8 +39,12 @@ const (
 	MainBranch   = "main"
 )
 
-// Repo is one document repository.
+// Repo is one document repository. ID = Namespace + "/" + Name, where
+// Namespace is the creator's address, or its package path when a realm
+// creates the repo, so two creators can each have a "charter".
 type Repo struct {
+	ID         string
+	Namespace  string
 	Name       string
 	Owner      address
 	PolicySpec string
@@ -59,34 +63,60 @@ type Repo struct {
 	refsShared int // chunk references that reused a stored chunk
 }
 
-var repos = map[string]*Repo{}
-var repoOrder []string // creation order, for the home page
+var (
+	repos     = map[string]*Repo{} // repo id -> repo
+	repoOrder []string             // repo ids in creation order, for the home page
+)
 
 // ---------------------------------------------------------------------------
 // Write API (crossing functions)
 
 // CreateRepo creates a repository owned by the caller, with an empty
-// "main" branch. policySpec is parsed by policy.Parse ("" = owner only).
+// "main" branch, and returns its id "<namespace>/<name>": the namespace is
+// the caller's address for a user, or the caller's package path for a
+// realm. policySpec is parsed by policy.Parse ("" = owner only).
 func CreateRepo(cur realm, name, policySpec string) string {
-	caller := cur.Previous().Address()
+	prev := cur.Previous()
+	caller := prev.Address()
+	ns := prev.PkgPath()
+	if ns == "" {
+		ns = caller.String()
+	}
 	if !validName(name, 32, false) {
 		panic("redline: repo name must match [a-z0-9][a-z0-9-]{0,31}")
 	}
-	if _, ok := repos[name]; ok {
-		panic("redline: repo " + name + " already exists")
+	id := ns + "/" + name
+	if _, ok := repos[id]; ok {
+		panic("redline: repo " + id + " already exists")
 	}
 	p, err := policy.Parse(policySpec, caller)
 	if err != nil {
 		panic("redline: " + err.Error())
 	}
 	h := runtime.ChainHeight()
-	r := &Repo{Name: name, Owner: caller, PolicySpec: policySpec, Policy: p, CreatedAt: h,
+	r := &Repo{ID: id, Namespace: ns, Name: name, Owner: caller, PolicySpec: policySpec, Policy: p, CreatedAt: h,
 		refs: map[string]string{}, sigs: map[string]string{}}
 	r.setBranch(branchRef{Name: MainBranch, Creator: caller, CreatedAt: h})
-	repos[name] = r
-	repoOrder = append(repoOrder, name)
-	chain.Emit("RepoCreated", "repo", name, "owner", caller.String(), "policy", p.String())
-	return name
+	repos[id] = r
+	repoOrder = append(repoOrder, id)
+	chain.Emit("RepoCreated", "repo", id, "owner", caller.String(), "policy", p.String())
+	return id
+}
+
+// SetPolicy replaces the repo's merge policy (owner only). Open merge
+// requests are judged by the policy in force when Merge is called.
+func SetPolicy(cur realm, repo, policySpec string) {
+	caller := cur.Previous().Address()
+	r := mustRepo(repo)
+	if caller != r.Owner {
+		panic("redline: only the owner " + r.Owner.String() + " can change the policy of " + repo)
+	}
+	p, err := policy.Parse(policySpec, r.Owner)
+	if err != nil {
+		panic("redline: " + err.Error())
+	}
+	r.Policy, r.PolicySpec = p, policySpec
+	chain.Emit("PolicySet", "repo", repo, "policy", p.String())
 }
 
 // Commit writes `content` to `path` on `branch`. parentHash must equal the
@@ -213,7 +243,7 @@ func (r *Repo) checkWrite(author address, branch, parentHash string) (branchRef,
 		panic("redline: unknown branch " + strconv.Quote(branch))
 	}
 	if author != r.Owner && author != b.Creator {
-		panic("redline: " + author.String() + " may not commit to " + r.Name + "/" + branch +
+		panic("redline: " + author.String() + " may not commit to " + r.ID + " branch " + branch +
 			" (create a branch and open a merge request)")
 	}
 	head := ""
@@ -411,7 +441,7 @@ func (r *Repo) finishCommit(author address, authorPkg string, b branchRef, head 
 	r.refsShared += fc.shared
 	b.Head = c.ID
 	r.setBranch(b)
-	chain.Emit("Commit", "repo", r.Name, "branch", b.Name, "id", hexID(c.ID), "path", path,
+	chain.Emit("Commit", "repo", r.ID, "branch", b.Name, "id", hexID(c.ID), "path", path,
 		"ins", strconv.Itoa(fc.ins), "del", strconv.Itoa(fc.del), "newBytes", strconv.Itoa(fc.newBytes))
 	return hexID(c.ID)
 }
@@ -499,10 +529,10 @@ func (r *Repo) findPrefix(p string) string {
 	return found
 }
 
-func mustRepo(name string) *Repo {
-	r, ok := repos[name]
+func mustRepo(id string) *Repo {
+	r, ok := repos[id]
 	if !ok {
-		panic("redline: unknown repo " + strconv.Quote(name))
+		panic("redline: unknown repo " + strconv.Quote(id) + " (ids are <creator>/<name>)")
 	}
 	return r
 }

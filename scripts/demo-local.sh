@@ -25,7 +25,7 @@ result() { # like call, but prints the returned string value on stdout
   local out; out=$(echo "" | gnokey maketx call -home "$H" -insecure-password-stdin -pkgpath "$pkg" -func "$fn" "${a[@]}" \
     -gas-fee 3000000ugnot -gas-wanted 3000000000 -chainid dev -remote "$REMOTE" devtest 2>&1)
   echo "== $fn" >&2; echo "$out" | grep -E 'GAS USED|STORAGE DELTA|Data:' >&2
-  echo "$out" | sed -n 's/^("\([0-9a-f]*\)" string)$/\1/p'
+  echo "$out" | sed -n 's/^("\(.*\)" string)$/\1/p'
 }
 
 charter() { # charter <amend-line-number> <amend-text> ... (120 lines)
@@ -41,12 +41,14 @@ charter() { # charter <amend-line-number> <amend-text> ... (120 lines)
   done
 }
 
-call $RL CreateRepo charter ""
-V1=$(result $RL Commit charter main CHARTER.md "$(charter)" "" "v1: initial charter (120 lines)")
-V2=$(result $RL Commit charter main CHARTER.md "$(charter 4 'Article 4. Amended: quorum is 2/3 of members.')" "$V1" "v2: amend article 4")
-V3=$(result $RL Commit charter main CHARTER.md "$(charter 4 'Article 4. Amended: quorum is 2/3 of members.' 20 'Article 20. New.' 50 'Article 50. New.' 80 'Article 80. New.' 110 'Article 110. New.')" "$V2" "v3: amend 4 more articles")
-call $RL Branch charter main alice/fees
-call $RL Sign charter main
+# repo ids are "<creator>/<name>" (Phase 2 B): devtest's charter
+R=$(result $RL CreateRepo charter "")
+echo "REPO=$R"
+V1=$(result $RL Commit "$R" main CHARTER.md "$(charter)" "" "v1: initial charter (120 lines)")
+V2=$(result $RL Commit "$R" main CHARTER.md "$(charter 4 'Article 4. Amended: quorum is 2/3 of members.')" "$V1" "v2: amend article 4")
+V3=$(result $RL Commit "$R" main CHARTER.md "$(charter 4 'Article 4. Amended: quorum is 2/3 of members.' 20 'Article 20. New.' 50 'Article 50. New.' 80 'Article 80. New.' 110 'Article 110. New.')" "$V2" "v3: amend 4 more articles")
+call $RL Branch "$R" main alice/fees
+call $RL Sign "$R" main
 call $DAO Propose "Adopt the 2027 budget"
 call $DAO Vote 1 true
 echo "V1=$V1"; echo "V2=$V2"; echo "V3=$V3"

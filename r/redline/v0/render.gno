@@ -11,33 +11,43 @@ import (
 
 const realmURL = "/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0"
 
-// Render routes:
+// Render routes. A repo id is "<namespace>/<name>" where the namespace is
+// the creator's address (users) or package path (realms), so ids contain
+// "/"; "/-/" separates the id from the page (as on GitLab):
 //
-//	""                              repo list
-//	"{repo}"                        branches, files, numbers
-//	"{repo}/blob/{ref}/{path}"      file at ref + patch form
-//	"{repo}/log[/{ref}]"            first-parent history
-//	"{repo}/commit/{id}"            commit + diff vs its parent
-//	"{repo}/diff/{a}..{b}/{path}"   redline between two refs
-//	"{repo}/blame/{ref}/{path}"     per-line origin commit
+//	""                                  repo list
+//	"{namespace}"                       repos of one creator
+//	"{repo}"                            branches, files, numbers
+//	"{repo}/-/blob/{ref}/{path}"        file at ref + patch form
+//	"{repo}/-/log[/{ref}]"              first-parent history
+//	"{repo}/-/commit/{id}"              commit + diff vs its parent
+//	"{repo}/-/diff/{a}..{b}/{path}"     redline between two refs
+//	"{repo}/-/blame/{ref}/{path}"       per-line origin commit
 func Render(path string) string {
 	if i := strings.Index(path, "?"); i >= 0 {
 		path = path[:i]
 	}
 	path = strings.Trim(path, "/")
 	if path == "" {
-		return renderHome()
+		return renderHome("")
 	}
-	parts := strings.Split(path, "/")
-	r, ok := repos[parts[0]]
+	id, page := path, ""
+	if i := strings.Index(path, "/-/"); i >= 0 {
+		id, page = path[:i], path[i+3:]
+	}
+	r, ok := repos[id]
 	if !ok {
-		return "# Not found\n\nNo repo " + sanitize.InlineCode(parts[0]) + ". [All repos](" + realmURL + ")\n"
+		if page == "" && hasNamespace(id) {
+			return renderHome(id)
+		}
+		return "# Not found\n\nNo repo " + sanitize.InlineCode(id) + ". [All repos](" + realmURL + ")\n"
 	}
-	if len(parts) == 1 {
+	if page == "" {
 		return renderRepo(r)
 	}
-	rest := parts[2:]
-	switch parts[1] {
+	parts := strings.Split(page, "/")
+	rest := parts[1:]
+	switch parts[0] {
 	case "blob":
 		if ref, p, ok := r.splitRef(rest); ok {
 			return renderBlob(r, ref, p)
@@ -88,19 +98,37 @@ func link(text, p string) string {
 
 func itoa(n int) string { return strconv.Itoa(n) }
 
-func renderHome() string {
+func hasNamespace(ns string) bool {
+	for _, id := range repoOrder {
+		if repos[id].Namespace == ns {
+			return true
+		}
+	}
+	return false
+}
+
+// renderHome lists every repo, or only those of namespace ns.
+func renderHome(ns string) string {
 	var sb strings.Builder
-	sb.WriteString("# Redline\n\n")
-	sb.WriteString("Versioned documents on gno.land: commit, branch, redline (diff), blame and sign exact versions. ")
-	sb.WriteString("Diffs are computed on-chain by `p/…/redline/diff` (Myers O(ND)).\n\n")
+	if ns == "" {
+		sb.WriteString("# Redline\n\n")
+		sb.WriteString("Versioned documents on gno.land: commit, branch, redline (diff), blame and sign exact versions. ")
+		sb.WriteString("Diffs are computed on-chain by `p/…/redline/diff` (Myers O(ND)).\n\n")
+		sb.WriteString("Repo ids are `<creator>/<name>`: the creator's address, or its package path when a realm creates the repo.\n\n")
+	} else {
+		sb.WriteString("# Repos of " + sanitize.InlineCode(ns) + "\n\n" + link("All repos", "") + "\n\n")
+	}
 	if len(repoOrder) == 0 {
 		sb.WriteString("_No repositories yet._ Create one with `CreateRepo(name, policySpec)`.\n")
 		return sb.String()
 	}
 	sb.WriteString("| repo | owner | commits | branches | chunks | chunk bytes |\n|---|---|---:|---:|---:|---:|\n")
-	for _, name := range repoOrder {
-		r := repos[name]
-		sb.WriteString("| " + link(r.Name, r.Name) + " | `" + short(r.Owner.String()) + "…` | " +
+	for _, id := range repoOrder {
+		r := repos[id]
+		if ns != "" && r.Namespace != ns {
+			continue
+		}
+		sb.WriteString("| " + link(r.ID, r.ID) + " | `" + short(r.Owner.String()) + "…` | " +
 			itoa(r.seq) + " | " + itoa(len(r.refs)) + " | " + itoa(r.nChunks) +
 			" | " + itoa(r.chunkBytes) + " |\n")
 	}
@@ -110,7 +138,11 @@ func renderHome() string {
 func renderRepo(r *Repo) string {
 	var sb strings.Builder
 	sb.WriteString("# " + r.Name + "\n\n")
-	sb.WriteString("Owner `" + r.Owner.String() + "` · merge policy `" + r.Policy.String() + "`\n\n")
+	sb.WriteString("Repo `" + r.ID + "` · owner `" + r.Owner.String() + "`")
+	if r.Namespace != r.Owner.String() {
+		sb.WriteString(" (realm `" + r.Namespace + "`)")
+	}
+	sb.WriteString(" · merge policy `" + r.Policy.String() + "`\n\n")
 	sb.WriteString("**" + itoa(r.seq) + "** commits · **" + itoa(len(r.refs)) +
 		"** branches · **" + itoa(r.nChunks) + "** chunks stored (" + itoa(r.chunkBytes) +
 		" record bytes) · **" + itoa(len(r.sigs)) + "** signatures\n\n")
@@ -125,10 +157,10 @@ func renderRepo(r *Repo) string {
 		head, msg := "(empty)", ""
 		if b.Head != "" {
 			c := r.loadCommit(b.Head)
-			head = link(short(hexID(c.ID)), r.Name+"/commit/"+hexID(c.ID))
+			head = link(short(hexID(c.ID)), r.ID+"/-/commit/"+hexID(c.ID))
 			msg = sanitize.TableCell(c.Msg)
 		}
-		sb.WriteString("| " + link(b.Name, r.Name+"/log/"+b.Name) + " | " + head + " | " + msg +
+		sb.WriteString("| " + link(b.Name, r.ID+"/-/log/"+b.Name) + " | " + head + " | " + msg +
 			" | `" + short(b.Creator.String()) + "…` |\n")
 	}
 
@@ -136,12 +168,12 @@ func renderRepo(r *Repo) string {
 		h := r.loadCommit(mb.Head)
 		sb.WriteString("\n## Files on main\n\n| path | lines | bytes | chunks | |\n|---|---:|---:|---:|---|\n")
 		for _, f := range h.Files {
-			sb.WriteString("| " + link(f.Path, r.Name+"/blob/main/"+f.Path) + " | " + itoa(f.Lines) + " | " +
+			sb.WriteString("| " + link(f.Path, r.ID+"/-/blob/main/"+f.Path) + " | " + itoa(f.Lines) + " | " +
 				itoa(f.Bytes) + " | " + itoa(len(r.manifest(f))/chunk.EntrySize) + " | " +
-				link("blame", r.Name+"/blame/main/"+f.Path) + " |\n")
+				link("blame", r.ID+"/-/blame/main/"+f.Path) + " |\n")
 		}
 	}
-	sb.WriteString("\n" + link("History", r.Name+"/log") + "\n")
+	sb.WriteString("\n" + link("History", r.ID+"/-/log") + "\n")
 	return sb.String()
 }
 
@@ -155,16 +187,16 @@ func renderBlob(r *Repo, ref, p string) string {
 	id := hexID(c.ID)
 	var sb strings.Builder
 	sb.WriteString("# " + r.Name + " / " + sanitize.InlineText(p) + "\n\n")
-	sb.WriteString("At " + sanitize.InlineCode(ref) + " = " + link(short(id), r.Name+"/commit/"+id) +
+	sb.WriteString("At " + sanitize.InlineCode(ref) + " = " + link(short(id), r.ID+"/-/commit/"+id) +
 		" · " + itoa(f.Lines) + " lines · " + itoa(f.Bytes) + " bytes · " + itoa(len(es)) +
-		" chunks · " + link("blame", r.Name+"/blame/"+ref+"/"+p) + " · " + link("history", r.Name+"/log/"+ref) + "\n\n")
+		" chunks · " + link("blame", r.ID+"/-/blame/"+ref+"/"+p) + " · " + link("history", r.ID+"/-/log/"+ref) + "\n\n")
 	sb.WriteString(sanitize.CodeBlock(r.textOf(es)))
 	sb.WriteString("\n")
 	if _, isBranch := r.branch(ref); isBranch {
 		sb.WriteString("## Patch lines\n\nReplace lines `from`..`to` (1-based, inclusive; `to = from-1` inserts). ")
 		sb.WriteString("Only the repo owner or the branch creator can commit directly.\n\n")
 		sb.WriteString("<gno-form exec=\"Patch\">\n")
-		sb.WriteString("<gno-input name=\"repo\" value=\"" + r.Name + "\" readonly=\"true\" />\n")
+		sb.WriteString("<gno-input name=\"repo\" value=\"" + r.ID + "\" readonly=\"true\" />\n")
 		sb.WriteString("<gno-input name=\"branch\" value=\"" + ref + "\" readonly=\"true\" />\n")
 		sb.WriteString("<gno-input name=\"path\" value=\"" + p + "\" readonly=\"true\" />\n")
 		sb.WriteString("<gno-input name=\"from\" type=\"number\" placeholder=\"from line\" />\n")
@@ -185,7 +217,7 @@ func renderLog(r *Repo, ref string) string {
 	c := r.resolve(ref)
 	for i := 0; i < 50; i++ {
 		id := hexID(c.ID)
-		sb.WriteString("| " + itoa(c.Seq) + " | " + link(short(id), r.Name+"/commit/"+id) + " | " +
+		sb.WriteString("| " + itoa(c.Seq) + " | " + link(short(id), r.ID+"/-/commit/"+id) + " | " +
 			sanitize.TableCell(c.Msg) + " | +" + itoa(c.Ins) + " −" + itoa(c.Del) + " | " + itoa(c.NewChunks) +
 			" | " + itoa(c.Shared) + " | " + itoa(c.NewBytes) + " | " + strconv.FormatInt(c.Height, 10) + " |\n")
 		if len(c.Parents) == 0 {
@@ -212,7 +244,7 @@ func renderCommit(r *Repo, ref string) string {
 		itoa(c.Shared) + " chunks shared with earlier versions\n")
 	if len(c.Parents) > 0 {
 		p := r.loadCommit(c.Parents[0])
-		sb.WriteString("- parent: " + link(short(hexID(p.ID)), r.Name+"/commit/"+hexID(p.ID)) + "\n\n")
+		sb.WriteString("- parent: " + link(short(hexID(p.ID)), r.ID+"/-/commit/"+hexID(p.ID)) + "\n\n")
 		sb.WriteString(renderDiffBody(r, p, c, c.Path))
 	} else {
 		sb.WriteString("- root commit\n")
@@ -225,7 +257,7 @@ func renderDiff(r *Repo, a, b, p string) string {
 	ia, ib := hexID(ca.ID), hexID(cb.ID)
 	var sb strings.Builder
 	sb.WriteString("# Redline " + sanitize.InlineText(p) + "\n\n")
-	sb.WriteString(link(short(ia), r.Name+"/commit/"+ia) + " → " + link(short(ib), r.Name+"/commit/"+ib) + "\n\n")
+	sb.WriteString(link(short(ia), r.ID+"/-/commit/"+ia) + " → " + link(short(ib), r.ID+"/-/commit/"+ib) + "\n\n")
 	sb.WriteString(renderDiffBody(r, ca, cb, p))
 	return sb.String()
 }
@@ -254,7 +286,7 @@ func renderBlame(r *Repo, ref, p string) string {
 	for i, l := range r.linesOf(es) {
 		cell := "?"
 		if id := r.idAtSeq(int(l.Origin)); id != "" {
-			cell = link(short(hexID(id)), r.Name+"/commit/"+hexID(id))
+			cell = link(short(hexID(id)), r.ID+"/-/commit/"+hexID(id))
 		}
 		text := sanitize.TableCell(l.Text)
 		if text == "" {

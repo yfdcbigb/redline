@@ -1,11 +1,15 @@
 // Package charterdao is a minimal consumer of Redline: members may vote
-// only if they signed the exact current head of the DAO charter
-// (redline repo "charter", branch "main"). When the charter changes, every
-// signature goes stale until the member reviews the redline and signs
-// again.
+// only if they signed the exact current head of the DAO charter (branch
+// "main" of a redline repo). When the charter changes, every signature
+// goes stale until the member reviews the redline and signs again.
+//
+// Redline repo ids are "<creator>/<name>". The charter repo defaults to
+// "<deployer>/charter" (the deployer is the origin caller at package init)
+// and the deployer can point it elsewhere with SetCharter.
 package charterdao
 
 import (
+	"chain/runtime/unsafe"
 	"strconv"
 	"strings"
 
@@ -14,10 +18,31 @@ import (
 )
 
 const (
-	CharterRepo   = "charter"
 	CharterBranch = "main"
 	CharterPath   = "CHARTER.md"
 )
+
+var (
+	admin       = unsafe.OriginCaller()
+	charterRepo = admin.String() + "/charter"
+)
+
+// CharterRepo returns the redline repo id of the charter.
+func CharterRepo() string { return charterRepo }
+
+// SetCharter points the DAO at another redline repo id (deployer only).
+// A deployment always has an origin caller; only the `gno test` harness
+// runs init without one, and then the first SetCharter caller becomes admin.
+func SetCharter(cur realm, repoID string) {
+	caller := cur.Previous().Address()
+	if admin == "" {
+		admin = caller
+	}
+	if caller != admin {
+		panic("charterdao: only the deployer " + admin.String() + " can set the charter repo")
+	}
+	charterRepo = repoID
+}
 
 type Proposal struct {
 	ID      int
@@ -38,7 +63,7 @@ func Propose(cur realm, title string) int {
 		panic("charterdao: title must be 1..120 bytes")
 	}
 	p := &Proposal{ID: len(proposals) + 1, Title: title, Author: who,
-		Charter: redline.Head(CharterRepo, CharterBranch), voted: map[address]bool{}}
+		Charter: redline.Head(charterRepo, CharterBranch), voted: map[address]bool{}}
 	proposals = append(proposals, p)
 	return p.ID
 }
@@ -64,11 +89,11 @@ func Vote(cur realm, id int, yes bool) {
 }
 
 func mustHaveSigned(who address) {
-	if redline.HasSignedHead(CharterRepo, CharterBranch, who) {
+	if redline.HasSignedHead(charterRepo, CharterBranch, who) {
 		return
 	}
-	head := redline.Head(CharterRepo, CharterBranch)
-	signed := redline.SignedCommit(CharterRepo, who)
+	head := redline.Head(charterRepo, CharterBranch)
+	signed := redline.SignedCommit(charterRepo, who)
 	if signed == "" {
 		panic("charterdao: " + who.String() + " has not signed the charter (head " + short(head) + ")")
 	}
@@ -97,9 +122,9 @@ func Render(path string) string {
 		sb.WriteString("- #" + strconv.Itoa(p.ID) + " " + sanitize.InlineText(p.Title) + ": " +
 			strconv.Itoa(p.Yes) + " yes / " + strconv.Itoa(p.No) + " no (charter " + short(p.Charter) + ")\n")
 	}
-	if redline.Head(CharterRepo, CharterBranch) != "" {
+	if redline.Head(charterRepo, CharterBranch) != "" {
 		sb.WriteString("\n---\n\n")
-		sb.WriteString(redline.Render(CharterRepo))
+		sb.WriteString(redline.Render(charterRepo))
 	}
 	return sb.String()
 }
