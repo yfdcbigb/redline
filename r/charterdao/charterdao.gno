@@ -51,6 +51,7 @@ type Proposal struct {
 	Charter string // charter head id when proposed
 	Yes, No int
 	voted   map[address]bool
+	votes   []string // "<voter> <yes|no> <charter head id>", in order
 }
 
 var proposals []*Proposal
@@ -69,7 +70,8 @@ func Propose(cur realm, title string) int {
 }
 
 // Vote records a yes/no vote. It is rejected unless the voter signed the
-// current charter head (redline.HasSignedHead).
+// current charter head (redline.HasSignedHead): after an amendment is
+// committed or merged, every earlier signature stops counting.
 func Vote(cur realm, id int, yes bool) {
 	who := cur.Previous().Address()
 	mustHaveSigned(who)
@@ -81,11 +83,14 @@ func Vote(cur realm, id int, yes bool) {
 		panic("charterdao: already voted")
 	}
 	p.voted[who] = true
+	verdict := "no"
 	if yes {
 		p.Yes++
+		verdict = "yes"
 	} else {
 		p.No++
 	}
+	p.votes = append(p.votes, who.String()+" "+verdict+" "+redline.Head(charterRepo, CharterBranch))
 }
 
 func mustHaveSigned(who address) {
@@ -97,8 +102,20 @@ func mustHaveSigned(who address) {
 	if signed == "" {
 		panic("charterdao: " + who.String() + " has not signed the charter (head " + short(head) + ")")
 	}
-	panic("charterdao: " + who.String() + " signed " + short(signed) + " but the charter head is now " +
-		short(head) + "; review the redline and sign again")
+	panic("charterdao: " + who.String() + " signed " + version(signed) + " (" + short(signed) + ") but the charter head is now " +
+		version(head) + " (" + short(head) + "); review the redline and sign again")
+}
+
+// version labels a charter commit "vN" by its position on main's
+// first-parent history (redline.Version), or "an unmerged version".
+func version(id string) string {
+	if id == "" {
+		return "no version"
+	}
+	if v := redline.Version(charterRepo, CharterBranch, id); v > 0 {
+		return "v" + strconv.Itoa(v)
+	}
+	return "an unmerged version"
 }
 
 func short(id string) string {
@@ -108,23 +125,85 @@ func short(id string) string {
 	return id
 }
 
-// Render lists proposals and embeds the charter page rendered by the
+func shortAddr(a string) string {
+	if len(a) < 12 {
+		return a
+	}
+	return a[:6] + "…" + a[len(a)-4:]
+}
+
+const redlineURL = "/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0"
+
+func rlink(text, page string) string {
+	return "[" + text + "](" + redlineURL + ":" + charterRepo + page + ")"
+}
+
+// Render shows the charter head, who signed which version (and so who can
+// vote), the proposals with every vote and the charter version it was cast
+// under, and embeds the redline of the latest amendment rendered by the
 // redline realm (an on-chain cross-realm Render call).
 func Render(path string) string {
 	var sb strings.Builder
 	sb.WriteString("# Charter DAO\n\n")
-	sb.WriteString("Voting requires a signature on the exact current charter head (`redline.HasSignedHead`).\n\n")
+	sb.WriteString("Members vote only with a signature on the exact current charter head (`redline.HasSignedHead`). " +
+		"When an amendment is committed or merged, every earlier signature stops counting until the member reads the " +
+		"redline and signs the new head.\n\n")
+	head := redline.Head(charterRepo, CharterBranch)
+	if head == "" {
+		sb.WriteString("_The charter repo " + sanitize.InlineCode(charterRepo) + " has no commits yet._\n")
+		return sb.String()
+	}
+	hv := version(head)
+	sb.WriteString("## Charter\n\n")
+	sb.WriteString("Repo " + rlink(charterRepo, "") + " · head **" + hv + "** " + rlink(short(head), "/-/commit/"+head) +
+		" · " + rlink("read", "/-/blob/main/"+CharterPath) + " · " + rlink("blame", "/-/blame/main/"+CharterPath) +
+		" · " + rlink("history", "/-/log") + " · " + rlink("sign it (form on the repo page)", "") + "\n\n")
+
+	sb.WriteString("## Signatures\n\n")
+	sigs := strings.Split(strings.TrimSuffix(redline.Signatures(charterRepo), "\n"), "\n")
+	if len(sigs) == 0 || sigs[0] == "" {
+		sb.WriteString("_Nobody has signed yet._\n\n")
+	} else {
+		sb.WriteString("| member | signed | can vote | |\n|---|---|---|---|\n")
+		for _, line := range sigs {
+			f := strings.Split(line, "	")
+			who, id := f[0], f[1]
+			can, act := "✅ yes", ""
+			if id != head {
+				can = "❌ no, must re-sign " + hv
+				act = rlink("redline "+version(id)+" → "+hv, "/-/diff/"+short(id)+"..main/"+CharterPath)
+			}
+			sb.WriteString("| `" + shortAddr(who) + "` | " + version(id) + " (" + rlink(short(id), "/-/commit/"+id) + ") | " +
+				can + " | " + act + " |\n")
+		}
+		sb.WriteString("\n")
+	}
+
 	sb.WriteString("## Proposals\n\n")
 	if len(proposals) == 0 {
 		sb.WriteString("_None yet._\n\n")
 	}
 	for _, p := range proposals {
 		sb.WriteString("- #" + strconv.Itoa(p.ID) + " " + sanitize.InlineText(p.Title) + ": " +
-			strconv.Itoa(p.Yes) + " yes / " + strconv.Itoa(p.No) + " no (charter " + short(p.Charter) + ")\n")
+			strconv.Itoa(p.Yes) + " yes / " + strconv.Itoa(p.No) + " no (charter " + short(p.Charter) + ", proposed under " +
+			version(p.Charter) + ")\n")
+		for _, v := range p.votes {
+			f := strings.Split(v, " ")
+			sb.WriteString("  - `" + shortAddr(f[0]) + "` voted " + f[1] + " under " + version(f[2]) + "\n")
+		}
 	}
-	if redline.Head(charterRepo, CharterBranch) != "" {
-		sb.WriteString("\n---\n\n")
-		sb.WriteString(redline.Render(charterRepo))
+
+	sb.WriteString("\n## How to take part\n\n")
+	sb.WriteString("1. Read the charter and, if it changed since you signed, the redline linked above.\n")
+	sb.WriteString("2. Sign the head: `Sign(\"" + charterRepo + "\", \"main\")` on the redline realm (form on the " +
+		rlink("repo page", "") + ").\n")
+	sb.WriteString("3. Vote here: `Vote(id, true|false)` or `Propose(title)` ([forms]($help)).\n\n")
+
+	if log := redline.Log(charterRepo, CharterBranch, 2); strings.Count(log, "\n") == 2 {
+		prev := strings.Split(strings.Split(log, "\n")[1], " ")[1]
+		sb.WriteString("---\n\n## Latest amendment: " + version(prev) + " → " + hv + "\n\n")
+		sb.WriteString("Rendered by the redline realm (cross-realm `Render`):\n\n")
+		sb.WriteString(redline.Render(charterRepo + "/-/diff/" + short(prev) + ".." + short(head) + "/" + CharterPath))
 	}
 	return sb.String()
 }

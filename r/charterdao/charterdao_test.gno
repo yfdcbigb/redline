@@ -67,5 +67,42 @@ func TestStaleSignatureMessage(cur realm, t *testing.T) {
 	r := charterdao.Render("")
 	uassert.True(t, strings.Contains(r, "Adopt budget: 1 yes / 0 no"), r)
 	uassert.True(t, strings.Contains(r, "Hire auditor: 0 yes / 1 no"), r)
-	uassert.True(t, strings.Contains(r, "# charter"), r) // embedded redline.Render
+	uassert.True(t, strings.Contains(r, "## Latest amendment: v1 → v2"), r) // embedded redline.Render
+	uassert.True(t, strings.Contains(r, "+Art 2. Vote twice a year."), r)
+	uassert.True(t, strings.Contains(r, "Adopt budget: 1 yes / 0 no (charter "), r)
+	uassert.True(t, strings.Contains(r, "voted yes under v1"), r)
+}
+
+// TestMergedAmendmentRequiresResign: an amendment that lands through a
+// merge request (not a direct commit) also voids every earlier signature.
+func TestMergedAmendmentRequiresResign(cur realm, t *testing.T) {
+	charter := charterdao.CharterRepo() // alice's, head v2, alice and bob signed v2
+	v2 := redline.Head(charter, "main")
+	testing.SetRealm(testing.NewUserRealm(bob))
+	redline.Branch(cross(cur), charter, "main", "bob/art3")
+	redline.Commit(cross(cur), charter, "bob/art3", "CHARTER.md",
+		"Art 1. Be kind.\nArt 2. Vote twice a year.\nArt 3. Publish the minutes.\n", v2, "bob: add art 3")
+	mr := redline.OpenMR(cross(cur), charter, "bob/art3", "main", "Add article 3")
+	id := charterdao.Propose(cross(cur), "Fund the garden") // bob still holds a v2 signature
+
+	testing.SetRealm(testing.NewUserRealm(alice))
+	redline.Review(cross(cur), charter, mr, true, "good") // the owner reviews under the owner policy
+	merged := redline.Merge(cross(cur), charter, mr)
+	uassert.Equal(t, merged, redline.Head(charter, "main"))
+	uassert.Equal(t, 3, redline.Version(charter, "main", merged))
+
+	testing.SetRealm(testing.NewUserRealm(bob))
+	uassert.AbortsContains(t, cur, "signed v2 ("+v2[:8]+") but the charter head is now v3 ("+merged[:8]+")", func() {
+		charterdao.Vote(cross(cur), id, true)
+	})
+	r := charterdao.Render("")
+	uassert.True(t, strings.Contains(r, "| ❌ no, must re-sign v3 | [redline v2 → v3]"), r)
+	uassert.True(t, strings.Contains(r, "/-/diff/"+v2[:8]+"..main/CHARTER.md"), r)
+	redline.Sign(cross(cur), charter, "main")
+	charterdao.Vote(cross(cur), id, true)
+	r = charterdao.Render("")
+	uassert.True(t, strings.Contains(r, "voted yes under v3"), r)
+	uassert.True(t, strings.Contains(r, "## Latest amendment: v2 → v3"), r)
+	uassert.True(t, strings.Contains(r, "+Art 3. Publish the minutes."), r)
+	uassert.True(t, strings.Contains(r, "\n- new 3: **Art 3\\. Publish the minutes\\.**\n"), r)
 }
