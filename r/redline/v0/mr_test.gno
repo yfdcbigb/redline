@@ -288,6 +288,48 @@ func TestMRPolicyTimelock(cur realm, t *testing.T) {
 	uassert.True(t, strings.Contains(redline.Read(repo, "main", "C.md"), "Article 11. Erin."))
 }
 
+// The demo scenario: every approval is in, but the timelock (counted from
+// the MR's last content change, not from the approvals) has not run out,
+// so Merge is refused with the blocks still to wait; after the delay the
+// same Merge goes through. Reviews do not restart the timelock.
+func TestMRTimelockAfterApprovals(cur realm, t *testing.T) {
+	testing.SetRealm(testing.NewUserRealm(alice))
+	spec := "allof:timelock:40:nofm:2:" + alice.String() + "," + bob.String() + "," + carol.String()
+	repo := redline.CreateRepo(cross(cur), "pol-lock-approved", spec)
+	v1 := redline.Commit(cross(cur), repo, "main", "C.md", charter(20, nil), "", "v1")
+	testing.SetRealm(testing.NewUserRealm(dave))
+	redline.Branch(cross(cur), repo, "main", "dave/t")
+	redline.Commit(cross(cur), repo, "dave/t", "C.md", charter(20, map[int]string{4: "Article 4. Dave."}), v1, "dave")
+	n := redline.OpenMR(cross(cur), repo, "dave/t", "main", "Timelocked after approvals")
+	testing.SkipHeights(1)
+	testing.SetRealm(testing.NewUserRealm(bob))
+	redline.Review(cross(cur), repo, n, true, "ok")
+	testing.SkipHeights(1)
+	testing.SetRealm(testing.NewUserRealm(carol))
+	redline.Review(cross(cur), repo, n, true, "ok")
+	testing.SkipHeights(1)
+	_, _, approvals, _, _, _ := redline.MRInfo(repo, n)
+	uassert.Equal(t, 2, approvals)
+
+	page := redline.Render(repo + "/-/mr/" + strconv.Itoa(n))
+	uassert.True(t, strings.Contains(page, "37 more blocks"), page)
+	uassert.True(t, strings.Contains(page, "2 of 2 required approvals"), page)
+	testing.SetRealm(testing.NewUserRealm(alice))
+	uassert.AbortsContains(t, cur, "does not allow this merge: timelock: 37 more blocks", func() {
+		redline.Merge(cross(cur), repo, n)
+	})
+	testing.SkipHeights(36)
+	uassert.AbortsContains(t, cur, "timelock: 1 more blocks", func() {
+		redline.Merge(cross(cur), repo, n)
+	})
+	testing.SkipHeights(1)
+	redline.Merge(cross(cur), repo, n)
+	state, _, _, _, merged, _ := redline.MRInfo(repo, n)
+	uassert.Equal(t, "merged", state)
+	uassert.Equal(t, redline.Head(repo, "main"), merged)
+	uassert.True(t, strings.Contains(redline.Read(repo, "main", "C.md"), "Article 4. Dave."))
+}
+
 func TestMRClose(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
 	repo := redline.CreateRepo(cross(cur), "mr-close", "")
