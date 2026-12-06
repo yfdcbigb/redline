@@ -149,3 +149,34 @@ func TestResolveRegion(cur realm, t *testing.T) {
 	redline.Merge(cross(cur), repo, n)
 	uassert.Equal(t, charter(40, map[int]string{12: "Article 12. Quorum is 1/2."}), redline.Read(repo, "main", "C.md"))
 }
+
+// Every action page carries a gnokey command line with the realm's pkgpath
+// and the $CHAINID / $REMOTE placeholders, plus a link to gnoweb's form.
+func TestUIGnokeyCommands(cur realm, t *testing.T) {
+	const rl = "gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0"
+	const tail = " -gas-fee 100000ugnot -gas-wanted 100000000 -broadcast -chainid $CHAINID -remote $REMOTE YOURKEY"
+	testing.SetRealm(testing.NewUserRealm(alice))
+	repo := redline.CreateRepo(cross(cur), "cmds", "")
+	v1 := redline.Commit(cross(cur), repo, "main", "C.md", charter(10, nil), "", "v1")
+	env := "# gnodev: CHAINID=dev REMOTE=127.0.0.1:26657 · onyx: CHAINID=onyx-1 REMOTE=https://rpc.onyx.testnets.gno.land:443"
+	pages := map[string][]string{
+		"": {env, "$help&func=Branch)", "$help&func=OpenMR)", "$help&func=Patch)",
+			"gnokey maketx call -pkgpath " + rl + " -func Branch -args \"<creator>/charter\" -args \"main\" -args \"yourname/topic\"" + tail,
+			"-func OpenMR -args \"<creator>/charter\" -args \"yourname/topic\" -args \"main\" -args \"what it changes\"" + tail,
+			"-func Patch -args \"<creator>/charter\" -args \"main\" -args \"CHARTER.md\" -args \"12\" -args \"13\""},
+		repo: {env, "$help&func=Branch)", "$help&func=Sign)",
+			"gnokey maketx call -pkgpath " + rl + " -func Branch -args \"" + repo + "\" -args \"main\" -args \"yourname/topic\"" + tail,
+			"gnokey maketx call -pkgpath " + rl + " -func Sign -args \"" + repo + "\" -args \"main\"" + tail},
+		repo + "/-/mrs": {env, "$help&func=OpenMR)",
+			"gnokey maketx call -pkgpath " + rl + " -func OpenMR -args \"" + repo + "\" -args \"yourname/topic\" -args \"main\" -args \"what it changes\"" + tail},
+		repo + "/-/blob/main/C.md": {env, "$help&func=Patch)",
+			"gnokey maketx call -pkgpath " + rl + " -func Patch -args \"" + repo + "\" -args \"main\" -args \"C.md\" -args \"<from>\" -args \"<to>\" -args \"<new lines>\" -args \"" + v1 + "\" -args \"<message>\"" + tail},
+	}
+	for path, wants := range pages {
+		page := redline.Render(path)
+		for _, w := range wants {
+			uassert.True(t, strings.Contains(page, w), path+": "+w+"\n"+page)
+		}
+		uassert.False(t, strings.Contains(page, "-remote 127.0.0.1:26657 YOURKEY"), path)
+	}
+}

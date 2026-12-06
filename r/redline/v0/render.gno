@@ -19,8 +19,11 @@ const (
 	fullGraphRows = 60 // commits drawn on {repo}/-/graph
 
 	// flags shared by every gnokey example; 100M gas covers every tx
-	// measured in docs/design.md §5 (the largest, OpenMR, used 38.4M)
-	gnokeyTail = " -gas-fee 100000ugnot -gas-wanted 100000000 -broadcast -chainid dev -remote 127.0.0.1:26657 YOURKEY"
+	// measured in docs/design.md §5 (the largest, OpenMR, used 38.4M) and
+	// the fee is 100M gas at onyx's 1 ugnot per 1000 gas. $CHAINID and
+	// $REMOTE are shell variables, set as the gnokeyEnv line says.
+	gnokeyTail = " -gas-fee 100000ugnot -gas-wanted 100000000 -broadcast -chainid $CHAINID -remote $REMOTE YOURKEY"
+	gnokeyEnv  = "# gnodev: CHAINID=dev REMOTE=127.0.0.1:26657 · onyx: CHAINID=onyx-1 REMOTE=https://rpc.onyx.testnets.gno.land:443\n"
 )
 
 // Render routes. A repo id is "<namespace>/<name>" where the namespace is
@@ -207,6 +210,9 @@ func gnokey(fn string, args ...string) string {
 	return s + gnokeyTail
 }
 
+// formLink links gnoweb's generated form (and command) for fn.
+func formLink(fn string) string { return "[form](" + realmURL + "$help&func=" + fn + ")" }
+
 // codeBlock fences stored document text. It is sanitize.LanguageCodeBlock
 // minus two interpreted passes that cost ~12,000 gas per byte (150M gas for
 // the 12 KB demo charter): folding NEL/U+2028/U+2029 to "\n" and NUL to
@@ -296,13 +302,13 @@ func renderHome(ns string) string {
 	help := func(what, sig, where string) {
 		sb.WriteString("| " + what + " | `" + sig + "` | " + where + " |\n")
 	}
-	fl := func(fn string) string { return "[form](" + realmURL + "$help&func=" + fn + ")" }
+	fl := formLink
 	help("create a repo", "CreateRepo(name, policySpec)", "form below · "+fl("CreateRepo"))
-	help("edit a line range", "Patch(repo, branch, path, from, to, text, parentHash, msg)", "form on every file page")
+	help("edit a line range", "Patch(repo, branch, path, from, to, text, parentHash, msg)", "form on every file page · "+fl("Patch"))
 	help("commit a whole file", "Commit(repo, branch, path, content, parentHash, msg)", "`redline push` CLI (any size) · "+fl("Commit"))
-	help("branch", "Branch(repo, from, name)", "form on the repo page")
-	help("sign an exact version", "Sign(repo, ref)", "form on the repo page")
-	help("open a merge request", "OpenMR(repo, src, dst, title)", "form on the merge requests page")
+	help("branch", "Branch(repo, from, name)", "form on the repo page · "+fl("Branch"))
+	help("sign an exact version", "Sign(repo, ref)", "form on the repo page · "+fl("Sign"))
+	help("open a merge request", "OpenMR(repo, src, dst, title)", "form on the merge requests page · "+fl("OpenMR"))
 	help("review", "Review(repo, mr, approve, note)", "form on the merge request page")
 	help("resolve a conflict", "ResolveRegion(repo, mr, path, text)", "form on the merge request page")
 	help("resolve with a whole file", "Resolve(repo, mr, path, content)", "gnokey · "+fl("Resolve"))
@@ -312,12 +318,18 @@ func renderHome(ns string) string {
 		"`timelock:100:<spec>` (blocks), `timelock:3600s:<spec>` (seconds), `allof:<spec>|<spec>`.\n\n")
 	sb.WriteString("Read-only queries (no gas): `Head`, `Read`, `Log`, `Diff`, `Blame`, `Signatures`, `Version`, " +
 		"`HasSignedHead`, `MRInfo`, `MergeBase` via `gnokey query vm/qeval -data '" + realmPath + ".Head(\"<repo>\",\"main\")'`.\n\n")
-	sb.WriteString(codeBlock("", "# create a repo with an owner-only merge policy\n"+
+	sb.WriteString(codeBlock("", gnokeyEnv+
+		"# create a repo with an owner-only merge policy\n"+
 		gnokey("CreateRepo", "charter", "")+"\n"+
 		"# commit or patch a local file: fetches the head, diffs, picks Patch or Commit (dry run prints the gnokey command)\n"+
 		"redline push -repo <creator>/charter -branch main -msg \"amend article 4\" -key YOURKEY CHARTER.md\n"+
+		"# replace lines 12..13 of a file on a branch (parentHash = the branch head, shown on the file page)\n"+
+		gnokey("Patch", "<creator>/charter", "main", "CHARTER.md", "12", "13", "<new lines>", "<head hash>", "amend 4.2")+"\n"+
 		"# sign the current head of main\n"+
-		gnokey("Sign", "<creator>/charter", "main")+"\n"))
+		gnokey("Sign", "<creator>/charter", "main")+"\n"+
+		"# branch off main, commit to the branch, then ask for a merge into main\n"+
+		gnokey("Branch", "<creator>/charter", "main", "yourname/topic")+"\n"+
+		gnokey("OpenMR", "<creator>/charter", "yourname/topic", "main", "what it changes")+"\n"))
 	sb.WriteString("\n### Create a repo\n\n")
 	sb.WriteString(form("CreateRepo", "name~lowercase name, e.g. charter", "policySpec~empty = owner only"))
 	return sb.String()
@@ -403,6 +415,10 @@ func renderRepo(r *Repo) string {
 	sb.WriteString(form("Branch", "repo="+r.ID, "from?"+MainBranch, "name~e.g. yourname/topic"))
 	sb.WriteString("\nLarge edits: `redline push -repo " + r.ID + " -branch <branch> -msg \"...\" FILE` " +
 		"(prints or broadcasts the Commit or Patch tx).\n")
+	sb.WriteString("\nThe same with gnokey (gnoweb forms: " + formLink("Sign") + " · " + formLink("Branch") + "):\n\n")
+	sb.WriteString(codeBlock("", gnokeyEnv+
+		gnokey("Sign", r.ID, MainBranch)+"\n"+
+		gnokey("Branch", r.ID, MainBranch, "yourname/topic")+"\n"))
 	return sb.String()
 }
 
@@ -514,6 +530,10 @@ func renderBlob(r *Repo, ref, p string) string {
 		sb.WriteString("<gno-input name=\"parentHash\" value=\"" + id + "\" readonly=\"true\" />\n")
 		sb.WriteString("<gno-input name=\"msg\" placeholder=\"commit message\" />\n")
 		sb.WriteString("</gno-form>\n")
+		sb.WriteString("\nThe same with gnokey (gnoweb form: " + formLink("Patch") + "). The `-args` after the path are " +
+			"from, to, the new lines, parentHash (this head) and the message:\n\n")
+		sb.WriteString(codeBlock("", gnokeyEnv+
+			gnokey("Patch", r.ID, ref, p, "<from>", "<to>", "<new lines>", id, "<message>")+"\n"))
 	}
 	return sb.String()
 }
@@ -774,6 +794,8 @@ func renderMRs(r *Repo) string {
 	}
 	sb.WriteString("## Open a merge request\n\nAnyone may open one from a branch with commits that the target lacks.\n\n")
 	sb.WriteString(form("OpenMR", "repo="+r.ID, "src~source branch, e.g. yourname/topic", "dst?"+MainBranch, "title~what it changes"))
+	sb.WriteString("\nThe same with gnokey (gnoweb form: " + formLink("OpenMR") + "):\n\n")
+	sb.WriteString(codeBlock("", gnokeyEnv+gnokey("OpenMR", r.ID, "yourname/topic", MainBranch, "what it changes")+"\n"))
 	return sb.String()
 }
 
