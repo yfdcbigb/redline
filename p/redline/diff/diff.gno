@@ -10,8 +10,6 @@
 //     (O(D^2) ints), then backtrack to an edit script.
 package diff
 
-import "strings"
-
 // Op is the kind of a single edit.
 type Op uint8
 
@@ -43,23 +41,45 @@ type Edit struct {
 
 // SplitLines splits s on "\n". A trailing newline does not produce an
 // empty final line; the empty string yields no lines.
+//
+// Gas: ranging over []byte(s) costs ~1,050 gas per byte on gno v1.8.1,
+// against ~9,000 for strings.Split (Count + Index, two interpreted passes
+// with string indexing). Measured in SPIKES.md "Phase 2 optimization".
 func SplitLines(s string) []string {
 	if s == "" {
 		return nil
 	}
-	if strings.HasSuffix(s, "\n") {
-		s = s[:len(s)-1]
+	var out []string
+	start := 0
+	for i, c := range []byte(s) {
+		if c == '\n' {
+			out = append(out, s[start:i])
+			start = i + 1
+		}
 	}
-	return strings.Split(s, "\n")
+	if start < len(s) {
+		out = append(out, s[start:])
+	}
+	return out
 }
 
 // JoinLines is the inverse of SplitLines (adds a trailing newline when
-// there is at least one line).
+// there is at least one line). Appends to one []byte: strings.Join costs
+// ~33,000 gas per element in the VM, append ~2,000.
 func JoinLines(lines []string) string {
 	if len(lines) == 0 {
 		return ""
 	}
-	return strings.Join(lines, "\n") + "\n"
+	n := 0
+	for _, l := range lines {
+		n += len(l) + 1
+	}
+	b := make([]byte, 0, n)
+	for _, l := range lines {
+		b = append(b, l...)
+		b = append(b, '\n')
+	}
+	return string(b)
 }
 
 // Myers returns a shortest edit script turning a into b.

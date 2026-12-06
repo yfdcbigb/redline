@@ -212,3 +212,51 @@ func TestRenderRoutes(cur realm, t *testing.T) {
 	uassert.True(t, strings.Contains(redline.Render("site/zzz"), "Unknown route"))
 	t.Log(cm)
 }
+
+// Edits far apart: only the chunks whose id changed are decoded, and blame
+// and +/- counts must still be exact.
+func TestSpreadEditsBlame(cur realm, t *testing.T) {
+	testing.SetRealm(testing.NewUserRealm(alice))
+	redline.CreateRepo(cross(cur), "spread", "")
+	id1 := redline.Commit(cross(cur), "spread", "main", "DOC.md", charter(100, nil), "", "v1")
+	amend := map[int]string{5: "Article 5 changed.", 50: "Article 50 changed.", 95: "Article 95 changed."}
+	id2 := redline.Commit(cross(cur), "spread", "main", "DOC.md", charter(100, amend), id1, "v2")
+	uassert.Equal(t, charter(100, amend), redline.Read("spread", "main", "DOC.md"))
+	_, ins, del, newChunks, shared, _ := redline.CommitInfo("spread", id2)
+	uassert.Equal(t, 3, ins)
+	uassert.Equal(t, 3, del)
+	uassert.True(t, newChunks >= 3 && newChunks <= 6, "new chunks: "+strconv.Itoa(newChunks))
+	uassert.True(t, shared >= 6, "shared: "+strconv.Itoa(shared))
+	bl := strings.Split(strings.TrimSpace(redline.Blame("spread", "main", "DOC.md")), "\n")
+	uassert.Equal(t, 100, len(bl))
+	for i, l := range bl {
+		want := "1\t" + id1
+		if _, ok := amend[i+1]; ok {
+			want = "2\t" + id2
+		}
+		uassert.True(t, strings.HasPrefix(l, want), "line "+strconv.Itoa(i+1)+": "+l)
+	}
+	// insert 3 lines and delete 2 elsewhere: origins of the moved-down lines are kept
+	lines := strings.Split(strings.TrimSuffix(charter(100, amend), "\n"), "\n")
+	var out []string
+	for i, l := range lines {
+		if i == 20 {
+			out = append(out, "new A", "new B", "new C")
+		}
+		if i == 70 || i == 71 {
+			continue
+		}
+		out = append(out, l)
+	}
+	v3 := strings.Join(out, "\n") + "\n"
+	id3 := redline.Commit(cross(cur), "spread", "main", "DOC.md", v3, id2, "v3")
+	uassert.Equal(t, v3, redline.Read("spread", "main", "DOC.md"))
+	_, ins, del, _, _, _ = redline.CommitInfo("spread", id3)
+	uassert.Equal(t, 3, ins)
+	uassert.Equal(t, 2, del)
+	bl = strings.Split(strings.TrimSpace(redline.Blame("spread", "main", "DOC.md")), "\n")
+	uassert.True(t, strings.HasPrefix(bl[20], "3\t"+id3), bl[20])
+	uassert.True(t, strings.HasPrefix(bl[23], "1\t"+id1), bl[23])
+	uassert.True(t, strings.HasPrefix(bl[52], "2\t"+id2), bl[52]) // article 50 moved from line 50 to 53
+	uassert.True(t, strings.HasSuffix(bl[52], "Article 50 changed."), bl[52])
+}

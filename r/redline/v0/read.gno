@@ -9,25 +9,27 @@ import (
 )
 
 // Read API: non-crossing, returns plain values only (strings, ints,
-// bools, addresses), never pointers into realm state.
+// bools, addresses), never pointers into realm state. Commit ids are
+// 64-char hex strings.
 
 // Head returns the head commit id of a branch, or "" if it has none.
 func Head(repo, branch string) string {
-	b := mustBranch(mustRepo(repo), branch)
-	if b.Head == nil {
+	b := mustRepo(repo).mustBranch(branch)
+	if b.Head == "" {
 		return ""
 	}
-	return b.Head.ID
+	return hexID(b.Head)
 }
 
 // Read returns the content of path at ref (branch, commit id or prefix).
+// It concatenates chunk texts; no line splitting.
 func Read(repo, ref, path string) string {
 	r := mustRepo(repo)
-	f, ok := findFile(r.resolve(ref), path)
+	es, ok := r.entries(r.resolve(ref), path)
 	if !ok {
 		panic("redline: no file " + strconv.Quote(path) + " at " + ref)
 	}
-	return diff.JoinLines(chunk.Texts(r.fileLines(f)))
+	return r.textOf(es)
 }
 
 // Files lists the paths present at ref.
@@ -44,13 +46,14 @@ func Files(repo, ref string) []string {
 // newest first, one per line: "<seq> <id> <author> <msg>".
 func Log(repo, ref string, n int) string {
 	var sb strings.Builder
-	c := mustRepo(repo).resolve(ref)
-	for i := 0; c != nil && i < n; i++ {
-		sb.WriteString(strconv.Itoa(int(c.Seq)) + " " + c.ID + " " + c.Author.String() + " " + c.Msg + "\n")
+	r := mustRepo(repo)
+	c := r.resolve(ref)
+	for i := 0; i < n; i++ {
+		sb.WriteString(strconv.Itoa(c.Seq) + " " + hexID(c.ID) + " " + c.Author.String() + " " + c.Msg + "\n")
 		if len(c.Parents) == 0 {
 			break
 		}
-		c = c.Parents[0]
+		c = r.loadCommit(c.Parents[0])
 	}
 	return sb.String()
 }
@@ -59,71 +62,84 @@ func Log(repo, ref string, n int) string {
 // context). A path missing on one side diffs against the empty file.
 func Diff(repo, a, b, path string) string {
 	r := mustRepo(repo)
-	return diff.Unified(diff.Hunks(diff.Myers(r.linesAt(a, path), r.linesAt(b, path)), 3))
+	ea, _ := r.entries(r.resolve(a), path)
+	eb, _ := r.entries(r.resolve(b), path)
+	hs, _, _ := r.diffEntries(ea, eb)
+	return diff.Unified(hs)
+}
+
+// diffEntries diffs two versions chunk-wise: leading and trailing chunks
+// they share are skipped (keeping >= 3 lines of context on each side),
+// Myers runs on the rest, and hunk line numbers are shifted back.
+func (r *Repo) diffEntries(ea, eb []chunk.Entry) (hunks []diff.Hunk, ins, del int) {
+	pre, suf := chunk.CommonEnds(ea, eb)
+	ctx := 0
+	for pre > 0 && ctx < 3 {
+		pre--
+		ctx += ea[pre].Lines
+	}
+	ctx = 0
+	for suf > 0 && ctx < 3 {
+		suf--
+		ctx += ea[len(ea)-1-suf].Lines
+	}
+	la := chunk.Texts(r.linesOf(ea[pre : len(ea)-suf]))
+	lb := chunk.Texts(r.linesOf(eb[pre : len(eb)-suf]))
+	edits := diff.Myers(la, lb)
+	ins, del = diff.Stats(edits)
+	off := chunk.CountLines(ea[:pre])
+	return diff.Offset(diff.Hunks(edits, 3), off, off), ins, del
 }
 
 // Blame returns one line per file line: "<seq>\t<commit id>\t<text>".
 func Blame(repo, ref, path string) string {
 	r := mustRepo(repo)
-	f, ok := findFile(r.resolve(ref), path)
+	es, ok := r.entries(r.resolve(ref), path)
 	if !ok {
 		panic("redline: no file " + strconv.Quote(path) + " at " + ref)
 	}
 	var sb strings.Builder
-	for _, l := range r.fileLines(f) {
-		id := ""
-		if v := r.bySeq.Get(seqKey(l.Origin)); v != nil {
-			id = v.(*CommitNode).ID
-		}
-		sb.WriteString(strconv.Itoa(int(l.Origin)) + "\t" + id + "\t" + l.Text + "\n")
+	for _, l := range r.linesOf(es) {
+		sb.WriteString(strconv.Itoa(int(l.Origin)) + "\t" + hexID(r.idAtSeq(int(l.Origin))) + "\t" + l.Text + "\n")
 	}
 	return sb.String()
 }
 
 // SignedCommit returns the commit id `who` last signed in repo ("" if none).
 func SignedCommit(repo string, who address) string {
-	v := mustRepo(repo).sigs.Get(who.String())
-	if v == nil {
+	s, ok := mustRepo(repo).signature(who)
+	if !ok {
 		return ""
 	}
-	return v.(*Signature).Commit
+	return hexID(s.Commit)
 }
 
 // HasSignedHead reports whether `who` signed the current head of branch.
 // Fails safe: unknown repo, branch or empty branch return false.
 func HasSignedHead(repo, branch string, who address) bool {
-	rv := repos.Get(repo)
-	if rv == nil {
+	r, ok := repos[repo]
+	if !ok {
 		return false
 	}
-	r := rv.(*Repo)
-	bv := r.branches.Get(branch)
-	if bv == nil || bv.(*BranchRef).Head == nil {
+	b, ok := r.branch(branch)
+	if !ok || b.Head == "" {
 		return false
 	}
-	sv := r.sigs.Get(who.String())
-	return sv != nil && sv.(*Signature).Commit == bv.(*BranchRef).Head.ID
+	s, ok := r.signature(who)
+	return ok && s.Commit == b.Head
 }
 
 // Stats returns repo-level numbers: commits, branches, stored chunks and
-// chunk payload bytes.
+// chunk record bytes.
 func Stats(repo string) (commits, branches, chunks, bytes int) {
 	r := mustRepo(repo)
-	return r.commits.Size(), r.branches.Size(), r.chunks.Size(), r.chunkBytes
-}
-
-func (r *Repo) linesAt(ref, path string) []string {
-	f, ok := findFile(r.resolve(ref), path)
-	if !ok {
-		return nil
-	}
-	return chunk.Texts(r.fileLines(f))
+	return r.seq, len(r.refs), r.nChunks, r.chunkBytes
 }
 
 // CommitInfo returns the numbers recorded for a commit: sequence number,
 // lines inserted/deleted vs first parent, chunks added, chunks shared and
-// chunk payload bytes added.
+// chunk record bytes added.
 func CommitInfo(repo, ref string) (seq, ins, del, newChunks, shared, newBytes int) {
 	c := mustRepo(repo).resolve(ref)
-	return int(c.Seq), c.Ins, c.Del, c.NewChunks, c.SharedChunks, c.NewBytes
+	return c.Seq, c.Ins, c.Del, c.NewChunks, c.Shared, c.NewBytes
 }

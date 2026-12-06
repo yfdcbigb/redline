@@ -83,6 +83,31 @@ func Hunks(edits []Edit, ctx int) []Hunk {
 	return hunks
 }
 
+// Offset shifts hunks computed on sub-slices a[da:], b[db:] back to
+// whole-file line numbers (Edit.A / Edit.B included). Redline diffs only
+// the chunks that differ between two versions and calls Offset with the
+// number of lines in the shared leading chunks.
+func Offset(hunks []Hunk, da, db int) []Hunk {
+	out := make([]Hunk, len(hunks))
+	for i, h := range hunks {
+		h.AStart += da
+		h.BStart += db
+		es := make([]Edit, len(h.Edits))
+		for j, e := range h.Edits {
+			if e.A >= 0 {
+				e.A += da
+			}
+			if e.B >= 0 {
+				e.B += db
+			}
+			es[j] = e
+		}
+		h.Edits = es
+		out[i] = h
+	}
+	return out
+}
+
 // Header returns the "@@ -a,b +c,d @@" line (1-based starts, GNU style:
 // a zero-length side reports the line before the hunk).
 func (h Hunk) Header() string {

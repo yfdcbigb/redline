@@ -3,31 +3,33 @@
 // service, a license), with the version graph and content stored in the
 // realm and diffs computed by the contract itself.
 //
-// Storage model (chosen from the measurements in SPIKES.md, spike 5):
-//   - a file version is a manifest string of 32-byte sha256 chunk ids;
-//   - chunks (content-defined, ~8 lines) are stored once per repo in an avl
-//     index and shared by every version that contains them;
+// Storage model (measured in SPIKES.md, spike 5 and "Phase 2 optimization"):
+//   - a file version is a manifest: 35 bytes per content-defined chunk
+//     (sha256 id, byte length, line count);
+//   - chunks (~8 lines) and commits are packed strings in one keyed store
+//     per repo (16 map buckets), shared by every version that uses them;
 //   - every line carries the sequence number of the commit that introduced
-//     it (packed in the chunk), which is what blame reads;
-//   - commits point to their parents with real pointers (the DAG).
+//     it (run-length encoded in the chunk record), which is what blame reads;
+//   - a commit stores the manifest only for the file it changed.
 package redline
 
 import (
 	"chain"
+	"chain/markdown"
 	"chain/runtime"
 	"crypto/sha256"
 	"encoding/hex"
 	"strconv"
 	"strings"
+	"time"
 
 	"gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/chunk"
 	"gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/diff"
 	"gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/policy"
-	"gno.land/p/nt/avl/v0"
 )
 
-// Limits keep every transaction well inside the 3B gas block limit
-// (Myers on 300 lines, D=60, costs ~38M gas; see SPIKES.md spike 4).
+// Limits keep every transaction well inside the 3B gas block limit.
+// MaxLineBytes * chunk.MaxLines must stay <= chunk.MaxChunkBytes.
 const (
 	MaxFileBytes = 64 * 1024
 	MaxFileLines = 1000
@@ -45,60 +47,20 @@ type Repo struct {
 	Policy     policy.Policy
 	CreatedAt  int64
 
-	chunks   avl.Tree // raw chunk id -> *chunk.Chunk
-	commits  avl.Tree // hex commit id -> *CommitNode
-	bySeq    avl.Tree // seqKey(seq) -> *CommitNode
-	branches avl.Tree // name -> *BranchRef
-	sigs     avl.Tree // signer address -> *Signature
+	objs   [NumBuckets]map[string]string // keyed object store, see store.gno
+	refs   map[string]string             // branch name -> packed branchRef
+	sigs   map[string]string             // signer address -> packed signature
+	seqIDs string                        // raw commit ids by seq
 
-	seq        uint32
-	chunkBytes int // payload bytes of all stored chunks (text + origins + id)
+	seq        int
+	nChunks    int // chunks stored
+	chunkBytes int // bytes of chunk records stored (keys included)
+	refsNew    int // chunk references that added a chunk
+	refsShared int // chunk references that reused a stored chunk
 }
 
-// BranchRef is a named, movable pointer to a commit.
-type BranchRef struct {
-	Name      string
-	Head      *CommitNode // nil until the first commit
-	Creator   address
-	CreatedAt int64
-}
-
-// File is one path in a commit's tree.
-type File struct {
-	Path     string
-	Manifest string // concatenated 32-byte chunk ids
-	Lines    int
-	Bytes    int
-}
-
-// CommitNode is an immutable snapshot of a repo's files.
-type CommitNode struct {
-	ID        string // hex sha256(parents | root | meta)
-	Seq       uint32
-	Parents   []*CommitNode
-	Gen       int // 1 + max(parent.Gen); used for merge-base search
-	Author    address
-	AuthorPkg string // "" for a user, else the calling realm's pkgpath
-	Msg       string
-	Height    int64
-	Files     []File // sorted by Path
-	Path      string // the path this commit changed
-
-	Ins, Del     int // line stats vs first parent
-	NewChunks    int // chunks this commit added to the index
-	SharedChunks int // chunks reused from the index
-	NewBytes     int // chunk payload bytes added (text + origins + ids)
-}
-
-// Signature records the commit a signer last signed.
-type Signature struct {
-	Signer  address
-	PkgPath string
-	Commit  string
-	Height  int64
-}
-
-var repos avl.Tree // name -> *Repo
+var repos = map[string]*Repo{}
+var repoOrder []string // creation order, for the home page
 
 // ---------------------------------------------------------------------------
 // Write API (crossing functions)
@@ -110,7 +72,7 @@ func CreateRepo(cur realm, name, policySpec string) string {
 	if !validName(name, 32, false) {
 		panic("redline: repo name must match [a-z0-9][a-z0-9-]{0,31}")
 	}
-	if repos.Has(name) {
+	if _, ok := repos[name]; ok {
 		panic("redline: repo " + name + " already exists")
 	}
 	p, err := policy.Parse(policySpec, caller)
@@ -118,9 +80,11 @@ func CreateRepo(cur realm, name, policySpec string) string {
 		panic("redline: " + err.Error())
 	}
 	h := runtime.ChainHeight()
-	r := &Repo{Name: name, Owner: caller, PolicySpec: policySpec, Policy: p, CreatedAt: h}
-	r.branches.Set(MainBranch, &BranchRef{Name: MainBranch, Creator: caller, CreatedAt: h})
-	repos.Set(name, r)
+	r := &Repo{Name: name, Owner: caller, PolicySpec: policySpec, Policy: p, CreatedAt: h,
+		refs: map[string]string{}, sigs: map[string]string{}}
+	r.setBranch(branchRef{Name: MainBranch, Creator: caller, CreatedAt: h})
+	repos[name] = r
+	repoOrder = append(repoOrder, name)
 	chain.Emit("RepoCreated", "repo", name, "owner", caller.String(), "policy", p.String())
 	return name
 }
@@ -131,32 +95,64 @@ func CreateRepo(cur realm, name, policySpec string) string {
 // Returns the new commit id.
 func Commit(cur realm, repo, branch, path, content, parentHash, msg string) string {
 	prev := cur.Previous()
-	return commitFile(prev.Address(), prev.PkgPath(), repo, branch, path, content, parentHash, msg)
+	r := mustRepo(repo)
+	b, head := r.checkWrite(prev.Address(), branch, parentHash)
+	content = normalize(content)
+	if len(content) > MaxFileBytes {
+		panic("redline: file larger than " + strconv.Itoa(MaxFileBytes) + " bytes")
+	}
+	old, hadFile := r.entries(head, path)
+	fc := r.rebuildContent(old, content, uint32(r.seq+1))
+	return r.finishCommit(prev.Address(), prev.PkgPath(), b, head, path, old, hadFile, fc, msg)
 }
 
 // Patch replaces lines from..to (1-based, inclusive) of `path` with
 // `text` (may be empty to delete; use to = from-1 to insert before
-// `from`). It is the form-friendly way to edit a long file.
+// `from`). It is the form-friendly way to edit a long file, and only the
+// chunks holding lines from..to are read.
 func Patch(cur realm, repo, branch, path string, from, to int, text, parentHash, msg string) string {
 	prev := cur.Previous()
 	r := mustRepo(repo)
-	b := mustBranch(r, branch)
-	var old []string
-	if b.Head != nil {
-		if f, ok := findFile(b.Head, path); ok {
-			old = chunk.Texts(r.fileLines(f))
+	b, head := r.checkWrite(prev.Address(), branch, parentHash)
+	old, hadFile := r.entries(head, path)
+	n := chunk.CountLines(old)
+	if from < 1 || from > n+1 || to < from-1 || to > n {
+		panic("redline: patch range " + strconv.Itoa(from) + ".." + strconv.Itoa(to) +
+			" outside 1.." + strconv.Itoa(n))
+	}
+	// chunks [pk, sk) hold lines from-1 .. to-1 (0-based); an insertion
+	// re-chunks the chunk it lands in (the last one when appending)
+	pk, sk, first := 0, 0, 0
+	if len(old) > 0 {
+		at := from - 1
+		if at == n {
+			at = n - 1
+		}
+		last := to - 1
+		if last < at {
+			last = at
+		}
+		line := 0
+		pk = -1
+		for i, e := range old {
+			if pk < 0 && at < line+e.Lines {
+				pk, first = i, line
+			}
+			if last < line+e.Lines {
+				sk = i + 1
+				break
+			}
+			line += e.Lines
 		}
 	}
-	if from < 1 || from > len(old)+1 || to < from-1 || to > len(old) {
-		panic("redline: patch range " + strconv.Itoa(from) + ".." + strconv.Itoa(to) +
-			" outside 1.." + strconv.Itoa(len(old)))
-	}
+	oldMid := r.linesOf(old[pk:sk])
 	repl := diff.SplitLines(normalize(text))
-	out := make([]string, 0, len(old)-(to-from+1)+len(repl))
-	out = append(out, old[:from-1]...)
-	out = append(out, repl...)
-	out = append(out, old[to:]...)
-	return commitFile(prev.Address(), prev.PkgPath(), repo, branch, path, diff.JoinLines(out), parentHash, msg)
+	newMid := make([]string, 0, len(oldMid)+len(repl))
+	newMid = append(newMid, chunk.Texts(oldMid[:from-1-first])...)
+	newMid = append(newMid, repl...)
+	newMid = append(newMid, chunk.Texts(oldMid[to-first:])...)
+	fc := r.rebuild(old, pk, sk, oldMid, newMid, uint32(r.seq+1))
+	return r.finishCommit(prev.Address(), prev.PkgPath(), b, head, path, old, hadFile, fc, msg)
 }
 
 // Branch creates branch `name` at `from` (a branch name or commit id).
@@ -167,12 +163,12 @@ func Branch(cur realm, repo, from, name string) {
 	if !validName(name, 40, true) {
 		panic("redline: branch name must match [a-z0-9][a-z0-9/-]{0,39}")
 	}
-	if r.branches.Has(name) {
+	if _, ok := r.refs[name]; ok {
 		panic("redline: branch " + name + " already exists")
 	}
 	c := r.resolve(from)
-	r.branches.Set(name, &BranchRef{Name: name, Head: c, Creator: caller, CreatedAt: runtime.ChainHeight()})
-	chain.Emit("BranchCreated", "repo", repo, "branch", name, "at", c.ID)
+	r.setBranch(branchRef{Name: name, Head: c.ID, Creator: caller, CreatedAt: runtime.ChainHeight()})
+	chain.Emit("BranchCreated", "repo", repo, "branch", name, "at", hexID(c.ID))
 }
 
 // Sign records that the caller (a user or a realm) agrees to an exact
@@ -181,11 +177,9 @@ func Sign(cur realm, repo, ref string) string {
 	prev := cur.Previous()
 	r := mustRepo(repo)
 	c := r.resolve(ref)
-	r.sigs.Set(prev.Address().String(), &Signature{
-		Signer: prev.Address(), PkgPath: prev.PkgPath(), Commit: c.ID, Height: runtime.ChainHeight(),
-	})
-	chain.Emit("Signed", "repo", repo, "commit", c.ID, "signer", prev.Address().String())
-	return c.ID
+	r.setSignature(signature{Signer: prev.Address(), PkgPath: prev.PkgPath(), Commit: c.ID, Height: runtime.ChainHeight()})
+	chain.Emit("Signed", "repo", repo, "commit", hexID(c.ID), "signer", prev.Address().String())
+	return hexID(c.ID)
 }
 
 // OpenMR opens a merge request from src into dst. TODO(D5).
@@ -211,133 +205,233 @@ func Merge(cur realm, repo string, mr uint64) string {
 // ---------------------------------------------------------------------------
 // internals
 
-func commitFile(author address, authorPkg, repo, branch, path, content, parentHash, msg string) string {
-	r := mustRepo(repo)
-	b := mustBranch(r, branch)
+// checkWrite enforces who may commit to branch and the optimistic
+// concurrency check. Returns the branch and its head (nil when empty).
+func (r *Repo) checkWrite(author address, branch, parentHash string) (branchRef, *commit) {
+	b, ok := r.branch(branch)
+	if !ok {
+		panic("redline: unknown branch " + strconv.Quote(branch))
+	}
 	if author != r.Owner && author != b.Creator {
-		panic("redline: " + author.String() + " may not commit to " + repo + "/" + branch +
+		panic("redline: " + author.String() + " may not commit to " + r.Name + "/" + branch +
 			" (create a branch and open a merge request)")
 	}
 	head := ""
-	if b.Head != nil {
-		head = b.Head.ID
+	if b.Head != "" {
+		head = hexID(b.Head)
 	}
 	if parentHash != head {
 		panic("redline: stale parent: " + branch + " head is " + displayID(head) + ", got " + displayID(parentHash))
 	}
+	if b.Head == "" {
+		return b, nil
+	}
+	return b, r.loadCommit(b.Head)
+}
+
+// fileChange is the outcome of rebuilding one file.
+type fileChange struct {
+	manifest  string
+	lines     int
+	bytes     int
+	ins, del  int
+	newChunks int
+	shared    int
+	newBytes  int
+}
+
+// rebuild produces the new manifest of a file from its old entries, the
+// unchanged leading (old[:pk]) and trailing (old[sk:]) chunks, the old
+// middle lines (with blame origins) and the new middle lines. Myers runs
+// on the middle only; unchanged lines keep their origin, inserted lines
+// get `seq`. New chunks are stored.
+func (r *Repo) rebuild(old []chunk.Entry, pk, sk int, oldMid []chunk.Line, newMid []string, seq uint32) fileChange {
+	for i, l := range newMid {
+		if len(l) > MaxLineBytes {
+			panic("redline: line " + strconv.Itoa(chunk.CountLines(old[:pk])+i+1) + " longer than " +
+				strconv.Itoa(MaxLineBytes) + " bytes")
+		}
+	}
+	edits := diff.Myers(chunk.Texts(oldMid), newMid)
+	lines := make([]chunk.Line, 0, len(newMid))
+	for _, e := range edits {
+		switch e.Op {
+		case diff.Equal:
+			lines = append(lines, oldMid[e.A])
+		case diff.Insert:
+			lines = append(lines, chunk.Line{Text: e.Text, Origin: seq})
+		}
+	}
+	var fc fileChange
+	fc.ins, fc.del = diff.Stats(edits)
+	return r.assemble(old, pk, sk, lines, fc)
+}
+
+// rebuildContent turns a whole new file version into a manifest while
+// touching as little of the old version as possible:
+//
+//  1. chunk.MatchEnds hashes slices of content against the old manifest
+//     to find unchanged leading/trailing chunks (no line splitting);
+//  2. only the middle content[off:end] is split into lines and re-chunked
+//     (chunk.Resplit, resynchronising with the old trailing chunks);
+//  3. a new chunk whose id is already stored is reused as is, so only the
+//     old chunks that disappeared are decoded; Myers between their lines
+//     and the lines of the genuinely new chunks carries blame origins over
+//     and gives the +/- line counts.
+func (r *Repo) rebuildContent(old []chunk.Entry, content string, seq uint32) fileChange {
+	pk, off, sk, end := chunk.MatchEnds(content, old)
+	mid := diff.SplitLines(content[off:end])
+	for i, l := range mid {
+		if len(l) > MaxLineBytes {
+			panic("redline: line " + strconv.Itoa(chunk.CountLines(old[:pk])+i+1) + " longer than " +
+				strconv.Itoa(MaxLineBytes) + " bytes")
+		}
+	}
+	cs, consumed := chunk.Resplit(chunk.FromStrings(mid, 0), old[sk:], r.loadLines)
+
+	// old chunks replaced by this version (by id; duplicates are harmless)
+	kept := map[string]bool{}
+	var fresh []*chunk.Chunk
+	for _, c := range cs {
+		if _, ok := r.get(kindChunk + c.ID); ok {
+			kept[c.ID] = true
+		} else {
+			fresh = append(fresh, c)
+		}
+	}
+	var removed []chunk.Line
+	for _, e := range old[pk : sk+consumed] {
+		if !kept[e.ID] {
+			removed = append(removed, r.loadLines(e)...)
+		}
+	}
+	var added []string
+	for _, c := range fresh {
+		added = append(added, chunk.Texts(c.Lines)...)
+	}
+	edits := diff.Myers(chunk.Texts(removed), added)
+	var fc fileChange
+	fc.ins, fc.del = diff.Stats(edits)
+	origins := make([]uint32, 0, len(added))
+	for _, e := range edits {
+		switch e.Op {
+		case diff.Equal:
+			origins = append(origins, removed[e.A].Origin)
+		case diff.Insert:
+			origins = append(origins, seq)
+		}
+	}
+	k := 0
+	for _, c := range fresh {
+		for i := range c.Lines {
+			c.Lines[i].Origin = origins[k]
+			k++
+		}
+	}
+
+	es := make([]chunk.Entry, 0, pk+len(cs)+len(old)-sk-consumed)
+	es = append(es, old[:pk]...)
+	for _, c := range cs {
+		if n := r.storeChunk(c); n > 0 {
+			fc.newChunks++
+			fc.newBytes += n
+		} else {
+			fc.shared++
+		}
+		es = append(es, c.Entry())
+	}
+	es = append(es, old[sk+consumed:]...)
+	fc.shared += pk + len(old) - sk - consumed
+	return r.finish(es, fc)
+}
+
+// assemble re-chunks `lines` between old[:pk] and old[sk:], stores new
+// chunks and fills in the manifest and counters of fc.
+func (r *Repo) assemble(old []chunk.Entry, pk, sk int, lines []chunk.Line, fc fileChange) fileChange {
+	cs, consumed := chunk.Resplit(lines, old[sk:], r.loadLines)
+	es := make([]chunk.Entry, 0, pk+len(cs)+len(old)-sk-consumed)
+	es = append(es, old[:pk]...)
+	for _, c := range cs {
+		n := r.storeChunk(c)
+		if n == 0 {
+			fc.shared++
+		} else {
+			fc.newChunks++
+			fc.newBytes += n
+		}
+		es = append(es, c.Entry())
+	}
+	es = append(es, old[sk+consumed:]...)
+	fc.shared += pk + len(old) - sk - consumed
+	return r.finish(es, fc)
+}
+
+// finish fills in the manifest, line and byte counts of fc.
+func (r *Repo) finish(es []chunk.Entry, fc fileChange) fileChange {
+	for _, e := range es {
+		fc.lines += e.Lines
+		fc.bytes += e.Bytes + 1
+	}
+	if fc.lines > MaxFileLines {
+		panic("redline: file longer than " + strconv.Itoa(MaxFileLines) + " lines")
+	}
+	fc.manifest = chunk.EncodeEntries(es)
+	return fc
+}
+
+func (r *Repo) finishCommit(author address, authorPkg string, b branchRef, head *commit, path string,
+	old []chunk.Entry, hadFile bool, fc fileChange, msg string) string {
 	if !validPath(path) {
 		panic("redline: invalid path " + strconv.Quote(path))
 	}
 	if len(msg) == 0 || len(msg) > MaxMsgBytes {
 		panic("redline: commit message must be 1.." + strconv.Itoa(MaxMsgBytes) + " bytes")
 	}
-	content = normalize(content)
-	if len(content) > MaxFileBytes {
-		panic("redline: file larger than " + strconv.Itoa(MaxFileBytes) + " bytes")
-	}
-	newTexts := diff.SplitLines(content)
-	if len(newTexts) > MaxFileLines {
-		panic("redline: file longer than " + strconv.Itoa(MaxFileLines) + " lines")
-	}
-	for i, l := range newTexts {
-		if len(l) > MaxLineBytes {
-			panic("redline: line " + strconv.Itoa(i+1) + " longer than " + strconv.Itoa(MaxLineBytes) + " bytes")
-		}
-	}
-
-	seq := r.seq + 1
-	var oldLines []chunk.Line
-	oldManifest, hadFile := "", false
-	if b.Head != nil {
-		if f, ok := findFile(b.Head, path); ok {
-			oldLines = r.fileLines(f)
-			oldManifest, hadFile = f.Manifest, true
-		}
-	}
-
-	// carry blame origins over unchanged lines
-	edits := diff.Myers(chunk.Texts(oldLines), newTexts)
-	lines := make([]chunk.Line, 0, len(newTexts))
-	for _, e := range edits {
-		switch e.Op {
-		case diff.Equal:
-			lines = append(lines, oldLines[e.A])
-		case diff.Insert:
-			lines = append(lines, chunk.Line{Text: e.Text, Origin: seq})
-		}
-	}
-	ins, del := diff.Stats(edits)
-
-	cs := chunk.Split(lines)
-	c := &CommitNode{Seq: seq, Author: author, AuthorPkg: authorPkg, Msg: msg,
-		Height: runtime.ChainHeight(), Path: path, Ins: ins, Del: del}
-	for _, ch := range cs {
-		if r.chunks.Has(ch.ID) {
-			c.SharedChunks++
-			continue
-		}
-		r.chunks.Set(ch.ID, ch)
-		c.NewChunks++
-		c.NewBytes += len(ch.ID) + len(ch.Text) + len(ch.Origin)
-	}
-	manifest := chunk.Manifest(cs)
-	if hadFile && manifest == oldManifest {
+	if hadFile && fc.manifest == chunk.EncodeEntries(old) {
 		panic("redline: no changes to " + path)
 	}
-
-	nf := File{Path: path, Manifest: manifest, Lines: len(lines), Bytes: len(content)}
-	if b.Head != nil {
-		c.Parents = []*CommitNode{b.Head}
-		c.Gen = b.Head.Gen + 1
-		c.Files = withFile(b.Head.Files, nf)
+	c := &commit{Seq: r.seq + 1, Height: runtime.ChainHeight(), Time: time.Now().Unix(),
+		Author: author, AuthorPkg: authorPkg, Msg: msg, Path: path,
+		Ins: fc.ins, Del: fc.del, NewChunks: fc.newChunks, Shared: fc.shared, NewBytes: fc.newBytes}
+	var parentFiles []fileEntry
+	if head != nil {
+		c.Parents = []string{head.ID}
+		c.Gen = head.Gen + 1
+		parentFiles = inherit(head)
 	} else {
 		c.Gen = 1
-		c.Files = []File{nf}
 	}
+	h := sha256.Sum256([]byte(fc.manifest))
+	nf := fileEntry{Path: path, Lines: fc.lines, Bytes: fc.bytes, Hash: string(h[:]), Manifest: fc.manifest}
+	c.Files = withFile(parentFiles, nf)
 	c.ID = commitID(c)
-
-	r.chunkBytes += c.NewBytes
-	r.seq = seq
-	r.commits.Set(c.ID, c)
-	r.bySeq.Set(seqKey(seq), c)
-	b.Head = c
-	chain.Emit("Commit", "repo", repo, "branch", branch, "id", c.ID, "path", path,
-		"ins", strconv.Itoa(ins), "del", strconv.Itoa(del), "newBytes", strconv.Itoa(c.NewBytes))
-	return c.ID
+	r.storeCommit(c)
+	r.seq = c.Seq
+	r.refsNew += fc.newChunks
+	r.refsShared += fc.shared
+	b.Head = c.ID
+	r.setBranch(b)
+	chain.Emit("Commit", "repo", r.Name, "branch", b.Name, "id", hexID(c.ID), "path", path,
+		"ins", strconv.Itoa(fc.ins), "del", strconv.Itoa(fc.del), "newBytes", strconv.Itoa(fc.newBytes))
+	return hexID(c.ID)
 }
 
-// commitID = sha256(parent ids | 0 | root | 0 | meta), root = sha256 of
-// every (path, manifest) pair.
-func commitID(c *CommitNode) string {
-	var root strings.Builder
-	for _, f := range c.Files {
-		root.WriteString(f.Path)
-		root.WriteByte(0)
-		root.WriteString(f.Manifest)
-		root.WriteByte(0)
+// inherit copies a commit's file list for a child commit: manifests that
+// live in the parent become references to it.
+func inherit(p *commit) []fileEntry {
+	out := make([]fileEntry, len(p.Files))
+	for i, f := range p.Files {
+		if f.Loc == 0 {
+			f.Loc = p.Seq
+			f.Manifest = ""
+		}
+		out[i] = f
 	}
-	rh := sha256.Sum256([]byte(root.String()))
-
-	var sb strings.Builder
-	for _, p := range c.Parents {
-		sb.WriteString(p.ID)
-	}
-	sb.WriteByte(0)
-	sb.Write(rh[:])
-	sb.WriteByte(0)
-	sb.WriteString(c.Author.String())
-	sb.WriteByte(0)
-	sb.WriteString(c.Msg)
-	sb.WriteByte(0)
-	sb.WriteString(strconv.FormatInt(c.Height, 10))
-	sb.WriteByte(0)
-	sb.WriteString(strconv.Itoa(int(c.Seq)))
-	h := sha256.Sum256([]byte(sb.String()))
-	return hex.EncodeToString(h[:])
+	return out
 }
 
-func withFile(files []File, nf File) []File {
-	out := make([]File, 0, len(files)+1)
+func withFile(files []fileEntry, nf fileEntry) []fileEntry {
+	out := make([]fileEntry, 0, len(files)+1)
 	placed := false
 	for _, f := range files {
 		if !placed && f.Path >= nf.Path {
@@ -355,85 +449,81 @@ func withFile(files []File, nf File) []File {
 	return out
 }
 
-func findFile(c *CommitNode, path string) (File, bool) {
-	for _, f := range c.Files {
-		if f.Path == path {
-			return f, true
-		}
-	}
-	return File{}, false
-}
-
-func (r *Repo) fileLines(f File) []chunk.Line {
-	out := make([]chunk.Line, 0, f.Lines)
-	for _, id := range chunk.IDs(f.Manifest) {
-		v := r.chunks.Get(id)
-		if v == nil {
-			panic("redline: missing chunk " + chunk.Hex(id))
-		}
-		out = append(out, v.(*chunk.Chunk).Lines()...)
-	}
-	return out
-}
-
 // resolve turns a branch name, full commit id or unique id prefix (>= 7
 // hex chars) into a commit.
-func (r *Repo) resolve(ref string) *CommitNode {
-	if v := r.branches.Get(ref); v != nil {
-		b := v.(*BranchRef)
-		if b.Head == nil {
+func (r *Repo) resolve(ref string) *commit {
+	if b, ok := r.branch(ref); ok {
+		if b.Head == "" {
 			panic("redline: branch " + ref + " has no commits")
 		}
-		return b.Head
+		return r.loadCommit(b.Head)
 	}
-	if v := r.commits.Get(ref); v != nil {
-		return v.(*CommitNode)
-	}
-	if len(ref) >= 7 && isHex(ref) {
-		var found *CommitNode
-		n := 0
-		r.commits.Iterate(ref, ref+"g", func(k string, v any) bool {
-			n++
-			found = v.(*CommitNode)
-			return n > 1
-		})
-		if n == 1 {
-			return found
-		}
-		if n > 1 {
-			panic("redline: ambiguous commit prefix " + ref)
+	if len(ref) >= 7 && len(ref) <= 64 && isHex(ref) {
+		if len(ref) == 64 {
+			raw, _ := hex.DecodeString(ref)
+			if rec, ok := r.get(kindCommit + string(raw)); ok {
+				return decodeCommit(string(raw), rec)
+			}
+		} else if id := r.findPrefix(ref); id != "" {
+			return r.loadCommit(id)
 		}
 	}
 	panic("redline: unknown ref " + strconv.Quote(ref))
 }
 
+// findPrefix scans seqIDs (32 bytes per commit) for a unique id with the
+// given hex prefix, comparing raw bytes natively.
+func (r *Repo) findPrefix(p string) string {
+	even := p[:len(p)/2*2]
+	raw, _ := hex.DecodeString(even)
+	var odd byte
+	hasOdd := len(p)%2 == 1
+	if hasOdd {
+		v, _ := hex.DecodeString(p[len(p)-1:] + "0")
+		odd = v[0]
+	}
+	found := ""
+	for s := 1; s*32 <= len(r.seqIDs); s++ {
+		id := r.seqIDs[(s-1)*32 : s*32]
+		if id[:len(raw)] != string(raw) {
+			continue
+		}
+		if hasOdd && id[len(raw)]&0xf0 != odd {
+			continue
+		}
+		if found != "" && found != id {
+			panic("redline: ambiguous commit prefix " + p)
+		}
+		found = id
+	}
+	return found
+}
+
 func mustRepo(name string) *Repo {
-	v := repos.Get(name)
-	if v == nil {
+	r, ok := repos[name]
+	if !ok {
 		panic("redline: unknown repo " + strconv.Quote(name))
 	}
-	return v.(*Repo)
+	return r
 }
 
-func mustBranch(r *Repo, name string) *BranchRef {
-	v := r.branches.Get(name)
-	if v == nil {
+func (r *Repo) mustBranch(name string) branchRef {
+	b, ok := r.branch(name)
+	if !ok {
 		panic("redline: unknown branch " + strconv.Quote(name))
 	}
-	return v.(*BranchRef)
+	return b
 }
 
+// normalize unifies line breaks with the native markdown.NormalizeBreaks
+// (0.56 gas/byte; two strings.ReplaceAll passes cost ~109M gas on a 12 KB
+// file) and ends non-empty content with "\n".
 func normalize(s string) string {
-	s = strings.ReplaceAll(s, "\r\n", "\n")
-	return strings.ReplaceAll(s, "\r", "\n")
-}
-
-func seqKey(s uint32) string {
-	k := strconv.Itoa(int(s))
-	for len(k) < 10 {
-		k = "0" + k
+	s = markdown.NormalizeBreaks(s)
+	if s != "" && s[len(s)-1] != '\n' {
+		s += "\n"
 	}
-	return k
+	return s
 }
 
 func validName(s string, max int, slash bool) bool {
