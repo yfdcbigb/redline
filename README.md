@@ -356,12 +356,11 @@ Found while building Redline on Windows and filed against gnolang/gno (state che
 
 The demo video's narration was generated offline with [Piper TTS](https://github.com/rhasspy/piper) (MIT; the
 `piper-tts` 1.9.0 package used comes from its successor [OHF-Voice/piper1-gpl](https://github.com/OHF-Voice/piper1-gpl),
-GPL-3.0-or-later), voice `en_US-lessac-high` from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/lessac/high).
-That voice's [model card](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/lessac/high/MODEL_CARD) gives no
-separate license for the model; it points to its training data, the Lessac Blizzard 2013 corpus, whose
-[license](https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/license.html) (Voice Factory
-International and Lessac Technologies, distributed by CSTR, University of Edinburgh) permits research purposes only
-and excludes commercial use.
+GPL-3.0-or-later), voice `en_US-ljspeech-high` from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/ljspeech/high).
+That voice's [model card](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/high/MODEL_CARD) names
+its training data as the [LJ Speech Dataset](https://keithito.com/LJ-Speech-Dataset/) with "License: public domain"; the
+dataset page states that its texts and audio (LibriVox recordings) are in the public domain. An earlier draft used the
+`en_US-lessac-high` voice, which is no longer used.
 
 ## License
 
