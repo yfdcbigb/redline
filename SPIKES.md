@@ -479,3 +479,66 @@ gnoweb HTML of the same pages is 61–83 KB each (`docs/render-samples/html/`). 
 
 Blame and diff cost the most because they rebuild file versions from chunks and run Myers on them, at
 render time. Both stay under 50M gas on a 134-line file with 5 versions on main.
+
+# Phase 4a: timelock refusal, more gnokey commands, charterdao page gas (2026-12-06, run 19:25–19:29 北京时间)
+
+Fresh `gnodev local` (gno v1.8.1, realm at `0efbe4c`), `scripts/demo-full.sh`, output in
+[docs/demo-full-run.txt](docs/demo-full-run.txt). The repo policy is now
+`allof:timelock:40:nofm:2:<devtest>,<bob>,<carol>` (`TL=40`, configurable).
+
+## The timelock refuses a fully approved merge
+
+The timelock counts blocks from the MR's last content change (open, new source commits, resolution).
+Reviews do not restart it. In the run:
+
+| Height | Step |
+|---:|---|
+| 47 | `OpenMR` !1 (the lock opens at 47 + 40 = 87; the page shows block 83 because `ChangedAt` is the height of the OpenMR tx's block, 43) |
+| 49–50 | `Review` approve by bob and devtest: 2 of 2 approvals |
+| 51 | `Merge` !1 **rejected**: `redline: cannot merge !1 yet: timelock: 33 more blocks (policy allof(timelock(40,2-of-3(…))))` |
+| 51→84 | the script polls `/status` until the height reaches the "until block 83" from the MR page (gnodev without `-empty-blocks` makes no empty blocks, so it sends 1ugnot txs while the height stalls) |
+| 84 | `Merge` !1 OK, 21.1M gas, 989 B |
+| 98 | `Merge` !2 **rejected**: `cannot merge !2 yet: timelock: 35 more blocks`; `ResolveRegion` restarted the lock |
+| 134 | `Merge` !2 OK, 17.8M gas, 2,474 B |
+
+`docs/render-samples/mr-timelocked.md` captures the page at that point: every check is ✅ except
+"wait 40 blocks after the last change: until block 83 (33 more blocks)". Test: `TestMRTimelockAfterApprovals`
+(r/redline/v0): two approvals in, Merge aborts with "timelock: 37 more blocks", then "1 more blocks",
+then it succeeds.
+
+The Merge refusal used to read `policy <long policy string> does not allow this merge: <reason>`. It now
+puts the reason first: `cannot merge !N yet: <reason> (policy …)`.
+
+Why 40 blocks: onyx-1 made 214 blocks in 795 s (heights 1,664,843 → 1,665,057, 11:16:12 → 11:29:27 UTC),
+3.7 s per block. The first sample, 8 blocks in 35 s, gave 4.4 s. Each demo tx waits for its block, so the two
+reviews and the refused Merge take 3 or more blocks. 40 blocks leaves about 35 blocks (over 2 minutes) of
+refusal on onyx and about 2.5 minutes of waiting per timelocked MR.
+
+## gnokey commands and form links for Branch, OpenMR, Patch
+
+The help table on the home page links gnoweb's `$help&func=` form for Patch, Branch, Sign and OpenMR, as it
+already did for CreateRepo, Commit and Resolve. Command blocks: home page (CreateRepo, Patch, Sign, Branch,
+OpenMR), repo page (Sign, Branch for that repo), MR list (OpenMR for that repo), file page (Patch with the
+branch, path and current head hash filled in), MR page (Review, ResolveRegion, Merge). Every command uses the
+realm's pkgpath and `-chainid $CHAINID -remote $REMOTE`. A comment line above each block gives the values:
+`CHAINID=dev REMOTE=127.0.0.1:26657` (gnodev) or `CHAINID=onyx-1 REMOTE=https://rpc.onyx.testnets.gno.land:443`. Test:
+`TestUIGnokeyCommands`. The extra blocks add 280 to 890 B to the home, repo, file and MR list pages, and
+0.16M to 0.46M gas.
+
+## charterdao page gas
+
+Same method as `scripts/rendergas.sh` (MsgRun calling `charterdao.Render("")` minus a baseline that only
+imports charterdao, 6,450,019 gas), on the final state of the run (v5, 3 signers, 2 proposals, 5 votes):
+
+| Page | Render gas | Bytes |
+|---|---:|---:|
+| charterdao home | **95,463,995** | 5,236 |
+
+It is the most expensive page in the project, about twice the redline blame page (46.2M), and 3.2% of the 3,000M query cap.
+Two things make it expensive. First, `version(id)` calls `redline.Version` about 15 times (head, each signature, each
+proposal and each vote), and every call walks and decodes the whole first-parent chain. Second, the page embeds
+the latest amendment as a cross-realm `redline.Render` of the v4..v5 diff. A cache of version numbers per call
+would remove most of the first part. Not done, because the page is far under the cap.
+
+Redline pages after the change (same run): home 3.70M / 5,125 B, repo 33.43M / 10,171 B, file 9.52M / 9,877 B,
+MR list 11.08M / 2,415 B. Other pages are unchanged within 0.1%.
