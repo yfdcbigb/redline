@@ -73,35 +73,54 @@ field() { # field <NAME> <<< gnokey output: value after "NAME:"
   sed -n "s/^$1: *//p" | head -1 | tr -d '\r' | sed 's/ bytes$//; s/ugnot$//'
 }
 reject_reason() { # first realm panic or error line of a failed gnokey run
-  local m; m=$(grep -oE '(redline|charterdao|policy): [^"]*' | head -1)
-  if [ -z "$m" ]; then m=$(grep -vE '^\s*$|Enter password|^\s+[0-9]+ ' | grep -iE 'error|fail|insufficient|invalid|unauthorized' | head -2 | tr '\n' ' '); fi
+  local in m; in=$(cat)
+  m=$(grep -oE '(redline|charterdao|policy): [^"]*' <<< "$in" | head -1)
+  if [ -z "$m" ]; then m=$(grep -vE '^\s*$|Enter password|^\s+[0-9]+ |^--= ' <<< "$in" | grep -iE 'error|fail|insufficient|invalid|unauthorized|refused|timeout|EOF' | head -2 | tr '\n' ' '); fi
   printf '%s' "${m:-unknown error}" | tr -d '\r|' | cut -c1-400
 }
+realm_error() { [[ "$1" == redline:* || "$1" == charterdao:* || "$1" == policy:* ]]; }
 
 # tx <signer> <maketx subcommand> <min max-deposit: auto|N ugnot> <gnokey flags...>
 # Simulates first (-simulate only) to size gas, then broadcasts with
 # gas-wanted = used x GAS_MARGIN%, fee from GAS_PRICE, and a storage cap
 # (2 x the simulated storage deposit + 0.01 GNOT, or N if larger). Sets TX_OK (1/0),
 # TX_ERR, TX_HASH, TX_HEIGHT, TX_GAS, TX_WANTED, TX_FEE, TX_STORAGE,
-# TX_DEPOSIT, TX_RET (returned value), TX_OUT. Never exits.
+# TX_DEPOSIT, TX_RET (returned value), TX_OUT, TX_SIM. Never exits. A
+# failure that is not a realm panic (RPC hiccup, node busy) is retried once
+# after 5 s, starting again from the simulation, and the raw gnokey output
+# of the first try goes to $TX_FAILDIR (if set).
 SIM_GAS=${SIM_GAS:-3000000000}   # gas wanted for the simulation (onyx block max)
+TX_FAILS=0
 tx() {
+  tx_once "$@"
+  if [ "$TX_OK" != 1 ] && ! realm_error "$TX_ERR"; then
+    TX_FAILS=$((TX_FAILS + 1))
+    [ -n "${TX_FAILDIR:-}" ] && { mkdir -p "$TX_FAILDIR"
+      { echo "$TX_ERR"; echo "--- simulation ---"; echo "$TX_SIM"; echo "--- broadcast ---"; echo "$TX_OUT"; } > "$TX_FAILDIR/fail-$TX_FAILS.txt"; }
+    say "  transient failure ($TX_ERR), retrying once in 5 s"
+    sleep 5
+    tx_once "$@"
+  fi
+}
+tx_once() {
   local who=$1 sub=$2 dep=$3; shift 3
-  TX_OK=0 TX_ERR="" TX_HASH="" TX_HEIGHT="" TX_GAS="" TX_WANTED="" TX_FEE="" TX_STORAGE="" TX_DEPOSIT="" TX_RET=""
+  TX_OK=0 TX_ERR="" TX_HASH="" TX_HEIGHT="" TX_GAS="" TX_WANTED="" TX_FEE="" TX_STORAGE="" TX_DEPOSIT="" TX_RET="" TX_OUT="" TX_SIM=""
   local sim used st md
   sim=$(signer_gnokey "$who" maketx "$sub" "$@" -gas-wanted "$SIM_GAS" -gas-fee "$(fee_for "$SIM_GAS")ugnot" \
     -simulate only -broadcast -chainid "$CHAINID" -remote "$REMOTE" 2>&1)
   used=$(field "GAS USED" <<< "$sim")
   if [ -z "$used" ] || ! grep -q "^OK!" <<< "$sim"; then
-    TX_ERR=$(reject_reason <<< "$sim"); TX_OUT=$sim; return 0
+    TX_ERR=$(reject_reason <<< "$sim"); TX_SIM=$sim; return 0
   fi
+  TX_SIM=$sim
   st=$(field "STORAGE DELTA" <<< "$sim"); st=${st:-0}
   TX_WANTED=$(( used * GAS_MARGIN / 100 + 100000 ))
   TX_FEE=$(fee_for "$TX_WANTED")
   md=$(( (st > 0 ? st : 0) * STORAGE_PRICE * 2 + 10000 ))
   [ "$dep" != auto ] && [ "$dep" -gt "$md" ] && md=$dep
   TX_MAXDEP=$md
-  TX_OUT=$(signer_gnokey "$who" maketx "$sub" "$@" -gas-wanted "$TX_WANTED" -gas-fee "${TX_FEE}ugnot" -max-deposit "${md}ugnot" \
+  local depflag=(-max-deposit "${md}ugnot"); [ "$sub" = send ] && depflag=()   # send has no -max-deposit
+  TX_OUT=$(signer_gnokey "$who" maketx "$sub" "$@" -gas-wanted "$TX_WANTED" -gas-fee "${TX_FEE}ugnot" "${depflag[@]}" \
     -broadcast -chainid "$CHAINID" -remote "$REMOTE" 2>&1)
   TX_HASH=$(field "TX HASH" <<< "$TX_OUT")
   TX_HEIGHT=$(field "HEIGHT" <<< "$TX_OUT")
@@ -114,4 +133,32 @@ tx() {
   else
     TX_ERR=$(reject_reason <<< "$TX_OUT")
   fi
+}
+
+# ---- GNOT estimate, measured on a fresh gnodev with these two scripts
+# (docs/onyx-deploy-log-gnodev.md, docs/onyx-demo-log-gnodev.md).
+# deploy.sh, production files, gas used and storage bytes in package order:
+DEPLOY_GAS="6596063 15258421 8672969 17841238 20301577 155703770 22047562"
+DEPLOY_STORAGE="3310 12951 6459 20817 15262 98974 11617"
+# demo.sh: fees and storage deposits of all member txs, and KEY's own fees
+# (4 sends + SetCharter), in ugnot:
+DEMO_MEMBER_FEES=641148
+DEMO_MEMBER_DEPOSITS=4970200
+DEMO_FUNDER_FEES=7876
+DEMO_KEYS="alice bob carol dave"
+FUND=${FUND:-3000000}             # ugnot sent to each member ...
+FUND_alice=${FUND_alice:-5000000} # ... the owner pays most of the storage (3.34 GNOT measured)
+FUND_dave=${FUND_dave:-500000}    # ... dave only collects rejections
+fund_of() { local v="FUND_$1"; echo "${!v:-$FUND}"; }
+print_estimate() { # GNOT needed by KEY for deploy + demo, from the numbers above
+  local g s dfee=0 ddep=0 fund=0 k
+  for g in $DEPLOY_GAS; do dfee=$(( dfee + $(fee_for $(( g * GAS_MARGIN / 100 + 100000 ))) )); done
+  for s in $DEPLOY_STORAGE; do ddep=$(( ddep + s * STORAGE_PRICE )); done
+  for k in $DEMO_KEYS; do fund=$(( fund + $(fund_of "$k") )); done
+  EST_DEPLOY=$(( dfee + ddep )); EST_DEMO=$(( DEMO_MEMBER_FEES + DEMO_MEMBER_DEPOSITS )); EST_FUND=$fund
+  EST_KEY=$(( EST_DEPLOY + fund + DEMO_FUNDER_FEES ))
+  say "GNOT estimate (measured on gnodev): deploy $(gnot "$EST_DEPLOY") (fees $(gnot "$dfee") + storage $(gnot "$ddep"));"
+  say "  demo txs $(gnot "$EST_DEMO") (fees $(gnot "$DEMO_MEMBER_FEES") + storage $(gnot "$DEMO_MEMBER_DEPOSITS")), paid by the members out of"
+  say "  $(gnot "$fund") GNOT that $KEY sends them (the rest stays on the throwaway keys);"
+  say "  $KEY needs about $(gnot "$EST_KEY") GNOT for deploy + funding + its own fees, of which $(gnot $(( EST_DEPLOY + EST_DEMO + DEMO_FUNDER_FEES ))) is actually spent"
 }

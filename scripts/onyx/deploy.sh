@@ -34,29 +34,18 @@ LIVE_TIMEOUT=${LIVE_TIMEOUT:-600}
 LOG=${LOG:-docs/onyx-deploy-log$LOGSUFFIX.md}
 if [ -z "${GNO:-}" ]; then if [ -x .tools/gno.exe ]; then GNO=$PWD/.tools/gno.exe; else GNO=gno; fi; fi
 STAGE=.tools/onyx-stage
+TX_FAILDIR=.tools/onyx-deploy-fail   # raw gnokey output of failed tries
 
 pkgpath() { echo "gno.land/${1%%/*}/$NS/${1#*/}"; }
 gpas_line() { [ -n "$GPAS" ] && $RPC gpas "$GPAS" "$1" 2>/dev/null | tr '\t' '|' | cut -c1-500; }
-
-# Measured on a fresh gnodev with this script (docs/onyx-deploy-log-gnodev.md),
-# production files only: gas used and storage bytes per package, in PKGS order.
-MEASURED_GAS="6596063 15258421 8672969 17841238 20301577 155703770 22047562"
-MEASURED_STORAGE="3310 12951 6459 20817 15262 98974 11617"
-estimate() {
-  local g s fee=0 dep=0
-  for g in $MEASURED_GAS; do fee=$(( fee + $(fee_for $(( g * GAS_MARGIN / 100 + 100000 ))) )); done
-  for s in $MEASURED_STORAGE; do dep=$(( dep + s * STORAGE_PRICE )); done
-  echo "$fee $dep"
-}
 
 need_tools; check_pwfile; check_chain
 ADDR=$(key_addr "$GNOHOME_W" "$KEY")
 [ -n "$ADDR" ] || die "no key '$KEY' in keybase $GNOHOME"
 [ "$ADDR" = "$NS" ] || say "note: $KEY is $ADDR, not the namespace owner $NS (fine on gnodev, rejected on onyx)"
-read -r EST_FEE EST_DEP <<< "$(estimate)"
 BAL0=$(balance "$ADDR")
 say "chain $CHAINID at $REMOTE, height $(height); deployer $KEY = $ADDR, balance $(gnot "$BAL0") GNOT"
-say "estimate (measured on gnodev, prod files): gas fees $(gnot "$EST_FEE") + storage deposit $(gnot "$EST_DEP") = $(gnot $((EST_FEE + EST_DEP))) GNOT"
+print_estimate
 [ "$INCLUDE_TESTS" = 1 ] && say "INCLUDE_TESTS=1: test files add storage; budget about 1.7x the deposit"
 
 {
@@ -65,8 +54,8 @@ say "estimate (measured on gnodev, prod files): gas fees $(gnot "$EST_FEE") + st
   printf -- '- remote `%s`, deployer `%s` = `%s`, start height %s, balance %s GNOT\n' "$REMOTE" "$KEY" "$ADDR" "$(height)" "$(gnot "$BAL0")"
   printf -- '- gas price %s ugnot / 1000 gas, storage %s ugnot / byte, gas wanted = simulated x %s%%, tests uploaded: %s\n' \
     "$GAS_PRICE" "$STORAGE_PRICE" "$GAS_MARGIN" "$([ "$INCLUDE_TESTS" = 1 ] && echo yes || echo no)"
-  printf -- '- estimate before the run: %s GNOT (gas fees %s, storage %s)\n\n' \
-    "$(gnot $((EST_FEE + EST_DEP)))" "$(gnot "$EST_FEE")" "$(gnot "$EST_DEP")"
+  printf -- '- estimate before the run (measured on gnodev): deploy %s GNOT; with the demo, %s needs about %s GNOT\n\n' \
+    "$(gnot "$EST_DEPLOY")" "$KEY" "$(gnot "$EST_KEY")"
 } >> "$LOG"
 
 # external deps must be live first
