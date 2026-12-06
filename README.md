@@ -352,6 +352,17 @@ Found while building Redline on Windows and filed against gnolang/gno (state che
   for gnodev; on onyx use the dry run and send with simulated gas (see [CLI](#cli)).
 - **gno v1.8.1 on Windows** needs the patched `gno` for tests (upstream fixes pending, see above).
 
+## Credits
+
+The demo video's narration was generated offline with [Piper TTS](https://github.com/rhasspy/piper) (MIT; the
+`piper-tts` 1.9.0 package used comes from its successor [OHF-Voice/piper1-gpl](https://github.com/OHF-Voice/piper1-gpl),
+GPL-3.0-or-later), voice `en_US-lessac-high` from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/lessac/high).
+That voice's [model card](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/lessac/high/MODEL_CARD) gives no
+separate license for the model; it points to its training data, the Lessac Blizzard 2013 corpus, whose
+[license](https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/license.html) (Voice Factory
+International and Lessac Technologies, distributed by CSTR, University of Edinburgh) permits research purposes only
+and excludes commercial use.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
