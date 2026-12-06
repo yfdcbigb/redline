@@ -1,37 +1,88 @@
-# !2 Quorum 1/2 \(article 4\)
+[Redline](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0) / [g1jg8m…sqf5](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5) / [charter](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter) / [merge requests](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/mrs) / !2
 
-[g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter) · `bob/quorum` → `main` · **merged** · opened by `g1s6cstanezq92k8r02h5a3hqkkvglqpnmegel09` at height 39
+# !2 Quorum of one quarter
 
-- base [d07f5675](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/d07f56755244e506bcfeadc4b9be35930dbd0b5d3a86d3008f7f11306789dcde) · source head [89f7b5bd](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/89f7b5bd832ae66e05519053aafc71c74f2bb1dea047b08f58e482cb91c43f30) · target head [3427b96d](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3427b96dc43c555b2647950ede5afb54a94cdc70c5be8d286c37f5f5fd728091) (merge computed at height 39)
+`bob/quorum` → `main` · **open** · opened by `g1s6cstanezq92k8r02h5a3hqkkvglqpnmegel09` at height 45
+
+- base [e5d6108d](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/e5d6108dd97389bc360d0ee112c3e88ed9b39a26b0846301e586c9ec46d179b4) · source head [6f019ce9](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/6f019ce94013ecbb9b34a5cab1184a5731cd44e25ecc94dd18c97f445c51306e) · target head [395bafb3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/395bafb36b7328751d740a128044786300b08de262b9ae78483698909f514d0e) (merge computed at height 57)
 - **+1 −1** lines vs `main` · **0** unresolved conflicts
-- merged as [03860a3e](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/03860a3e1a0edb7bf32daed575377a60865e23168615824ff0e74be1b68895aa)
+- redline of the source branch for `CHARTER.md`: [base → source](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/diff/e5d6108d..6f019ce9/CHARTER.md)
+- policy `allof(timelock(3,2-of-3(g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5,g1s6cstanezq92k8r02h5a3hqkkvglqpnmegel09,g1k2j4wle0zy46dmfmqdl7nq82q02e2xfzfms7y2)))`: can the owner merge now? **no** (until block 62 \(2 more blocks\))
+
+## Merge checks
+
+| | rule | state |
+|---|---|---|
+| ✅ | no unresolved conflicts | 0 unresolved conflicts |
+| ✅ | merge computed on the current branch heads | up to date |
+| ❌ | wait 3 blocks after the last change | until block 62 \(2 more blocks\) |
+| ❌ | 2 of 3 reviewers approve, none rejects | 0 of 2 required approvals |
 
 ## Reviews
 
 | reviewer | verdict | height | note |
 |---|---|---:|---|
-| `g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5` | approve | 43 | 3/5 is the compromise |
+| `g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5` (owner) | ⏳ pending | | |
+| `g1s6cstanezq92k8r02h5a3hqkkvglqpnmegel09` (author, cannot review) | ⏳ pending | | |
+| `g1k2j4wle0zy46dmfmqdl7nq82q02e2xfzfms7y2` | ⏳ pending | | |
+
+_No reviews yet._ New source commits and resolutions clear earlier reviews.
 
 ## Files
 
 | path | result | lines | +/− vs main | conflicts |
 |---|---|---:|---|---:|
-| CHARTER\.md | resolved | 120 | +1 −1 | 0 |
+| CHARTER\.md | resolved | 134 | +1 −1 | 0 |
 
-### CHARTER\.md: resolved, lines 1–12
+### CHARTER\.md: resolved, lines 48–69
 
 ```
-Article 1. The members of the Example Cooperative agree that clause 7 applies to every working group.
-Article 2. The members of the Example Cooperative agree that clause 14 applies to every working group.
-Article 3. The members of the Example Cooperative agree that clause 21 applies to every working group.
-Article 4. Amended: quorum is 3/5 of members.
-Article 5. The members of the Example Cooperative agree that clause 35 applies to every working group.
-Article 6. The members of the Example Cooperative agree that clause 42 applies to every working group.
-Article 7. The members of the Example Cooperative agree that clause 49 applies to every working group.
-Article 8. The members of the Example Cooperative agree that clause 56 applies to every working group.
-Article 9. The members of the Example Cooperative agree that clause 63 applies to every working group.
-Article 10. The members of the Example Cooperative agree that clause 70 applies to every working group.
-Article 11. The members of the Example Cooperative agree that clause 77 applies to every working group.
-Article 12. The members of the Example Cooperative agree that clause 84 applies to every working group.
+
+6.1 The annual assembly is held in the first week of March.
+6.2 An extraordinary assembly is called by the stewards or by ten members in writing.
+6.3 Notice of an assembly is given at least fourteen days in advance.
+6.4 Quorum is three tenths of members who have signed the current charter.
+6.5 Assemblies may be held in person, online, or both.
+6.6 Minutes of every assembly are committed to the Commons records repository within seven days.
+
+## Article 7. Proposals and voting
+
+7.1 Any member who has signed the current charter may submit a proposal.
+7.2 A proposal stays open for votes for seven days.
+7.3 Each member has one vote.
+7.4 Ordinary proposals pass by a simple majority of votes cast.
+7.5 Votes are cast on chain and are public.
+7.6 A member may change their vote while the proposal is open.
+7.7 A tie means the proposal fails.
+
+## Article 8. Amending this charter
+
+8.1 This charter is kept as a Redline repository; its main branch is the charter in force.
+8.2 An amendment is proposed as a branch and a merge request against main.
 ```
 
+## Act
+
+**Review** (reviewers under the policy, not the author): `approve` = `true` approves, `false` requests changes.
+
+<gno-form exec="Review">
+<gno-input name="repo" value="g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter" readonly="true" />
+<gno-input name="mr" value="2" readonly="true" />
+<gno-input name="approve" value="true" />
+<gno-input name="note" placeholder="optional note" />
+</gno-form>
+
+**Merge** (when every check above passes):
+
+<gno-form exec="Merge">
+<gno-input name="repo" value="g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter" readonly="true" />
+<gno-input name="mr" value="2" readonly="true" />
+</gno-form>
+
+The same with gnokey:
+
+```
+gnokey maketx call -pkgpath gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 -func Review -args "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter" -args "2" -args "true" -args "looks right" -gas-fee 100000ugnot -gas-wanted 100000000 -broadcast -chainid dev -remote 127.0.0.1:26657 YOURKEY
+gnokey maketx call -pkgpath gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 -func Merge -args "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter" -args "2" -gas-fee 100000ugnot -gas-wanted 100000000 -broadcast -chainid dev -remote 127.0.0.1:26657 YOURKEY
+
+```

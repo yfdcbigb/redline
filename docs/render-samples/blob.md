@@ -1,134 +1,150 @@
+[Redline](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0) / [g1jg8m…sqf5](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5) / [charter](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter) / [main](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/log/main) / CHARTER\.md
+
 # charter / CHARTER\.md
 
-At `main` = [191ccd43](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/191ccd43e8a959559c3cb9fbdb95ec2740dc9435518549d65c6d70311a2675e2) · 120 lines · 11982 bytes · 12 chunks · [blame](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/blame/main/CHARTER.md) · [history](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/log/main)
+At `main` = [2bf9d47d](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/2bf9d47dc9e1b31c4980f4103c4235df266bdf402ea89cc694fc73a6ab97fe65) · 134 lines · 6946 bytes · 14 chunks · [blame](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/blame/main/CHARTER.md) · [history](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/log/main) · [last change](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/2bf9d47dc9e1b31c4980f4103c4235df266bdf402ea89cc694fc73a6ab97fe65)
 
 ```
-Article 1. The members of the Example Cooperative agree that clause 7 applies to every working group.
-Article 2. The members of the Example Cooperative agree that clause 14 applies to every working group.
-Article 3. The members of the Example Cooperative agree that clause 21 applies to every working group.
-Article 4. Amended: quorum is 3/5 of members.
-Article 5. The members of the Example Cooperative agree that clause 35 applies to every working group.
-Article 6. The members of the Example Cooperative agree that clause 42 applies to every working group.
-Article 7. The members of the Example Cooperative agree that clause 49 applies to every working group.
-Article 8. The members of the Example Cooperative agree that clause 56 applies to every working group.
-Article 9. The members of the Example Cooperative agree that clause 63 applies to every working group.
-Article 10. The members of the Example Cooperative agree that clause 70 applies to every working group.
-Article 11. The members of the Example Cooperative agree that clause 77 applies to every working group.
-Article 12. The members of the Example Cooperative agree that clause 84 applies to every working group.
-Article 13. The members of the Example Cooperative agree that clause 91 applies to every working group.
-Article 14. The members of the Example Cooperative agree that clause 98 applies to every working group.
-Article 15. The members of the Example Cooperative agree that clause 105 applies to every working group.
-Article 16. The members of the Example Cooperative agree that clause 112 applies to every working group.
-Article 17. The members of the Example Cooperative agree that clause 119 applies to every working group.
-Article 18. The members of the Example Cooperative agree that clause 126 applies to every working group.
-Article 19. The members of the Example Cooperative agree that clause 133 applies to every working group.
-Article 20. New.
-Article 21. The members of the Example Cooperative agree that clause 147 applies to every working group.
-Article 22. The members of the Example Cooperative agree that clause 154 applies to every working group.
-Article 23. The members of the Example Cooperative agree that clause 161 applies to every working group.
-Article 24. The members of the Example Cooperative agree that clause 168 applies to every working group.
-Article 25. The members of the Example Cooperative agree that clause 175 applies to every working group.
-Article 26. The members of the Example Cooperative agree that clause 182 applies to every working group.
-Article 27. The members of the Example Cooperative agree that clause 189 applies to every working group.
-Article 28. The members of the Example Cooperative agree that clause 196 applies to every working group.
-Article 29. The members of the Example Cooperative agree that clause 203 applies to every working group.
-Article 30. Notice period is 30 days.
-Article 31. The members of the Example Cooperative agree that clause 217 applies to every working group.
-Article 32. The members of the Example Cooperative agree that clause 224 applies to every working group.
-Article 33. The members of the Example Cooperative agree that clause 231 applies to every working group.
-Article 34. The members of the Example Cooperative agree that clause 238 applies to every working group.
-Article 35. The members of the Example Cooperative agree that clause 245 applies to every working group.
-Article 36. The members of the Example Cooperative agree that clause 252 applies to every working group.
-Article 37. The members of the Example Cooperative agree that clause 259 applies to every working group.
-Article 38. The members of the Example Cooperative agree that clause 266 applies to every working group.
-Article 39. The members of the Example Cooperative agree that clause 273 applies to every working group.
-Article 40. The members of the Example Cooperative agree that clause 280 applies to every working group.
-Article 41. The members of the Example Cooperative agree that clause 287 applies to every working group.
-Article 42. The members of the Example Cooperative agree that clause 294 applies to every working group.
-Article 43. The members of the Example Cooperative agree that clause 301 applies to every working group.
-Article 44. The members of the Example Cooperative agree that clause 308 applies to every working group.
-Article 45. The members of the Example Cooperative agree that clause 315 applies to every working group.
-Article 46. The members of the Example Cooperative agree that clause 322 applies to every working group.
-Article 47. The members of the Example Cooperative agree that clause 329 applies to every working group.
-Article 48. The members of the Example Cooperative agree that clause 336 applies to every working group.
-Article 49. The members of the Example Cooperative agree that clause 343 applies to every working group.
-Article 50. New.
-Article 51. The members of the Example Cooperative agree that clause 357 applies to every working group.
-Article 52. The members of the Example Cooperative agree that clause 364 applies to every working group.
-Article 53. The members of the Example Cooperative agree that clause 371 applies to every working group.
-Article 54. The members of the Example Cooperative agree that clause 378 applies to every working group.
-Article 55. The members of the Example Cooperative agree that clause 385 applies to every working group.
-Article 56. The members of the Example Cooperative agree that clause 392 applies to every working group.
-Article 57. The members of the Example Cooperative agree that clause 399 applies to every working group.
-Article 58. The members of the Example Cooperative agree that clause 406 applies to every working group.
-Article 59. The members of the Example Cooperative agree that clause 413 applies to every working group.
-Article 60. Fees are 1% of turnover.
-Article 61. The members of the Example Cooperative agree that clause 427 applies to every working group.
-Article 62. The members of the Example Cooperative agree that clause 434 applies to every working group.
-Article 63. The members of the Example Cooperative agree that clause 441 applies to every working group.
-Article 64. The members of the Example Cooperative agree that clause 448 applies to every working group.
-Article 65. The members of the Example Cooperative agree that clause 455 applies to every working group.
-Article 66. The members of the Example Cooperative agree that clause 462 applies to every working group.
-Article 67. The members of the Example Cooperative agree that clause 469 applies to every working group.
-Article 68. The members of the Example Cooperative agree that clause 476 applies to every working group.
-Article 69. The members of the Example Cooperative agree that clause 483 applies to every working group.
-Article 70. The members of the Example Cooperative agree that clause 490 applies to every working group.
-Article 71. The members of the Example Cooperative agree that clause 497 applies to every working group.
-Article 72. The members of the Example Cooperative agree that clause 504 applies to every working group.
-Article 73. The members of the Example Cooperative agree that clause 511 applies to every working group.
-Article 74. The members of the Example Cooperative agree that clause 518 applies to every working group.
-Article 75. The members of the Example Cooperative agree that clause 525 applies to every working group.
-Article 76. The members of the Example Cooperative agree that clause 532 applies to every working group.
-Article 77. The members of the Example Cooperative agree that clause 539 applies to every working group.
-Article 78. The members of the Example Cooperative agree that clause 546 applies to every working group.
-Article 79. The members of the Example Cooperative agree that clause 553 applies to every working group.
-Article 80. New.
-Article 81. The members of the Example Cooperative agree that clause 567 applies to every working group.
-Article 82. The members of the Example Cooperative agree that clause 574 applies to every working group.
-Article 83. The members of the Example Cooperative agree that clause 581 applies to every working group.
-Article 84. The members of the Example Cooperative agree that clause 588 applies to every working group.
-Article 85. The members of the Example Cooperative agree that clause 595 applies to every working group.
-Article 86. The members of the Example Cooperative agree that clause 602 applies to every working group.
-Article 87. The members of the Example Cooperative agree that clause 609 applies to every working group.
-Article 88. The members of the Example Cooperative agree that clause 616 applies to every working group.
-Article 89. The members of the Example Cooperative agree that clause 623 applies to every working group.
-Article 90. The members of the Example Cooperative agree that clause 630 applies to every working group.
-Article 91. The members of the Example Cooperative agree that clause 637 applies to every working group.
-Article 92. The members of the Example Cooperative agree that clause 644 applies to every working group.
-Article 93. The members of the Example Cooperative agree that clause 651 applies to every working group.
-Article 94. The members of the Example Cooperative agree that clause 658 applies to every working group.
-Article 95. The members of the Example Cooperative agree that clause 665 applies to every working group.
-Article 96. The members of the Example Cooperative agree that clause 672 applies to every working group.
-Article 97. The members of the Example Cooperative agree that clause 679 applies to every working group.
-Article 98. The members of the Example Cooperative agree that clause 686 applies to every working group.
-Article 99. The members of the Example Cooperative agree that clause 693 applies to every working group.
-Article 100. Meetings are monthly.
-Article 101. The members of the Example Cooperative agree that clause 707 applies to every working group.
-Article 102. The members of the Example Cooperative agree that clause 714 applies to every working group.
-Article 103. The members of the Example Cooperative agree that clause 721 applies to every working group.
-Article 104. The members of the Example Cooperative agree that clause 728 applies to every working group.
-Article 105. The members of the Example Cooperative agree that clause 735 applies to every working group.
-Article 106. The members of the Example Cooperative agree that clause 742 applies to every working group.
-Article 107. The members of the Example Cooperative agree that clause 749 applies to every working group.
-Article 108. The members of the Example Cooperative agree that clause 756 applies to every working group.
-Article 109. The members of the Example Cooperative agree that clause 763 applies to every working group.
-Article 110. New.
-Article 111. The members of the Example Cooperative agree that clause 777 applies to every working group.
-Article 112. The members of the Example Cooperative agree that clause 784 applies to every working group.
-Article 113. The members of the Example Cooperative agree that clause 791 applies to every working group.
-Article 114. The members of the Example Cooperative agree that clause 798 applies to every working group.
-Article 115. The members of the Example Cooperative agree that clause 805 applies to every working group.
-Article 116. The members of the Example Cooperative agree that clause 812 applies to every working group.
-Article 117. The members of the Example Cooperative agree that clause 819 applies to every working group.
-Article 118. The members of the Example Cooperative agree that clause 826 applies to every working group.
-Article 119. The members of the Example Cooperative agree that clause 833 applies to every working group.
-Article 120. The members of the Example Cooperative agree that clause 840 applies to every working group.
+# Charter of the Lanternwick Commons
+
+A fictional community DAO that runs a shared tool library, a seed bank and two allotment gardens.
+This text is sample data for Redline. It is not legal advice and describes no real organisation.
+
+## Article 1. Name and purpose
+
+1.1 The association is called the Lanternwick Commons, "the Commons" in this charter.
+1.2 The Commons lends tools, keeps a seed bank and tends the Brookside and Millpond gardens.
+1.3 The Commons exists for its members and its neighbourhood, not for profit.
+1.4 Surplus produce is given to the Lanternwick food pantry every Saturday.
+
+## Article 2. Membership
+
+2.1 Any person who lives or works in Lanternwick may become a member.
+2.2 A person becomes a member by signing the current head of this charter on Redline.
+2.3 A member who has not signed the current head may not propose or vote.
+2.4 Membership is personal and cannot be transferred or sold.
+2.5 A member may leave at any time by telling the stewards in writing.
+2.6 The annual contribution is 10 tokens, payable in January or in two halves.
+2.7 Members who cannot pay may ask the stewards for a waiver, which is granted without question.
+
+## Article 3. Rights of members
+
+3.1 Every member may borrow up to three tools at a time.
+3.2 Every member may request one allotment bed per growing season.
+3.3 Every member may take seeds from the seed bank and is asked to return seeds at harvest.
+3.4 Every member may read the accounts, the minutes and the full history of this charter.
+3.5 Every member may open an amendment to this charter as a merge request.
+
+## Article 4. Duties of members
+
+4.1 Members return borrowed tools clean and within fourteen days.
+4.2 Members report damaged or lost tools within three days.
+4.3 Members give four hours of volunteer time per season to the gardens or the library.
+4.4 Members treat other members, volunteers and neighbours with courtesy.
+
+## Article 5. Stewards
+
+5.1 The Commons is run day to day by a council of five stewards.
+5.2 Stewards are elected at the annual assembly for a term of one year.
+5.3 A steward may serve at most three consecutive terms.
+5.4 The stewards appoint a treasurer, a librarian and a garden coordinator from among themselves.
+5.5 Stewards act unpaid; reasonable expenses are reimbursed against receipts.
+5.6 A steward may be removed by a two-thirds vote of members at any assembly.
+
+## Article 6. Assemblies
+
+6.1 The annual assembly is held in the first week of March.
+6.2 An extraordinary assembly is called by the stewards or by ten members in writing.
+6.3 Notice of an assembly is given at least fourteen days in advance.
+6.4 Quorum is three tenths of members who have signed the current charter.
+6.5 Assemblies may be held in person, online, or both.
+6.6 Minutes of every assembly are committed to the Commons records repository within seven days.
+
+## Article 7. Proposals and voting
+
+7.1 Any member who has signed the current charter may submit a proposal.
+7.2 A proposal stays open for votes for seven days.
+7.3 Each member has one vote.
+7.4 Ordinary proposals pass by a simple majority of votes cast.
+7.5 Votes are cast on chain and are public.
+7.6 A member may change their vote while the proposal is open.
+7.7 A tie means the proposal fails.
+
+## Article 8. Amending this charter
+
+8.1 This charter is kept as a Redline repository; its main branch is the charter in force.
+8.2 An amendment is proposed as a branch and a merge request against main.
+8.3 An amendment needs the approval of two of the three charter reviewers named by the assembly.
+8.4 An approved amendment waits a timelock of 100 blocks before it can be merged.
+8.5 When an amendment is merged, every member must review the redline and sign the new head.
+8.6 Signatures on earlier versions do not count for proposals or votes.
+8.7 The stewards announce every merged amendment with a link to its redline.
+
+## Article 9. Tool library
+
+9.1 The library opens on Wednesday evenings and Saturday mornings.
+9.2 Power tools are lent only to members who have completed the safety session.
+9.3 The librarian keeps an inventory of every tool and its condition.
+9.4 Tools that cost more than 200 tokens are bought only after a proposal passes.
+9.5 Members may donate tools; the librarian decides whether to accept them.
+9.6 A repair café is held on the first Saturday of every month in the library.
+9.7 Any neighbour may bring a broken household item to the repair café, member or not.
+9.8 Volunteer fixers are members who have completed the safety session.
+9.9 Repairs are free; donations go to the tool fund.
+9.10 Spare parts that cost more than 20 tokens are paid by the owner of the item.
+9.11 Electrical items are tested before they are handed back.
+9.12 The librarian keeps a log of repairs, without the names of visitors.
+9.13 Items that cannot be repaired are taken to the municipal recycling point.
+9.14 Children may attend with an adult and may use hand tools under supervision.
+9.15 The repair café may be cancelled by the stewards with seven days' notice.
+9.16 Fixers may borrow library tools for repair work without counting against their limit.
+
+## Article 10. Gardens and seed bank
+
+10.1 Allotment beds are assigned by lot when there are more requests than beds.
+10.2 No synthetic pesticides are used in the Brookside or Millpond gardens.
+10.3 Water from the shared tanks is for the gardens only.
+10.4 The seed bank keeps at least twenty local varieties.
+10.5 The garden coordinator publishes a planting calendar every February.
+
+## Article 11. Money
+
+11.1 The treasurer keeps the accounts and publishes them every quarter.
+11.2 Any payment above 500 tokens needs the signature of two stewards.
+11.3 The Commons holds no debt.
+11.4 The accounts are audited every year by two members who are not stewards.
+11.5 The financial year runs from January to December.
+
+## Article 12. Conduct and disputes
+
+12.1 Disputes between members are first brought to the stewards.
+12.2 The stewards may suspend borrowing rights for up to ninety days after hearing the member.
+12.3 A suspended member may appeal to the next assembly.
+12.4 Harassment of any kind leads to suspension pending a decision of the assembly.
+
+## Article 13. Data and records
+
+13.1 The Commons keeps only the personal data it needs to lend tools and assign beds.
+13.2 Records of loans are deleted two years after the tool is returned.
+13.3 The history of this charter is public and permanent.
+
+## Article 14. Dissolution
+
+14.1 The Commons may be dissolved by a three-quarters vote at an extraordinary assembly.
+14.2 On dissolution, tools and seeds go to another community association in Lanternwick.
+14.3 Remaining funds go to the Lanternwick food pantry.
+
+## Article 15. Final provisions
+
+15.1 This charter takes effect when the first five members have signed it.
+15.2 If any article is found unworkable, the others remain in force.
+15.3 The English text recorded on the main branch is the only authoritative version.
 
 ```
 
 ## Patch lines
 
-Replace lines `from`..`to` (1-based, inclusive; `to = from-1` inserts). Only the repo owner or the branch creator can commit directly.
+Replace lines `from`..`to` (1-based, inclusive; `to = from-1` inserts; empty text deletes). Only the repo owner or the branch creator can commit directly; others branch and open a merge request. The form shows 10 rows; for longer edits use `redline push -repo g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter -branch main -path CHARTER.md FILE`.
 
 <gno-form exec="Patch">
 <gno-input name="repo" value="g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter" readonly="true" />
@@ -137,7 +153,6 @@ Replace lines `from`..`to` (1-based, inclusive; `to = from-1` inserts). Only the
 <gno-input name="from" type="number" placeholder="from line" />
 <gno-input name="to" type="number" placeholder="to line" />
 <gno-textarea name="text" rows="8" placeholder="replacement lines" />
-<gno-input name="parentHash" value="191ccd43e8a959559c3cb9fbdb95ec2740dc9435518549d65c6d70311a2675e2" readonly="true" />
+<gno-input name="parentHash" value="2bf9d47dc9e1b31c4980f4103c4235df266bdf402ea89cc694fc73a6ab97fe65" readonly="true" />
 <gno-input name="msg" placeholder="commit message" />
 </gno-form>
-

@@ -143,7 +143,7 @@ tx carol Sign "$R" main
 PKG=$DAO tx carol Vote 2 false
 
 echo; echo "### 5. the conflict: refresh after main moved, resolve the region, review, merge"
-tx bob Review "$R" 2 true "x" || true    # rejected: bob is the author
+tx bob Review "$R" 2 true "x" || true    # rejected: MR is stale (main moved); call Refresh first
 tx bob Refresh "$R" 2
 python scripts/qrender.py "$REMOTE" "$RL" "$R/-/mr/2" > "$W/mr2.md"
 python - "$W/mr2.md" "$W/region.txt" <<'PY'

@@ -1,13 +1,13 @@
+[Redline](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0) / [g1jg8m…sqf5](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5) / [charter](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter) / history of `main`
+
 # charter history: `main`
 
-| seq | commit | message | lines | new chunks | shared | new bytes | height |
-|---:|---|---|---|---:|---:|---:|---:|
-| 11 | [191ccd43](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/191ccd43e8a959559c3cb9fbdb95ec2740dc9435518549d65c6d70311a2675e2) | v6: notice 30 days | +1 −1 | 1 | 11 | 603 | 51 |
-| 9 | [03860a3e](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/03860a3e1a0edb7bf32daed575377a60865e23168615824ff0e74be1b68895aa) | Merge \!2: Quorum 1/2 \(article 4\) | +1 −1 | 1 | 11 | 1221 | 45 |
-| 8 | [3427b96d](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3427b96dc43c555b2647950ede5afb54a94cdc70c5be8d286c37f5f5fd728091) | v5: quorum 3/4 | +1 −1 | 1 | 11 | 1221 | 37 |
-| 6 | [d07f5675](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/d07f56755244e506bcfeadc4b9be35930dbd0b5d3a86d3008f7f11306789dcde) | Merge \!1: Set fees \(article 60\) | +1 −1 | 0 | 12 | 0 | 31 |
-| 5 | [f6b0d634](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/f6b0d63444368533816eb0f3e5ce51582a836fd151e1f971efdc6dc79e9a32be) | v4: monthly meetings | +1 −1 | 1 | 12 | 1651 | 25 |
-| 3 | [a63c093e](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/a63c093e04d6bcfe94266957e26ef218dc805731025df3a466854ccf83f1a43c) | v3: amend 4 more articles | +4 −4 | 4 | 9 | 4123 | 9 |
-| 2 | [e16dd4a2](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/e16dd4a2e11045af639b96e99a50f9a55e45ff8a85f3b87ada2bc3957885ab8a) | v2: amend article 4 | +1 −1 | 1 | 13 | 1221 | 7 |
-| 1 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | v1: initial charter \(120 lines\) | +120 −0 | 14 | 0 | 13101 | 5 |
+First-parent history, newest first. [Graph of all branches](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/graph).
 
+| seq | commit | message | author | lines | new chunks | shared | new bytes | height |
+|---:|---|---|---|---|---:|---:|---:|---:|
+| 7 | [2bf9d47d](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/2bf9d47dc9e1b31c4980f4103c4235df266bdf402ea89cc694fc73a6ab97fe65) | Merge \!2: Quorum of one quarter ([!2](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/mr/2)) | `g1jg8m…sqf5` | +1 −1 | 1 | 13 | 1087 | 65 |
+| 6 | [395bafb3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/395bafb36b7328751d740a128044786300b08de262b9ae78483698909f514d0e) | Merge \!1: Lower the annual contribution to 10 tokens ([!1](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/mr/1)) | `g1jg8m…sqf5` | +1 −1 | 0 | 14 | 0 | 51 |
+| 5 | [6d60449e](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/6d60449e939f283a25767e7e15ae6df906d8d880be29f581e9436c74580e44ac) | v3: quorum two fifths | `g1jg8m…sqf5` | +1 −1 | 1 | 13 | 1085 | 41 |
+| 2 | [e5d6108d](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/e5d6108dd97389bc360d0ee112c3e88ed9b39a26b0846301e586c9ec46d179b4) | v2: add the repair café \(Article 9\.6\-9\.16\) | `g1jg8m…sqf5` | +11 −0 | 1 | 13 | 1365 | 23 |
+| 1 | [8003ee20](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/8003ee20c1fa1b877c5e4cb31832a680d8131c9fdda9e084cab5a81a5b918ec6) | v1: charter of the Lanternwick Commons | `g1jg8m…sqf5` | +123 −0 | 14 | 0 | 6588 | 9 |

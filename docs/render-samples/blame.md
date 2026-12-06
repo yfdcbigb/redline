@@ -1,125 +1,150 @@
+[Redline](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0) / [g1jg8m…sqf5](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5) / [charter](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter) / [main](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/log/main) / [CHARTER\.md](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/blob/main/CHARTER.md) / blame
+
 # Blame CHARTER\.md at `main`
 
-| # | commit | line |
-|---:|---|---|
-| 1 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 1\. The members of the Example Cooperative agree that clause 7 applies to every working group\. |
-| 2 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 2\. The members of the Example Cooperative agree that clause 14 applies to every working group\. |
-| 3 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 3\. The members of the Example Cooperative agree that clause 21 applies to every working group\. |
-| 4 | [03860a3e](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/03860a3e1a0edb7bf32daed575377a60865e23168615824ff0e74be1b68895aa) | Article 4\. Amended: quorum is 3/5 of members\. |
-| 5 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 5\. The members of the Example Cooperative agree that clause 35 applies to every working group\. |
-| 6 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 6\. The members of the Example Cooperative agree that clause 42 applies to every working group\. |
-| 7 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 7\. The members of the Example Cooperative agree that clause 49 applies to every working group\. |
-| 8 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 8\. The members of the Example Cooperative agree that clause 56 applies to every working group\. |
-| 9 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 9\. The members of the Example Cooperative agree that clause 63 applies to every working group\. |
-| 10 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 10\. The members of the Example Cooperative agree that clause 70 applies to every working group\. |
-| 11 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 11\. The members of the Example Cooperative agree that clause 77 applies to every working group\. |
-| 12 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 12\. The members of the Example Cooperative agree that clause 84 applies to every working group\. |
-| 13 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 13\. The members of the Example Cooperative agree that clause 91 applies to every working group\. |
-| 14 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 14\. The members of the Example Cooperative agree that clause 98 applies to every working group\. |
-| 15 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 15\. The members of the Example Cooperative agree that clause 105 applies to every working group\. |
-| 16 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 16\. The members of the Example Cooperative agree that clause 112 applies to every working group\. |
-| 17 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 17\. The members of the Example Cooperative agree that clause 119 applies to every working group\. |
-| 18 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 18\. The members of the Example Cooperative agree that clause 126 applies to every working group\. |
-| 19 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 19\. The members of the Example Cooperative agree that clause 133 applies to every working group\. |
-| 20 | [a63c093e](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/a63c093e04d6bcfe94266957e26ef218dc805731025df3a466854ccf83f1a43c) | Article 20\. New\. |
-| 21 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 21\. The members of the Example Cooperative agree that clause 147 applies to every working group\. |
-| 22 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 22\. The members of the Example Cooperative agree that clause 154 applies to every working group\. |
-| 23 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 23\. The members of the Example Cooperative agree that clause 161 applies to every working group\. |
-| 24 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 24\. The members of the Example Cooperative agree that clause 168 applies to every working group\. |
-| 25 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 25\. The members of the Example Cooperative agree that clause 175 applies to every working group\. |
-| 26 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 26\. The members of the Example Cooperative agree that clause 182 applies to every working group\. |
-| 27 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 27\. The members of the Example Cooperative agree that clause 189 applies to every working group\. |
-| 28 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 28\. The members of the Example Cooperative agree that clause 196 applies to every working group\. |
-| 29 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 29\. The members of the Example Cooperative agree that clause 203 applies to every working group\. |
-| 30 | [191ccd43](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/191ccd43e8a959559c3cb9fbdb95ec2740dc9435518549d65c6d70311a2675e2) | Article 30\. Notice period is 30 days\. |
-| 31 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 31\. The members of the Example Cooperative agree that clause 217 applies to every working group\. |
-| 32 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 32\. The members of the Example Cooperative agree that clause 224 applies to every working group\. |
-| 33 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 33\. The members of the Example Cooperative agree that clause 231 applies to every working group\. |
-| 34 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 34\. The members of the Example Cooperative agree that clause 238 applies to every working group\. |
-| 35 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 35\. The members of the Example Cooperative agree that clause 245 applies to every working group\. |
-| 36 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 36\. The members of the Example Cooperative agree that clause 252 applies to every working group\. |
-| 37 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 37\. The members of the Example Cooperative agree that clause 259 applies to every working group\. |
-| 38 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 38\. The members of the Example Cooperative agree that clause 266 applies to every working group\. |
-| 39 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 39\. The members of the Example Cooperative agree that clause 273 applies to every working group\. |
-| 40 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 40\. The members of the Example Cooperative agree that clause 280 applies to every working group\. |
-| 41 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 41\. The members of the Example Cooperative agree that clause 287 applies to every working group\. |
-| 42 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 42\. The members of the Example Cooperative agree that clause 294 applies to every working group\. |
-| 43 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 43\. The members of the Example Cooperative agree that clause 301 applies to every working group\. |
-| 44 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 44\. The members of the Example Cooperative agree that clause 308 applies to every working group\. |
-| 45 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 45\. The members of the Example Cooperative agree that clause 315 applies to every working group\. |
-| 46 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 46\. The members of the Example Cooperative agree that clause 322 applies to every working group\. |
-| 47 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 47\. The members of the Example Cooperative agree that clause 329 applies to every working group\. |
-| 48 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 48\. The members of the Example Cooperative agree that clause 336 applies to every working group\. |
-| 49 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 49\. The members of the Example Cooperative agree that clause 343 applies to every working group\. |
-| 50 | [a63c093e](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/a63c093e04d6bcfe94266957e26ef218dc805731025df3a466854ccf83f1a43c) | Article 50\. New\. |
-| 51 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 51\. The members of the Example Cooperative agree that clause 357 applies to every working group\. |
-| 52 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 52\. The members of the Example Cooperative agree that clause 364 applies to every working group\. |
-| 53 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 53\. The members of the Example Cooperative agree that clause 371 applies to every working group\. |
-| 54 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 54\. The members of the Example Cooperative agree that clause 378 applies to every working group\. |
-| 55 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 55\. The members of the Example Cooperative agree that clause 385 applies to every working group\. |
-| 56 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 56\. The members of the Example Cooperative agree that clause 392 applies to every working group\. |
-| 57 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 57\. The members of the Example Cooperative agree that clause 399 applies to every working group\. |
-| 58 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 58\. The members of the Example Cooperative agree that clause 406 applies to every working group\. |
-| 59 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 59\. The members of the Example Cooperative agree that clause 413 applies to every working group\. |
-| 60 | [77bb9da9](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/77bb9da96f0ff908750a2391e3a76281d4552a4400e857bfdc01364501d72929) | Article 60\. Fees are 1% of turnover\. |
-| 61 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 61\. The members of the Example Cooperative agree that clause 427 applies to every working group\. |
-| 62 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 62\. The members of the Example Cooperative agree that clause 434 applies to every working group\. |
-| 63 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 63\. The members of the Example Cooperative agree that clause 441 applies to every working group\. |
-| 64 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 64\. The members of the Example Cooperative agree that clause 448 applies to every working group\. |
-| 65 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 65\. The members of the Example Cooperative agree that clause 455 applies to every working group\. |
-| 66 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 66\. The members of the Example Cooperative agree that clause 462 applies to every working group\. |
-| 67 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 67\. The members of the Example Cooperative agree that clause 469 applies to every working group\. |
-| 68 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 68\. The members of the Example Cooperative agree that clause 476 applies to every working group\. |
-| 69 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 69\. The members of the Example Cooperative agree that clause 483 applies to every working group\. |
-| 70 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 70\. The members of the Example Cooperative agree that clause 490 applies to every working group\. |
-| 71 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 71\. The members of the Example Cooperative agree that clause 497 applies to every working group\. |
-| 72 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 72\. The members of the Example Cooperative agree that clause 504 applies to every working group\. |
-| 73 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 73\. The members of the Example Cooperative agree that clause 511 applies to every working group\. |
-| 74 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 74\. The members of the Example Cooperative agree that clause 518 applies to every working group\. |
-| 75 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 75\. The members of the Example Cooperative agree that clause 525 applies to every working group\. |
-| 76 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 76\. The members of the Example Cooperative agree that clause 532 applies to every working group\. |
-| 77 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 77\. The members of the Example Cooperative agree that clause 539 applies to every working group\. |
-| 78 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 78\. The members of the Example Cooperative agree that clause 546 applies to every working group\. |
-| 79 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 79\. The members of the Example Cooperative agree that clause 553 applies to every working group\. |
-| 80 | [a63c093e](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/a63c093e04d6bcfe94266957e26ef218dc805731025df3a466854ccf83f1a43c) | Article 80\. New\. |
-| 81 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 81\. The members of the Example Cooperative agree that clause 567 applies to every working group\. |
-| 82 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 82\. The members of the Example Cooperative agree that clause 574 applies to every working group\. |
-| 83 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 83\. The members of the Example Cooperative agree that clause 581 applies to every working group\. |
-| 84 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 84\. The members of the Example Cooperative agree that clause 588 applies to every working group\. |
-| 85 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 85\. The members of the Example Cooperative agree that clause 595 applies to every working group\. |
-| 86 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 86\. The members of the Example Cooperative agree that clause 602 applies to every working group\. |
-| 87 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 87\. The members of the Example Cooperative agree that clause 609 applies to every working group\. |
-| 88 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 88\. The members of the Example Cooperative agree that clause 616 applies to every working group\. |
-| 89 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 89\. The members of the Example Cooperative agree that clause 623 applies to every working group\. |
-| 90 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 90\. The members of the Example Cooperative agree that clause 630 applies to every working group\. |
-| 91 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 91\. The members of the Example Cooperative agree that clause 637 applies to every working group\. |
-| 92 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 92\. The members of the Example Cooperative agree that clause 644 applies to every working group\. |
-| 93 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 93\. The members of the Example Cooperative agree that clause 651 applies to every working group\. |
-| 94 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 94\. The members of the Example Cooperative agree that clause 658 applies to every working group\. |
-| 95 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 95\. The members of the Example Cooperative agree that clause 665 applies to every working group\. |
-| 96 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 96\. The members of the Example Cooperative agree that clause 672 applies to every working group\. |
-| 97 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 97\. The members of the Example Cooperative agree that clause 679 applies to every working group\. |
-| 98 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 98\. The members of the Example Cooperative agree that clause 686 applies to every working group\. |
-| 99 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 99\. The members of the Example Cooperative agree that clause 693 applies to every working group\. |
-| 100 | [f6b0d634](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/f6b0d63444368533816eb0f3e5ce51582a836fd151e1f971efdc6dc79e9a32be) | Article 100\. Meetings are monthly\. |
-| 101 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 101\. The members of the Example Cooperative agree that clause 707 applies to every working group\. |
-| 102 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 102\. The members of the Example Cooperative agree that clause 714 applies to every working group\. |
-| 103 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 103\. The members of the Example Cooperative agree that clause 721 applies to every working group\. |
-| 104 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 104\. The members of the Example Cooperative agree that clause 728 applies to every working group\. |
-| 105 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 105\. The members of the Example Cooperative agree that clause 735 applies to every working group\. |
-| 106 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 106\. The members of the Example Cooperative agree that clause 742 applies to every working group\. |
-| 107 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 107\. The members of the Example Cooperative agree that clause 749 applies to every working group\. |
-| 108 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 108\. The members of the Example Cooperative agree that clause 756 applies to every working group\. |
-| 109 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 109\. The members of the Example Cooperative agree that clause 763 applies to every working group\. |
-| 110 | [a63c093e](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/a63c093e04d6bcfe94266957e26ef218dc805731025df3a466854ccf83f1a43c) | Article 110\. New\. |
-| 111 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 111\. The members of the Example Cooperative agree that clause 777 applies to every working group\. |
-| 112 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 112\. The members of the Example Cooperative agree that clause 784 applies to every working group\. |
-| 113 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 113\. The members of the Example Cooperative agree that clause 791 applies to every working group\. |
-| 114 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 114\. The members of the Example Cooperative agree that clause 798 applies to every working group\. |
-| 115 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 115\. The members of the Example Cooperative agree that clause 805 applies to every working group\. |
-| 116 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 116\. The members of the Example Cooperative agree that clause 812 applies to every working group\. |
-| 117 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 117\. The members of the Example Cooperative agree that clause 819 applies to every working group\. |
-| 118 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 118\. The members of the Example Cooperative agree that clause 826 applies to every working group\. |
-| 119 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 119\. The members of the Example Cooperative agree that clause 833 applies to every working group\. |
-| 120 | [3d269fe3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3d269fe37cab61e3fb629c4d32f26c21913949f5cb1d6d79531db20e4983c23c) | Article 120\. The members of the Example Cooperative agree that clause 840 applies to every working group\. |
+134 lines from 4 commits. Each line keeps the commit that introduced it (stored per chunk in the realm, no history walk).
 
+| commit | author | lines | message |
+|---|---|---:|---|
+| [8003ee20](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/8003ee20c1fa1b877c5e4cb31832a680d8131c9fdda9e084cab5a81a5b918ec6) | `g1jg8m…sqf5` | 121 | v1: charter of the Lanternwick Commons |
+| [3fa27ea7](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3fa27ea7f90bfbb7a05f677023890d568681ce9b1d40f6ec3f60738145d3c35e) | `g1k2j4…s7y2` | 1 | carol: lower the contribution to 10 tokens |
+| [2bf9d47d](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/2bf9d47dc9e1b31c4980f4103c4235df266bdf402ea89cc694fc73a6ab97fe65) | `g1jg8m…sqf5` | 1 | Merge \!2: Quorum of one quarter |
+| [e5d6108d](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/e5d6108dd97389bc360d0ee112c3e88ed9b39a26b0846301e586c9ec46d179b4) | `g1jg8m…sqf5` | 11 | v2: add the repair café \(Article 9\.6\-9\.16\) |
+
+```
+  1  8003ee20  g1jg8m…sqf5  # Charter of the Lanternwick Commons
+  2                         
+  3                         A fictional community DAO that runs a shared tool library, a seed bank and two allotment gardens.
+  4                         This text is sample data for Redline. It is not legal advice and describes no real organisation.
+  5                         
+  6                         ## Article 1. Name and purpose
+  7                         
+  8                         1.1 The association is called the Lanternwick Commons, "the Commons" in this charter.
+  9                         1.2 The Commons lends tools, keeps a seed bank and tends the Brookside and Millpond gardens.
+ 10                         1.3 The Commons exists for its members and its neighbourhood, not for profit.
+ 11                         1.4 Surplus produce is given to the Lanternwick food pantry every Saturday.
+ 12                         
+ 13                         ## Article 2. Membership
+ 14                         
+ 15                         2.1 Any person who lives or works in Lanternwick may become a member.
+ 16                         2.2 A person becomes a member by signing the current head of this charter on Redline.
+ 17                         2.3 A member who has not signed the current head may not propose or vote.
+ 18                         2.4 Membership is personal and cannot be transferred or sold.
+ 19                         2.5 A member may leave at any time by telling the stewards in writing.
+ 20  3fa27ea7  g1k2j4…s7y2  2.6 The annual contribution is 10 tokens, payable in January or in two halves.
+ 21  8003ee20  g1jg8m…sqf5  2.7 Members who cannot pay may ask the stewards for a waiver, which is granted without question.
+ 22                         
+ 23                         ## Article 3. Rights of members
+ 24                         
+ 25                         3.1 Every member may borrow up to three tools at a time.
+ 26                         3.2 Every member may request one allotment bed per growing season.
+ 27                         3.3 Every member may take seeds from the seed bank and is asked to return seeds at harvest.
+ 28                         3.4 Every member may read the accounts, the minutes and the full history of this charter.
+ 29                         3.5 Every member may open an amendment to this charter as a merge request.
+ 30                         
+ 31                         ## Article 4. Duties of members
+ 32                         
+ 33                         4.1 Members return borrowed tools clean and within fourteen days.
+ 34                         4.2 Members report damaged or lost tools within three days.
+ 35                         4.3 Members give four hours of volunteer time per season to the gardens or the library.
+ 36                         4.4 Members treat other members, volunteers and neighbours with courtesy.
+ 37                         
+ 38                         ## Article 5. Stewards
+ 39                         
+ 40                         5.1 The Commons is run day to day by a council of five stewards.
+ 41                         5.2 Stewards are elected at the annual assembly for a term of one year.
+ 42                         5.3 A steward may serve at most three consecutive terms.
+ 43                         5.4 The stewards appoint a treasurer, a librarian and a garden coordinator from among themselves.
+ 44                         5.5 Stewards act unpaid; reasonable expenses are reimbursed against receipts.
+ 45                         5.6 A steward may be removed by a two-thirds vote of members at any assembly.
+ 46                         
+ 47                         ## Article 6. Assemblies
+ 48                         
+ 49                         6.1 The annual assembly is held in the first week of March.
+ 50                         6.2 An extraordinary assembly is called by the stewards or by ten members in writing.
+ 51                         6.3 Notice of an assembly is given at least fourteen days in advance.
+ 52  2bf9d47d  g1jg8m…sqf5  6.4 Quorum is three tenths of members who have signed the current charter.
+ 53  8003ee20  g1jg8m…sqf5  6.5 Assemblies may be held in person, online, or both.
+ 54                         6.6 Minutes of every assembly are committed to the Commons records repository within seven days.
+ 55                         
+ 56                         ## Article 7. Proposals and voting
+ 57                         
+ 58                         7.1 Any member who has signed the current charter may submit a proposal.
+ 59                         7.2 A proposal stays open for votes for seven days.
+ 60                         7.3 Each member has one vote.
+ 61                         7.4 Ordinary proposals pass by a simple majority of votes cast.
+ 62                         7.5 Votes are cast on chain and are public.
+ 63                         7.6 A member may change their vote while the proposal is open.
+ 64                         7.7 A tie means the proposal fails.
+ 65                         
+ 66                         ## Article 8. Amending this charter
+ 67                         
+ 68                         8.1 This charter is kept as a Redline repository; its main branch is the charter in force.
+ 69                         8.2 An amendment is proposed as a branch and a merge request against main.
+ 70                         8.3 An amendment needs the approval of two of the three charter reviewers named by the assembly.
+ 71                         8.4 An approved amendment waits a timelock of 100 blocks before it can be merged.
+ 72                         8.5 When an amendment is merged, every member must review the redline and sign the new head.
+ 73                         8.6 Signatures on earlier versions do not count for proposals or votes.
+ 74                         8.7 The stewards announce every merged amendment with a link to its redline.
+ 75                         
+ 76                         ## Article 9. Tool library
+ 77                         
+ 78                         9.1 The library opens on Wednesday evenings and Saturday mornings.
+ 79                         9.2 Power tools are lent only to members who have completed the safety session.
+ 80                         9.3 The librarian keeps an inventory of every tool and its condition.
+ 81                         9.4 Tools that cost more than 200 tokens are bought only after a proposal passes.
+ 82                         9.5 Members may donate tools; the librarian decides whether to accept them.
+ 83  e5d6108d  g1jg8m…sqf5  9.6 A repair café is held on the first Saturday of every month in the library.
+ 84                         9.7 Any neighbour may bring a broken household item to the repair café, member or not.
+ 85                         9.8 Volunteer fixers are members who have completed the safety session.
+ 86                         9.9 Repairs are free; donations go to the tool fund.
+ 87                         9.10 Spare parts that cost more than 20 tokens are paid by the owner of the item.
+ 88                         9.11 Electrical items are tested before they are handed back.
+ 89                         9.12 The librarian keeps a log of repairs, without the names of visitors.
+ 90                         9.13 Items that cannot be repaired are taken to the municipal recycling point.
+ 91                         9.14 Children may attend with an adult and may use hand tools under supervision.
+ 92                         9.15 The repair café may be cancelled by the stewards with seven days' notice.
+ 93                         9.16 Fixers may borrow library tools for repair work without counting against their limit.
+ 94  8003ee20  g1jg8m…sqf5  
+ 95                         ## Article 10. Gardens and seed bank
+ 96                         
+ 97                         10.1 Allotment beds are assigned by lot when there are more requests than beds.
+ 98                         10.2 No synthetic pesticides are used in the Brookside or Millpond gardens.
+ 99                         10.3 Water from the shared tanks is for the gardens only.
+100                         10.4 The seed bank keeps at least twenty local varieties.
+101                         10.5 The garden coordinator publishes a planting calendar every February.
+102                         
+103                         ## Article 11. Money
+104                         
+105                         11.1 The treasurer keeps the accounts and publishes them every quarter.
+106                         11.2 Any payment above 500 tokens needs the signature of two stewards.
+107                         11.3 The Commons holds no debt.
+108                         11.4 The accounts are audited every year by two members who are not stewards.
+109                         11.5 The financial year runs from January to December.
+110                         
+111                         ## Article 12. Conduct and disputes
+112                         
+113                         12.1 Disputes between members are first brought to the stewards.
+114                         12.2 The stewards may suspend borrowing rights for up to ninety days after hearing the member.
+115                         12.3 A suspended member may appeal to the next assembly.
+116                         12.4 Harassment of any kind leads to suspension pending a decision of the assembly.
+117                         
+118                         ## Article 13. Data and records
+119                         
+120                         13.1 The Commons keeps only the personal data it needs to lend tools and assign beds.
+121                         13.2 Records of loans are deleted two years after the tool is returned.
+122                         13.3 The history of this charter is public and permanent.
+123                         
+124                         ## Article 14. Dissolution
+125                         
+126                         14.1 The Commons may be dissolved by a three-quarters vote at an extraordinary assembly.
+127                         14.2 On dissolution, tools and seeds go to another community association in Lanternwick.
+128                         14.3 Remaining funds go to the Lanternwick food pantry.
+129                         
+130                         ## Article 15. Final provisions
+131                         
+132                         15.1 This charter takes effect when the first five members have signed it.
+133                         15.2 If any article is found unworkable, the others remain in force.
+134                         15.3 The English text recorded on the main branch is the only authoritative version.
+
+```
