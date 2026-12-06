@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Read-only chain helpers for scripts/onyx (no keys, no transactions).
+
+usage:
+  rpc.py network <remote>              chain id the node reports (/status)
+  rpc.py height  <remote>              latest block height
+  rpc.py qfile   <remote> <pkgpath>    exit 0 and print the file list if the package is live
+  rpc.py qeval   <remote> <pkg> <expr> first result of vm/qeval_json, printed as plain text
+  rpc.py balance <remote> <addr>       ugnot balance (0 for an unknown account)
+  rpc.py gpas    <base url> <pkgpath>  "<status>\t<verdict at>\t<detail>" from the onyx package
+                                       status page, or "unknown"
+<remote> is host:port or an http(s) URL.
+"""
+import base64
+import html
+import json
+import re
+import sys
+import urllib.parse
+import urllib.request
+
+
+def url_of(remote):
+    if not remote.startswith("http"):
+        remote = "http://" + remote
+    return remote.rstrip("/")
+
+
+def get_json(url):
+    with urllib.request.urlopen(url, timeout=60) as r:
+        return json.load(r)
+
+
+def abci(remote, path, data):
+    # JSON-RPC POST, as gnokey does (gnodev's lazy loader only sees this form)
+    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "abci_query",
+                       "params": {"path": path, "data": base64.b64encode(data.encode()).decode()}}).encode()
+    req = urllib.request.Request(url_of(remote), body, {"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        res = json.load(r)["result"]["response"]
+    base = res.get("ResponseBase", res)
+    if base.get("Error"):
+        return None, (base.get("Log") or json.dumps(base.get("Error")))
+    return base64.b64decode(base.get("Data") or "").decode("utf-8"), None
+
+
+def status(remote):
+    return get_json(url_of(remote) + "/status")["result"]
+
+
+def plain(v):
+    """Render one qeval_json result value as text."""
+    if isinstance(v, dict):
+        val = v.get("V")
+        if isinstance(val, dict):
+            for k in ("value", "N"):
+                if k in val:
+                    return str(val[k])
+        if "value" in v:
+            return str(v["value"])
+    return json.dumps(v)
+
+
+def gpas(base, pkgpath):
+    url = base.rstrip("/") + "/?" + urllib.parse.urlencode({"path": pkgpath})
+    try:
+        with urllib.request.urlopen(url, timeout=60) as r:
+            page = r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:  # unknown paths come back as 404 with the same page
+        page = e.read().decode("utf-8", "replace")
+    m = re.search(r'<a href="/\?path=' + re.escape(pkgpath) + r'">[^<]*</a></td><td>([^<]*)</td><td>([^<]*)</td>', page)
+    if not m:
+        return "unknown"
+    rest = page[m.end():]
+    end = rest.find("All packages")
+    detail = re.sub(r"<[^>]+>", " ", rest[:end if end >= 0 else 2000])
+    detail = re.sub(r"\s+", " ", html.unescape(detail)).replace("\\", "").strip()
+    return "\t".join([html.unescape(m.group(1)).strip(), m.group(2).strip(), detail[:600]])
+
+
+def main(argv):
+    if len(argv) < 3:
+        raise SystemExit(__doc__)
+    cmd, remote = argv[1], argv[2]
+    if cmd == "network":
+        print(status(remote)["node_info"]["network"])
+    elif cmd == "height":
+        print(status(remote)["sync_info"]["latest_block_height"])
+    elif cmd == "qfile":
+        out, err = abci(remote, "vm/qfile", argv[3])
+        if err is not None or not out.strip():
+            lines = (err or "empty package").strip().splitlines()
+            why = next((l for l in lines if re.search(r"not available|not found|unknown|invalid", l)), lines[-1])
+            sys.stderr.write(re.sub(r"^\s*\d+\s+\S+:\d+ - ", "", why).strip() + "\n")
+            return 1
+        print(" ".join(out.split()))
+    elif cmd == "qeval":
+        out, err = abci(remote, "vm/qeval_json", argv[3] + "." + argv[4])
+        if err is not None:
+            sys.stderr.write(err.strip() + "\n")
+            return 1
+        res = json.loads(out).get("results") or []
+        sys.stdout.buffer.write((plain(res[0]) if res else "").encode("utf-8"))
+    elif cmd == "balance":
+        out, err = abci(remote, "bank/balances/" + argv[3], "")
+        m = re.search(r"(\d+)ugnot", out or "")
+        print(m.group(1) if m else 0)
+    elif cmd == "gpas":
+        print(gpas(remote, argv[3]))
+    else:
+        raise SystemExit(__doc__)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
