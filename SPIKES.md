@@ -527,8 +527,8 @@ OpenMR), repo page (Sign, Branch for that repo), MR list (OpenMR for that repo),
 branch, path and current head hash filled in), MR page (Review, ResolveRegion, Merge). Every command uses the
 realm's pkgpath and `-chainid $CHAINID -remote $REMOTE`. A comment line above each block gives the values:
 `CHAINID=dev REMOTE=127.0.0.1:26657` (gnodev) or `CHAINID=onyx-1 REMOTE=https://rpc.onyx.testnets.gno.land:443`. Test:
-`TestUIGnokeyCommands`. The extra blocks add 280 to 890 B to the home, repo, file and MR list pages, and
-0.16M to 0.46M gas.
+`TestUIGnokeyCommands`. Compared with Phase 3, the pages grew: home +1,495 B / +0.16M gas, repo +888 B /
++0.45M, file +765 B / +0.28M, MR list +570 B / +0.46M.
 
 ## charterdao page gas
 
