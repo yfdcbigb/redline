@@ -1,12 +1,12 @@
 # charter / CHARTER\.md
 
-At `main` = [7dfca1aa](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:charter/commit/7dfca1aae026d8406a2ea7f32596c5a681435c23adcd4c0925c096eadb722b37) · 120 lines · 12187 bytes · 13 chunks · [blame](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:charter/blame/main/CHARTER.md) · [history](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:charter/log/main)
+At `main` = [191ccd43](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/191ccd43e8a959559c3cb9fbdb95ec2740dc9435518549d65c6d70311a2675e2) · 120 lines · 11982 bytes · 12 chunks · [blame](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/blame/main/CHARTER.md) · [history](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/log/main)
 
 ```
 Article 1. The members of the Example Cooperative agree that clause 7 applies to every working group.
 Article 2. The members of the Example Cooperative agree that clause 14 applies to every working group.
 Article 3. The members of the Example Cooperative agree that clause 21 applies to every working group.
-Article 4. Amended: quorum is 2/3 of members.
+Article 4. Amended: quorum is 3/5 of members.
 Article 5. The members of the Example Cooperative agree that clause 35 applies to every working group.
 Article 6. The members of the Example Cooperative agree that clause 42 applies to every working group.
 Article 7. The members of the Example Cooperative agree that clause 49 applies to every working group.
@@ -32,7 +32,7 @@ Article 26. The members of the Example Cooperative agree that clause 182 applies
 Article 27. The members of the Example Cooperative agree that clause 189 applies to every working group.
 Article 28. The members of the Example Cooperative agree that clause 196 applies to every working group.
 Article 29. The members of the Example Cooperative agree that clause 203 applies to every working group.
-Article 30. The members of the Example Cooperative agree that clause 210 applies to every working group.
+Article 30. Notice period is 30 days.
 Article 31. The members of the Example Cooperative agree that clause 217 applies to every working group.
 Article 32. The members of the Example Cooperative agree that clause 224 applies to every working group.
 Article 33. The members of the Example Cooperative agree that clause 231 applies to every working group.
@@ -62,7 +62,7 @@ Article 56. The members of the Example Cooperative agree that clause 392 applies
 Article 57. The members of the Example Cooperative agree that clause 399 applies to every working group.
 Article 58. The members of the Example Cooperative agree that clause 406 applies to every working group.
 Article 59. The members of the Example Cooperative agree that clause 413 applies to every working group.
-Article 60. The members of the Example Cooperative agree that clause 420 applies to every working group.
+Article 60. Fees are 1% of turnover.
 Article 61. The members of the Example Cooperative agree that clause 427 applies to every working group.
 Article 62. The members of the Example Cooperative agree that clause 434 applies to every working group.
 Article 63. The members of the Example Cooperative agree that clause 441 applies to every working group.
@@ -102,7 +102,7 @@ Article 96. The members of the Example Cooperative agree that clause 672 applies
 Article 97. The members of the Example Cooperative agree that clause 679 applies to every working group.
 Article 98. The members of the Example Cooperative agree that clause 686 applies to every working group.
 Article 99. The members of the Example Cooperative agree that clause 693 applies to every working group.
-Article 100. The members of the Example Cooperative agree that clause 700 applies to every working group.
+Article 100. Meetings are monthly.
 Article 101. The members of the Example Cooperative agree that clause 707 applies to every working group.
 Article 102. The members of the Example Cooperative agree that clause 714 applies to every working group.
 Article 103. The members of the Example Cooperative agree that clause 721 applies to every working group.
@@ -131,13 +131,13 @@ Article 120. The members of the Example Cooperative agree that clause 840 applie
 Replace lines `from`..`to` (1-based, inclusive; `to = from-1` inserts). Only the repo owner or the branch creator can commit directly.
 
 <gno-form exec="Patch">
-<gno-input name="repo" value="charter" readonly="true" />
+<gno-input name="repo" value="g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter" readonly="true" />
 <gno-input name="branch" value="main" readonly="true" />
 <gno-input name="path" value="CHARTER.md" readonly="true" />
 <gno-input name="from" type="number" placeholder="from line" />
 <gno-input name="to" type="number" placeholder="to line" />
 <gno-textarea name="text" rows="8" placeholder="replacement lines" />
-<gno-input name="parentHash" value="7dfca1aae026d8406a2ea7f32596c5a681435c23adcd4c0925c096eadb722b37" readonly="true" />
+<gno-input name="parentHash" value="191ccd43e8a959559c3cb9fbdb95ec2740dc9435518549d65c6d70311a2675e2" readonly="true" />
 <gno-input name="msg" placeholder="commit message" />
 </gno-form>
 

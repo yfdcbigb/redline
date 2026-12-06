@@ -17,7 +17,7 @@ Onyx facts, queried from `https://rpc.onyx.testnets.gno.land:443` at block 1,659
 | Storage price | **100 ugnot / byte** | `abci_query params/vm:p:storage_price` |
 | Render query gas cap | 3,000,000,000 (`DefaultQueryMaxGas`) | `gno.land/pkg/sdk/vm/keeper.go:62` |
 
-At these prices gas is cheap (37.7M gas costs 37.7 ugnot) and **storage is what costs money**
+At these prices gas is cheap (37.7M gas costs 37,700 ugnot = 0.0377 GNOT; corrected in Phase 2, Day 1 said 37.7 ugnot) and **storage is what costs money**
 (1 KB costs 0.1 GNOT). The design below is driven by bytes, not gas.
 
 ---
@@ -208,7 +208,7 @@ live in external `_test` packages so every call crosses exactly like a user tran
 
 ## Scaffold measured live on gnodev (`scripts/demo-local.sh`, output in `.tools/demo-run.txt`)
 
-120-line charter, ~100 chars per line (12,187 bytes):
+120-line charter, ~105 chars per line (v1 is 12,597 bytes; Day 1 wrote 12,187, which is the size of v3):
 
 | Tx | GAS USED | STORAGE DELTA | Deposit on onyx (100 ugnot/B) |
 |---|---:|---:|---:|
@@ -229,3 +229,164 @@ live in external `_test` packages so every call crosses exactly like a user tran
 - Commit gas (≈ 356M, 12% of the per-tx limit) is dominated by loading and unpacking chunk objects plus
   avl reads, not by Myers. Myers on 300 lines with D = 60 is 37.7M (spike 4), and 120 lines with D ≤ 8 is less.
 - **D3 target: ≤ 150M.** Plan: skip unpacking chunks whose id is unchanged, by diffing manifests first.
+
+---
+
+# Phase 2 optimization (2026-12-06)
+
+Same script (`scripts/demo-local.sh`), same inputs and a fresh `gnodev` chain for each run. BEFORE is
+commit `ccf3796` (output `.tools/demo-base.txt`). AFTER is commit `d914802`, which has Phase 2 A, B and C
+(output `.tools/demo-c2.txt`). Both runs used a gnodev built with `-tags gastrace` from the same v1.8.1
+checkout (`.tools/gnodev-trace.exe`), so every store operation is logged (`.tools/trace-*.txt`).
+
+GNOT at onyx prices = gas used × 10⁻⁹ (1 ugnot per 1000 gas) + storage bytes × 10⁻⁴ (100 ugnot per
+byte, locked as a deposit). The fee a tx actually pays is the `-gas-fee` it offers, so the gas part
+is a lower bound.
+
+## BEFORE vs AFTER: every Phase 1 row
+
+| Tx | Gas BEFORE | Gas AFTER | Storage BEFORE | Storage AFTER | GNOT BEFORE | GNOT AFTER |
+|---|---:|---:|---:|---:|---:|---:|
+| `CreateRepo charter` | 6,120,531 | 8,079,935 | 6,872 B | 5,338 B | 0.6933 | 0.5419 |
+| `Commit` v1 (120 lines, 12,597 B) | 246,485,228 | 37,332,330 | 60,705 B | 18,700 B | 6.3170 | 1.9073 |
+| `Commit` v2 (1 line changed) | **355,903,254** | **18,111,746** | **12,951 B** | **2,220 B** | 1.6510 | 0.2401 |
+| `Commit` v3 (4 lines changed) | 355,626,235 | 37,878,785 | 25,087 B | 6,062 B | 2.8643 | 0.6441 |
+| `Branch` | 6,954,857 | 8,958,270 | 3,257 B | 213 B | 0.3327 | 0.0303 |
+| `Sign` | 6,642,301 | 8,910,976 | 2,167 B | 207 B | 0.2233 | 0.0296 |
+| `charterdao.Propose` | 6,171,865 | 6,968,976 | 1,950 B | 1,950 B | 0.2012 | 0.2020 |
+| `charterdao.Vote` (crosses into `HasSignedHead`) | 6,091,262 | 6,687,272 | 173 B | 173 B | 0.0234 | 0.0240 |
+
+**Targets for the 1-line amendment: storage < 6 KB and gas < 150M. Both are met.** The result is
+2,220 B (2.7× under the target, −83%) and 18.1M gas (8.3× under, −95%). The first commit dropped from
+246.5M to 37.3M gas and from 60,705 to 18,700 B.
+
+Small txs (`CreateRepo`, `Branch`, `Sign`) now use 2.0–2.3M more gas. The realm grew from 3 to 5
+source files (28,118 to 70,550 bytes), and every tx loads it: `Branch` makes 60 store GETs (5.98M gas)
+to load package and realm objects. Measured per step, `Branch` cost 6,954,857 gas at BEFORE, 7,957,439 after A
+(`41d6c20`, `.tools/demo-a.txt`), 7,987,308 after B (`65a93b3`) and 8,958,270 after C. The extra
+2M gas costs 0.002 GNOT. The same txs now lock less: 1,534 B less for `CreateRepo`, 3,044 B less for `Branch` and 1,960 B
+less for `Sign`, worth 0.15–0.30 GNOT each.
+
+## Merge-request rows (new, AFTER only, same run)
+
+| Tx | Gas | Storage | GNOT | Notes |
+|---|---:|---:|---:|---|
+| `Branch` bob/fees (by `bob`) | 8,951,585 | 211 B | 0.0301 | |
+| `Commit` bob/fees: article 60 | 21,588,469 | 3,873 B | 0.4089 | new chunk record 2,387 B |
+| `Commit` main v4: article 100 | 19,324,026 | 2,611 B | 0.2804 | new chunk record 1,651 B |
+| **`OpenMR` !1 (clean)** | **38,430,138** | **3,050 B** | 0.3434 | merged region = lines 53–101 |
+| **`Review` !1 approve** | **8,569,554** | **205 B** | 0.0291 | |
+| **`Merge` !1 (clean)** | **22,117,569** | **894 B** | 0.1115 | 0 new chunks: both changed chunks already stored |
+| `Branch` bob/quorum | 9,033,279 | 213 B | 0.0303 | |
+| `Commit` bob/quorum: article 4 = 1/2 | 18,072,308 | 2,136 B | 0.2317 | |
+| `Commit` main v5: article 4 = 3/4 | 18,127,751 | 2,140 B | 0.2321 | |
+| **`OpenMR` !2 (1 conflict)** | **21,581,591** | **2,870 B** | 0.3086 | conflict region = lines 1–12 |
+| **`Resolve` !2 (article 4 = 3/5)** | **19,083,416** | **−91 B** | 0.0191 gas, 0.0091 refunded | |
+| **`Review` !2 approve** | **8,587,801** | **196 B** | 0.0282 | |
+| **`Merge` !2 (resolved)** | **16,000,886** | **2,530 B** | 0.2690 | 1 new chunk (1,221 B record) |
+
+Commit storage is now the new chunk records plus 894–1,486 B for the rest. The new chunk bytes are the
+log page's `new bytes` column (`docs/render-samples/log.md`):
+
+| Commit | Storage | New chunk bytes | Rest |
+|---|---:|---:|---:|
+| v2 | 2,220 | 1,221 | 999 |
+| bob/fees | 3,873 | 2,387 | 1,486 |
+| v4 | 2,611 | 1,651 | 960 |
+| Merge !1 | 894 | 0 | 894 |
+| bob/quorum | 2,136 | 1,221 | 915 |
+| v5 | 2,140 | 1,221 | 919 |
+| Merge !2 (2 parents, MR number) | 2,530 | 1,221 | 1,309 |
+
+The rest is the commit record and its map entry, the 32-byte `seqIDs` growth and the branch-ref
+update. I did not split it per object, and I did not trace why bob/fees is about 500 B above the
+others.
+
+### The OpenMR cache went from storing the whole region to storing a delta
+
+The first live run of C (`.tools/demo-c.txt`) cached the merged region as text. `OpenMR` !1 then
+stored **7,945 B** (40.4M gas), mostly the 49 unchanged lines between the two edits. The cache is now
+an edit script against dst's lines (`encodeDelta`/`applyDelta` in `mr.gno`): kept lines are stored as
+counts, and only inserted lines are stored as text plus blame origin. Same inputs after the change:
+`OpenMR` !1 **3,050 B** (38.4M gas) and `OpenMR` !2 2,870 B, down from 4,037 B. `Merge` !1 went from
+21.5M to 22.1M gas, because it now decodes dst's chunks for the region instead of splitting cached
+text. The `TestDeltaRoundTrip` test covers 80 random cases and checks that a 1-line change in a
+40-line region encodes in ≤ 40 bytes.
+
+### Where OpenMR gas goes (trace `.tools/trace-c2.txt`)
+
+| Tx | Total | Store ops | VM (rest) |
+|---|---:|---:|---:|
+| `Commit` v2 | 18.1M | 11.4M (87 GET, 16 SET) | 6.7M |
+| `OpenMR` !1 clean | 38.4M | 11.4M (87 GET, 18 SET) | 27.0M |
+| `OpenMR` !2 conflict | 21.6M | 11.1M (83 GET, 19 SET, 1 DELETE) | 10.5M |
+| `Merge` !1 | 22.1M | 11.8M (91 GET, 18 SET) | 10.3M |
+| `Review` | 8.6M | 8.8M (60 GET, 16 SET), minus 0.5M refund | ≈ 0 |
+
+"Store ops" is the sum of the traced charges before refunds, so the VM column is accurate to about
+0.5M. `OpenMR` VM cost grows with the distance between the two sides' edits. !1 decodes the 49-line
+region three times (base, dst, src) and runs four Myers passes on it: two inside `merge3.Merge`, one
+for stats and the delta, and one for src's blame origins. !2's region is 12 lines.
+
+## Profiling evidence: where the 356M gas of a 1-line commit went
+
+Store side, from the gastrace of BEFORE `Commit` v2 (`.tools/trace-base.txt`): 168 GET (12.70M), 58 SET
+(3.77M), 6 DELETE (0.14M), plus ≈1.0M decode/encode, for ≈17.6M in total. The tx created 25 new objects
+(oids 156–180) in a layout with three avl trees. That leaves **≈338M (95%) in the VM**.
+
+VM side, re-measured with a probe on the same 12,597-byte charter (`gno test -v`, net of the 9.37M
+baseline that builds the text):
+
+| Operation on 12,597 B | Gas | Per byte |
+|---|---:|---:|
+| `strings.ReplaceAll` ×2 (`\r\n`, `\r`): Phase 1 `normalize` | 109,054,227 | 8,657 |
+| `strings.Split(s, "\n")`: Phase 1 line split | 110,908,712 | 8,804 |
+| `for _, c := range []byte(s)` split (`diff.SplitLines` now) | 13,617,374 | 1,081 |
+| `markdown.NormalizeBreaks` (native, used now) | 8,143 | 0.65 |
+
+The two interpreted passes account for ≈220M of the 338M. The remaining ≈118M is spread across unpacking
+all 14 chunk objects into lines, the avl walks and Myers on the full 120 lines. Myers was never the
+bottleneck: SPIKES §4 measured 37.7M for D = 60 on 300 lines.
+
+AFTER `Commit` v2: store 11.4M (87 GET, 16 SET, 0 DELETE) and VM 6.7M. Right after A (`41d6c20`) the
+same tx had 81 GET and 16 SET (10.3M). The 6 extra GETs come from the larger B+C package.
+
+## What changed (A), and why it works
+
+1. **Native normalize.** `markdown.NormalizeBreaks` replaces two `strings.ReplaceAll` passes:
+   −109M gas.
+2. **No full split, no full unpack.** Manifest entries are 35 B (32-byte id, uint16 bytes, uint8
+   lines; `chunk.EntrySize`). `chunk.MatchEnds` finds the unchanged leading and trailing chunks by
+   hashing byte slices of the new content at the old chunk lengths. Only the middle is split into
+   lines and re-chunked (`chunk.Resplit`), and that resynchronises with old boundaries. Only removed
+   old chunks are decoded, to carry blame origins. A 1-line edit therefore splits and decodes only
+   the chunks around the edit, not all 120 lines and 14 chunks. v2 stores 1 new chunk and shares 13.
+3. **One keyed store per repo instead of three avl trees.** There are 16 lazily created
+   `map[string]string` buckets (`store.gno`). Keys are `"c"+rawid` for commit records and
+   `"k"+rawid` for chunk records, and the bucket is `key[1] & 15`. A seq → id index is one packed
+   string (32 B per commit), and refs and signatures are maps of packed strings. Records are
+   compact binary (`p/redline/pack`, varints).
+4. **Manifest only for the changed file.** Unchanged files point to the commit that holds their
+   manifest (`fileEntry.Loc`).
+
+`spikes/r/store2` (`scripts/spike-store2.sh`) measured each layout live on gnodev. The table gives the
+storage delta of one insert into an index that already holds 30 entries, and the gas of one 1000 B
+insert at 200 entries:
+
+| Layout | Insert 1000 B | Insert 100 B | Overhead per entry | Gas at 200 entries |
+|---|---:|---:|---:|---:|
+| `p/nt/avl/v0` tree | 3,089 B | 2,198 B | ≈ 2,100 B | 9.6M |
+| one `map[string]string` | 1,171 B | 261 B | ≈ 160 B | 13.0M |
+| 16 map buckets (chosen) | 1,170 B | 267 B | ≈ 165 B | **4.2M** |
+| map in a holder struct | 1,165 B | 261 B | ≈ 160 B | 13.2M |
+| `[]string` slice | 1,066 B | 163 B | ≈ 63 B | 12.2M |
+
+A map is stored as one object, so an insert's gas grows with the map's size: 4.3M gas at 30 entries
+and 13.0M at 200 entries. Buckets keep each map at 1/16 of the size. The avl tree rewrites its path
+on every insert, about 2,100 B per entry.
+
+## Corrections to Day 1 text
+
+- "37.7M gas costs 37.7 ugnot" was wrong by 1000×: it is 37,700 ugnot (0.0377 GNOT). The Day 1 cost
+  table already used the correct rate (0.36 GNOT for 356M gas).
+- The charter v1 is 12,597 B, not 12,187 B (12,187 B is v3 without its final newline).

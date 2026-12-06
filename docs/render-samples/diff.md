@@ -1,19 +1,10 @@
 # Redline CHARTER\.md
 
-[be948eb5](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:charter/commit/be948eb5bc42aa08e8961fa7fc8c56bb557bf7fb68400d62a10125b59932f56a) → [7dfca1aa](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:charter/commit/7dfca1aae026d8406a2ea7f32596c5a681435c23adcd4c0925c096eadb722b37)
+[e16dd4a2](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/e16dd4a2e11045af639b96e99a50f9a55e45ff8a85f3b87ada2bc3957885ab8a) → [a63c093e](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/a63c093e04d6bcfe94266957e26ef218dc805731025df3a466854ccf83f1a43c)
 
-**+5 −5** lines in 5 hunks (120 → 120 lines)
+**+4 −4** lines in 4 hunks (120 → 120 lines)
 
 ```diff
-@@ -1,7 +1,7 @@
- Article 1. The members of the Example Cooperative agree that clause 7 applies to every working group.
- Article 2. The members of the Example Cooperative agree that clause 14 applies to every working group.
- Article 3. The members of the Example Cooperative agree that clause 21 applies to every working group.
--Article 4. The members of the Example Cooperative agree that clause 28 applies to every working group.
-+Article 4. Amended: quorum is 2/3 of members.
- Article 5. The members of the Example Cooperative agree that clause 35 applies to every working group.
- Article 6. The members of the Example Cooperative agree that clause 42 applies to every working group.
- Article 7. The members of the Example Cooperative agree that clause 49 applies to every working group.
 @@ -17,7 +17,7 @@
  Article 17. The members of the Example Cooperative agree that clause 119 applies to every working group.
  Article 18. The members of the Example Cooperative agree that clause 126 applies to every working group.
