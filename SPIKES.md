@@ -493,13 +493,18 @@ Reviews do not restart it. In the run:
 
 | Height | Step |
 |---:|---|
-| 47 | `OpenMR` !1 (the lock opens at 47 + 40 = 87; the page shows block 83 because `ChangedAt` is the height of the OpenMR tx's block, 43) |
-| 49–50 | `Review` approve by bob and devtest: 2 of 2 approvals |
-| 51 | `Merge` !1 **rejected**: `redline: cannot merge !1 yet: timelock: 33 more blocks (policy allof(timelock(40,2-of-3(…))))` |
-| 51→84 | the script polls `/status` until the height reaches the "until block 83" from the MR page (gnodev without `-empty-blocks` makes no empty blocks, so it sends 1ugnot txs while the height stalls) |
+| 43 | `OpenMR` !1; the lock opens at 43 + 40 = **83** |
+| 47, 49 | `Review` approve by bob, then devtest: 2 of 2 approvals |
+| 50 | `Merge` !1 **rejected**: `redline: cannot merge !1 yet: timelock: 33 more blocks (policy allof(timelock(40,2-of-3(…))))` |
+| 50→84 | the script polls `/status` until the height reaches the "until block 83" on the MR page (gnodev without `-empty-blocks` makes no empty blocks, so it sends 1ugnot txs while the height stalls) |
 | 84 | `Merge` !1 OK, 21.1M gas, 989 B |
-| 98 | `Merge` !2 **rejected**: `cannot merge !2 yet: timelock: 35 more blocks`; `ResolveRegion` restarted the lock |
+| 93 | `ResolveRegion` !2 restarts its lock: until block 133 |
+| 98 | `Merge` !2 **rejected**: `cannot merge !2 yet: timelock: 35 more blocks` |
 | 134 | `Merge` !2 OK, 17.8M gas, 2,474 B |
+
+A refused Merge costs nothing. gnokey simulates every tx before broadcasting it (`-simulate test`, the default),
+the simulation hits the timelock panic, and nothing is broadcast, so there is no tx hash and no fee. The same
+happens to the other expected rejections in the demo (self-review, stale MR, votes on a stale signature).
 
 `docs/render-samples/mr-timelocked.md` captures the page at that point: every check is ✅ except
 "wait 40 blocks after the last change: until block 83 (33 more blocks)". Test: `TestMRTimelockAfterApprovals`
