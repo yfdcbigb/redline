@@ -141,13 +141,13 @@ tx_once() {
 DEPLOY_GAS="6596063 15258421 8672969 17841238 20301577 155703770 22047562"
 DEPLOY_STORAGE="3310 12951 6459 20817 15262 98974 11617"
 # demo.sh: fees and storage deposits of all member txs, and KEY's own fees
-# (4 sends + SetCharter), in ugnot:
-DEMO_MEMBER_FEES=641148
-DEMO_MEMBER_DEPOSITS=4970200
-DEMO_FUNDER_FEES=7876
+# (4 sends + SetCharter, incl. its 10 B deposit), in ugnot:
+DEMO_MEMBER_FEES=637926
+DEMO_MEMBER_DEPOSITS=5031500
+DEMO_FUNDER_FEES=10456
 DEMO_KEYS="alice bob carol dave"
 FUND=${FUND:-3000000}             # ugnot sent to each member ...
-FUND_alice=${FUND_alice:-5000000} # ... the owner pays most of the storage (3.34 GNOT measured)
+FUND_alice=${FUND_alice:-5000000} # ... the owner pays most of the storage (3.37 GNOT measured)
 FUND_dave=${FUND_dave:-500000}    # ... dave only collects rejections
 fund_of() { local v="FUND_$1"; echo "${!v:-$FUND}"; }
 print_estimate() { # GNOT needed by KEY for deploy + demo, from the numbers above

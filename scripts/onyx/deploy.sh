@@ -144,9 +144,9 @@ done
 
 BAL1=$(balance "$ADDR")
 {
-  printf '\nTotals: %s addpkg txs, %s gas used, fees %s ugnot, storage %s B, deposit %s ugnot. ' \
-    "$N_TX" "$TOT_GAS" "$TOT_FEE" "$TOT_ST" "$TOT_DEP"
-  printf 'Balance %s -> %s GNOT (spent %s GNOT). Finished %s (北京时间), height %s.\n' \
-    "$(gnot "$BAL0")" "$(gnot "$BAL1")" "$(gnot $((BAL0 - BAL1)))" "$(now)" "$(height)"
+  printf '\nTotals: %s addpkg txs, %s gas used, fees %s ugnot, storage %s B, deposit %s ugnot: **%s GNOT**. ' \
+    "$N_TX" "$TOT_GAS" "$TOT_FEE" "$TOT_ST" "$TOT_DEP" "$(gnot $((TOT_FEE + TOT_DEP)))"
+  printf 'Balance of %s: %s -> %s GNOT (change %s GNOT). Finished %s (北京时间), height %s.\n' \
+    "$KEY" "$(gnot "$BAL0")" "$(gnot "$BAL1")" "$(gnot $((BAL0 - BAL1)))" "$(now)" "$(height)"
 } >> "$LOG"
-say "done: $N_TX packages deployed, spent $(gnot $((BAL0 - BAL1))) GNOT; log: $LOG"
+say "done: $N_TX packages deployed for $(gnot $((TOT_FEE + TOT_DEP))) GNOT (balance change $(gnot $((BAL0 - BAL1)))); log: $LOG"
