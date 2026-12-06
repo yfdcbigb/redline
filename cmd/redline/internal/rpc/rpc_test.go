@@ -18,6 +18,9 @@ const okEmptyHeadJSON = `{"jsonrpc":"2.0","id":1,"result":{"response":{"Response
 
 const errUnknownRepo = `{"jsonrpc":"2.0","id":1,"result":{"response":{"ResponseBase":{"Error":{"@type":"/abci.StringError","value":"redline: unknown repo \"nobody/x\" (ids are <creator>/<name>)"},"Data":null,"Events":null,"Log":"--= Error =--\nData: ...","Info":""},"Key":null,"Value":null,"Proof":null,"Height":"0"}}}`
 
+// A typed error: no "value", the text is in the Log's Msg Traces.
+const errNoPackage = `{"jsonrpc":"2.0","id":1,"result":{"response":{"ResponseBase":{"Error":{"@type":"/vm.InvalidPackageError"},"Data":null,"Events":null,"Log":"--= Error =--\nData: \u0026vm.InvalidPackageError{abciError:vm.abciError{}}\nMsg Traces:\n    0  C:/x/tm2/pkg/errors/errors.go:103 - package \"gno.land/p/nope/x\" is not available\nStack Trace:\n    0  C:/x/errors.go:93\n","Info":""},"Key":null,"Value":null,"Proof":null,"Height":"0"}}}`
+
 func TestParseQueryResponse(t *testing.T) {
 	b, err := parseQueryResponse("vm/qeval", 200, []byte(okEmptyHead))
 	if err != nil || string(b) != `("" string)` {
@@ -38,6 +41,10 @@ func TestParseQueryResponse(t *testing.T) {
 	var qe *QueryError
 	if !errors.As(err, &qe) || qe.Msg != `redline: unknown repo "nobody/x" (ids are <creator>/<name>)` {
 		t.Fatalf("error: %v", err)
+	}
+	_, err = parseQueryResponse("vm/qfile", 200, []byte(errNoPackage))
+	if !errors.As(err, &qe) || qe.Msg != `package "gno.land/p/nope/x" is not available (vm.InvalidPackageError)` {
+		t.Fatalf("typed error: %v", err)
 	}
 	if _, err := parseQueryResponse("vm/qeval", 502, []byte("<html>bad gateway</html>")); err == nil {
 		t.Fatal("HTML accepted")

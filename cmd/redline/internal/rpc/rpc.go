@@ -120,21 +120,45 @@ func parseQueryResponse(path string, status int, raw []byte) ([]byte, error) {
 	}
 	rb := r.Result.Response.ResponseBase
 	if len(rb.Error) > 0 && string(rb.Error) != "null" {
+		// A StringError carries its text in "value"; typed errors such as
+		// /vm.InvalidPackageError have no value and the text is only in
+		// the Log's "Msg Traces" section.
 		var e struct {
-			Value string `json:"value"`
+			Type  string          `json:"@type"`
+			Value json.RawMessage `json:"value"`
 		}
-		msg := ""
-		if json.Unmarshal(rb.Error, &e) == nil && e.Value != "" {
-			msg = e.Value
-		} else {
-			msg = firstLine(rb.Log)
+		_ = json.Unmarshal(rb.Error, &e)
+		var msg string
+		if json.Unmarshal(e.Value, &msg) != nil || msg == "" {
+			msg = traceMessage(rb.Log)
 			if msg == "" {
-				msg = string(rb.Error)
+				msg = firstLine(rb.Log)
+			}
+			if t := strings.TrimPrefix(e.Type, "/"); t != "" {
+				if msg == "" {
+					msg = t
+				} else {
+					msg += " (" + t + ")"
+				}
 			}
 		}
 		return nil, &QueryError{Path: path, Msg: msg}
 	}
 	return rb.Data, nil
+}
+
+// traceMessage returns the message of the first "Msg Traces:" entry of a
+// tm2 error log ("    0  /path/errors.go:103 - <message>").
+func traceMessage(log string) string {
+	_, rest, ok := strings.Cut(log, "Msg Traces:\n")
+	if !ok {
+		return ""
+	}
+	line, _, _ := strings.Cut(rest, "\n")
+	if _, msg, ok := strings.Cut(line, " - "); ok {
+		return strings.TrimSpace(msg)
+	}
+	return ""
 }
 
 func firstLine(s string) string {

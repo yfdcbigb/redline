@@ -1,6 +1,7 @@
 # redline CLI
 
-Off-chain companion for the Redline realm. Go, stdlib only, no gno module dependency: it talks to the
+Off-chain companion for the Redline realm: `push` sends a local file to a branch as one Patch or Commit,
+`pkgdiff` diffs two on-chain package versions. Go, stdlib only, no gno module dependency: it talks to the
 node's JSON-RPC (`abci_query`) over HTTP and shells out to `gnokey` only to sign.
 
 ```sh
@@ -52,6 +53,31 @@ redline push -remote 127.0.0.1:26657 -repo g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvs
 
 Transcript with gas and storage for each step: [docs/push-local.txt](../../docs/push-local.txt).
 
+## `redline pkgdiff`
+
+```
+redline pkgdiff [-remote <rpc>] [-ctx 3] [-stat] <pkgpathA> <pkgpathB>
+```
+
+Unified line diff between two packages deployed on a chain, typically two versions `.../foo/v0` and
+`.../foo/v1`. For the motivation, see gnolang/gno issue
+[#6455](https://github.com/gnolang/gno/issues/6455).
+
+- File list: `vm/qfile` with data = pkgpath (newline-separated names, test files included); each file:
+  `vm/qfile` with data = `pkgpath/filename` (raw body).
+- Files are paired by name. A file on one side only is diffed against the empty file, with `/dev/null`
+  as its other header (as `diff -N` and git do). Per changed file: `--- <pkgA>/<file>`,
+  `+++ <pkgB>/<file>`, then the hunks. Unchanged files are skipped. Last line:
+  `N files: A added, R removed, C changed, U unchanged; +X -Y lines`.
+- `-remote` takes `host:port` or a URL (`https://rpc.onyx.testnets.gno.land:443`). `-ctx N` sets the
+  context lines, `-stat` prints only per-file counts and the summary. Read-only queries; no transaction.
+- On addpkg the chain rewrites `gnomod.toml` (it adds an `[addpkg]` section with creator and height),
+  so that file always differs between two deployments.
+
+Samples: [docs/pkgdiff-local.txt](../../docs/pkgdiff-local.txt) (two versions of
+`testdata/pkgs` deployed to gnodev with `gnokey maketx addpkg`) and
+[docs/pkgdiff-onyx.txt](../../docs/pkgdiff-onyx.txt) (two published package versions on onyx-1).
+
 ## RPC encoding (observed on gno v1.8.1)
 
 `POST <remote>/` with `{"jsonrpc":"2.0","id":1,"method":"abci_query","params":{"path":"vm/qeval_json","data":"<base64>"}}`.
@@ -62,6 +88,12 @@ The answer is `result.response.ResponseBase` with `Data` (base64) and `Error` (`
 |---|---|---|
 | `vm/qeval` | `<pkgpath>.<expr>` | `("text" string)`, Go-quoted |
 | `vm/qeval_json` | `<pkgpath>.<expr>` | `{"results":[{"T":{...},"V":{"@type":"/gno.StringValue","value":"text"}}]}` |
+| `vm/qfile` | `<pkgpath>` | file names joined by `\n` |
+| `vm/qfile` | `<pkgpath>/<file>` | the file body |
+| `vm/qpaths?limit=N` | path prefix | package paths joined by `\n` |
+
+Typed errors (for example `/vm.InvalidPackageError` for a missing package) have no `value`; the message
+is only in `Log` under `Msg Traces:` (`package "..." is not available`), and the client reads it from there.
 
 ## Go port of `p/redline/diff` and the golden test
 

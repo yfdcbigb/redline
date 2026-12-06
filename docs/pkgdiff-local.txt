@@ -1,0 +1,79 @@
+# redline pkgdiff against a local gnodev (gno v1.8.1), 2026-12-06
+# Packages: cmd/redline/testdata/pkgs/{v1,v2}, deployed with
+#   gnokey maketx addpkg -pkgdir cmd/redline/testdata/pkgs/vN -pkgpath gno.land/p/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/hello/vN \
+#     -gas-fee 3000000ugnot -gas-wanted 100000000 -chainid dev -remote 127.0.0.1:36657 devtest
+#   v1: GAS USED 3,922,686, STORAGE DELTA 4,582 bytes; v2: GAS USED 4,544,572, STORAGE DELTA 5,667 bytes
+# Note: the chain rewrites gnomod.toml on addpkg (adds an [addpkg] section with creator and height).
+
+$ redline pkgdiff -remote 127.0.0.1:36657 gno.land/p/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/hello/v1 gno.land/p/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/hello/v2
+--- /dev/null
++++ gno.land/p/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/hello/v2/format.gno
+@@ -0,0 +1,12 @@
++package hello
++
++import "strconv"
++
++// Count greets name n times, numbered.
++func Count(name string, n int) string {
++	s := ""
++	for i := 1; i <= n; i++ {
++		s += strconv.Itoa(i) + ". " + Hello(name) + "\n"
++	}
++	return s
++}
+--- gno.land/p/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/hello/v1/gnomod.toml
++++ gno.land/p/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/hello/v2/gnomod.toml
+@@ -1,6 +1,6 @@
+-module = "gno.land/p/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/hello/v1"
++module = "gno.land/p/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/hello/v2"
+ gno = "0.9"
+ 
+ [addpkg]
+   creator = "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5"
+-  height = 3
++  height = 5
+--- gno.land/p/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/hello/v1/hello.gno
++++ gno.land/p/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/hello/v2/hello.gno
+@@ -6,12 +6,21 @@
+ // Greeting is the default salutation.
+ const Greeting = "Hello"
+ 
+-// Hello greets name.
++// Hello greets name. An empty name greets everyone.
+ func Hello(name string) string {
+ 	if name == "" {
+-		name = "world"
++		name = "everyone"
+ 	}
+ 	return Greeting + ", " + name + "!"
++}
++
++// HelloAll greets every name, one per line.
++func HelloAll(names []string) string {
++	out := make([]string, len(names))
++	for i, n := range names {
++		out[i] = Hello(n)
++	}
++	return strings.Join(out, "\n")
+ }
+ 
+ // Shout greets name in upper case.
+--- gno.land/p/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/hello/v1/legacy.gno
++++ /dev/null
+@@ -1,8 +0,0 @@
+-package hello
+-
+-// Wave is kept for old callers.
+-//
+-// Deprecated: use Hello.
+-func Wave() string {
+-	return "o/"
+-}
+5 files: 1 added, 1 removed, 2 changed, 1 unchanged; +25 -12 lines
+
+$ redline pkgdiff -stat -remote 127.0.0.1:36657 gno.land/p/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/hello/v1 gno.land/p/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/hello/v2
+ added     format.gno  +12 -0
+ changed   gnomod.toml  +2 -2
+ changed   hello.gno  +11 -2
+ removed   legacy.gno  +0 -8
+5 files: 1 added, 1 removed, 2 changed, 1 unchanged; +25 -12 lines
