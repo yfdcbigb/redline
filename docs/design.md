@@ -1,4 +1,4 @@
-# Redline: design (state after Phase 2, 2026-12-06)
+# Redline: design
 
 Every number below comes from `gno test -v` (`--- GAS:`) or from a real transaction on a local gnodev
 chain running gno v1.8.1, the same release as onyx-1. Sources are given in brackets. The full

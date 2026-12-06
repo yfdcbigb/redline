@@ -1,18 +1,32 @@
 # Redline
 
-Every DAO has a charter. On most chains it is a PDF hash. With Redline, a charter on gno.land is a live
-repository. You commit to it, branch it, redline it (diff) and see blame per line. You sign an exact
-commit, and other contracts can check that signature.
+**Version control, review and signatures for DAO charters, inside a gno.land contract.**
+
+A DAO's charter, bylaws or a contract between members is usually an opaque blob: a PDF on a website, or a hash
+of one stored on chain. Nobody can see on chain what changed between two versions, who wrote which clause, who
+approved the change, or which exact text a member agreed to. Redline turns such a document into a live
+repository on gno.land. You commit to it, branch it, open merge requests, see a word-level redline (diff) and
+per-line blame, merge under a review policy with a timelock, and sign an exact commit. Other contracts can
+check those signatures: the included `charterdao` lets only members who signed the *current* charter vote.
+
+Why Gno: the contract source is on chain and readable, so members can audit the rules they sign under; realms
+render Markdown, so the repository, diffs, blame and merge requests are web pages served by the contract
+itself through gnoweb; cross-realm calls let any realm read Redline's state; `chain/runtime` and crossing
+calls (`cur.Previous()`) give every commit, review and signature an authenticated author and a block height;
+and gas is cheap enough to run Myers diff, three-way merge and blame on chain (a 1-line amendment to a
+123-line charter costs about 0.02 GNOT in fees on onyx-1).
+
+> Redline is an independent hackathon project, not an official Gno.land / Gnolang product.
 
 ## Live on onyx-1
 
-Deployed 2026-12-06 19:58–20:04 北京时间 (UTC+8). The demo ran 20:07–20:16 北京时间: 48 steps, 39 OK, 9 expected
-rejections, 0 surprises. Logs with every tx: [docs/onyx-deploy-log.md](docs/onyx-deploy-log.md),
-[docs/onyx-demo-log.md](docs/onyx-demo-log.md).
+Deployed 2026-12-06 19:58–20:04 北京时间 (UTC+8): 7 packages. The full demo ran 20:07–20:16 北京时间: 48 steps,
+39 OK, 9 expected rejections, 0 surprises. Every tx is logged in [docs/onyx-deploy-log.md](docs/onyx-deploy-log.md)
+and [docs/onyx-demo-log.md](docs/onyx-demo-log.md).
 
-Base URL `https://onyx.testnets.gno.land`, realm `gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0`, demo
-repo `g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter`. A Render path follows `:`, and `/-/` separates the repo id from
-the page.
+Base URL `https://onyx.testnets.gno.land`, realm `gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0`,
+demo repo `g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter`. A Render path follows `:`, and `/-/` separates the
+repo id from the page.
 
 | Page | URL |
 |---|---|
@@ -34,9 +48,237 @@ the page.
 
 All of these URLs returned HTTP 200 with rendered content on 2026-12-06.
 
-### Real onyx numbers
+**Demo video:** _placeholder, link added at submission._
 
-Gas price 1 ugnot per 1000 gas, storage 100 ugnot per byte. Times are 北京时间.
+## 60-second tour for judges
+
+1. **[charterdao](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao)**: the
+   charter's current version, who signed which version (and so who may vote), the proposals and votes, and the
+   latest amendment as a redline rendered by the Redline realm (a cross-realm `Render` call).
+2. **[Demo repo](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter)**:
+   branches, files, signatures, and a ready gnokey command plus a gnoweb form link for every action.
+3. **[Commit graph](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/graph)**:
+   an SVG drawn by the contract, with the two merges.
+4. **[Redline v1 → main](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/diff/0c6066b1..main/CHARTER.md)**
+   (word-level ~~old~~ **new**) and **[blame](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/blame/main/CHARTER.md)**
+   (which commit and author wrote each line).
+5. **[Merge requests](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/mrs)**:
+   open [!2](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/mr/2)
+   (a conflict with main, resolved region by region, merged after a 40-block timelock) and
+   [!3](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/mr/3)
+   (still open: the policy checks and the review forms).
+6. **[docs/onyx-demo-log.md](docs/onyx-demo-log.md)**: the same story as transactions, including the merges the
+   timelock refused (`timelock: 33 more blocks`) and the votes charterdao rejected for stale signatures.
+
+## Architecture
+
+```
+  gnoweb (Markdown, SVG graph, forms)          redline CLI (Go, off-chain, stdlib only)
+          |  Render(path)                        push:    local file -> one Patch or Commit tx
+          v                                      pkgdiff: two package versions -> unified diff
+  +--------------------------------------------------------------------------+
+  | r/.../redline/v0   the realm: state, write API, read API, Render         |
+  |   repos <creator>/<name>: commits, branches, chunk store, merge          |
+  |   requests, reviews, signatures                                          |
+  +----+-------------+-------------+--------------+--------------+-----------+
+       |             |             |              |              |
+  p/.../diff    p/.../merge3   p/.../chunk    p/.../policy   p/.../pack
+  Myers O(ND),  diff3 with     content-       owner, nofm,   varint
+  hunks         conflict       defined        unanimous,     records
+                regions        chunks         timelock, allof
+
+  r/.../charterdao --- HasSignedHead, SignedCommit, Version, Head, Log, Render ---> redline/v0
+```
+
+- **`p/redline/*`**, pure packages: `diff` (Myers line diff, hunks, unified output), `merge3` (diff3 three-way
+  merge with conflict regions), `chunk` (content-defined chunking: a file is stored as chunks keyed by sha256, so
+  an amendment stores only the chunks it touches), `policy` (merge policies and their parser), `pack` (compact
+  varint records, because every stored byte costs a deposit).
+- **`r/redline/v0`**, the realm. Write API (crossing): `CreateRepo`, `SetPolicy`, `Commit`, `Patch`, `Branch`,
+  `Sign`, `OpenMR`, `Review`, `Resolve`, `ResolveRegion`, `Refresh`, `Close`, `Merge`. Read API (plain values, for
+  other realms and `vm/qeval`): `Head`, `Read`, `Files`, `Log`, `Diff`, `Blame`, `SignedCommit`, `HasSignedHead`,
+  `Signatures`, `Version`, `Stats`, `CommitInfo`, `MRInfo`, `MergeBase`. `Render` serves the home page, namespace,
+  repo, graph, blob, blame, log, commit, diff, MR list and MR pages. Routes and storage layout: [docs/design.md](docs/design.md).
+- **`r/charterdao`**, a minimal consumer: `Propose` and `Vote` require `redline.HasSignedHead(charter, "main",
+  caller)`, so after every amendment each member must read the redline and sign again.
+- **`cmd/redline`**, the off-chain CLI (below).
+
+Prior art: Gitopia, a Cosmos chain, hosts git with the objects stored off-chain. Redline computes diff, merge and
+blame in the contract, so other contracts can use the results. `gno.land/p/onbloc/diff` exists in the examples but
+diffs characters only; Redline needed a line-level one (SPIKES.md §7).
+
+### How the timelock and signatures work
+
+**Policy.** Each repo has a merge policy, set by `CreateRepo(name, spec)` or later by the owner with `SetPolicy`.
+`policy.Parse` reads the spec:
+
+| Spec | Merge allowed when |
+|---|---|
+| `""` or `owner` | the owner merges |
+| `nofm:2:g1a,g1b,g1c` | at least 2 of the listed reviewers approved and none of them requested changes |
+| `unanimous:g1a,g1b` | every listed reviewer approved |
+| `timelock:40:<spec>` | 40 blocks have passed since the MR's last content change, then `<spec>` holds (`timelock:3600s:<spec>` counts seconds of block time) |
+| `allof:<spec>\|<spec>` | every sub-policy holds |
+
+Only reviewers named in the policy may review, never the MR's author, and only while the MR is up to date. The
+timelock clock starts at `OpenMR` and restarts on every content change: new commits on the source branch
+(`Refresh`) and conflict resolutions (`Resolve`, `ResolveRegion`). Those changes also clear the reviews, so
+approvals always refer to the content that will be merged. `Merge` refuses an MR that is stale, has unresolved
+conflicts or does not satisfy the policy at the current block height, for example
+`redline: cannot merge !1 yet: timelock: 33 more blocks (policy allof(timelock(40,2-of-3(…))))`. The MR page
+shows each rule with its state, including the block at which the lock opens. The demo repo uses
+`allof:timelock:40:nofm:2:<alice>,<bob>,<carol>`.
+
+**What is signed.** `Sign(repo, ref)` resolves `ref` (a branch or commit id) to one commit at that moment and
+stores, for the caller, that commit id and the block height. The caller is `cur.Previous()`: the account that
+signed the transaction, or the realm that called `Sign`. The chain has already authenticated it, so there is no
+separate off-chain signature to check. A commit id is
+`sha256(parents | root | author | msg | height | seq)`, where `root` hashes every file's path and
+`sha256(manifest)` and the manifest lists the sha256 ids of the file's chunks. So a signature pins the exact
+bytes of every file and the whole history behind them. Each address has one current signature per repo; signing
+again replaces it.
+
+**How verification works.** `HasSignedHead(repo, branch, who)` is true only if `who`'s signature points at the
+branch's *current* head. Any later commit or merge on that branch makes every earlier signature stale. It fails
+safe: an unknown repo, unknown branch or empty branch gives `false`. `SignedCommit(repo, who)` returns the
+signed id, and `Version(repo, branch, id)` returns its position on the branch's first-parent history (3 for
+v3). Any realm can import the realm and call these. `charterdao` does exactly that: a member who signed v3
+gets `signed v3 (…) but the charter head is now v4 (…); review the redline and sign again`.
+
+## CLI
+
+`cmd/redline` is a Go program using only the standard library. Build it with `go -C cmd/redline build -o redline .`
+(`redline.exe` on Windows). Both examples were run as written against onyx-1 on 2026-12-06 21:48 北京时间.
+
+```sh
+# diff two published versions of a package (read-only vm/qfile queries, no key), see gnolang/gno#6455
+redline pkgdiff -remote $REMOTE -stat \
+  gno.land/p/g1magld5ptgzaktqcexxq0pgq5lmdf0kz6re8hlv/addrset/v0 gno.land/p/g1magld5ptgzaktqcexxq0pgq5lmdf0kz6re8hlv/addrset/v1
+#  changed   README.md  +26 -3
+#  ...
+# 6 files: 0 added, 2 removed, 3 changed, 1 unchanged; +60 -222 lines
+
+# plan the smallest tx that turns the branch into a local file (dry run: prints the plan and a gnokey command)
+printf '# Notes\nline two, edited\nline three, fixed\n' > notes.md
+redline push -remote $REMOTE -chainid $CHAINID -repo $REPO -path notes.md -key me -msg "edit line two" notes.md
+# # +1 -1 lines, 1 hunk (0 context), 3 -> 3 lines; mode Patch: single contiguous region: old lines 2..2 -> 1 new line
+# gnokey maketx call -pkgpath gno.land/r/…/redline/v0 -func Patch -args <repo> -args main -args notes.md -args 2 -args 2 ...
+```
+
+(`$REMOTE`, `$CHAINID` and `$REPO` as in [Try it](#try-it-on-onyx-1); without `-remote` both commands default to a
+local gnodev at `127.0.0.1:26657`.) `push` reads the branch head over RPC, diffs with the same Myers algorithm as
+the realm, and emits one `Patch` for one changed region or a `Commit` for several regions or a new file. It sends any edit the
+realm accepts. The printed command uses push's defaults `-gas-wanted 3000000000 -gas-fee 3000000ugnot`, which
+suit gnodev. On onyx, size the gas by simulation instead: send the same `-func`/`-args` with the `rl` helper from
+Try it, or pass `-gas-wanted`/`-gas-fee`. `-broadcast` makes push run gnokey itself with an empty password on
+stdin, so it only works for keys without a password (gnodev's `devtest`). The demo on onyx planned every push with
+the dry run and sent it with simulated gas (`scripts/onyx/demo.sh`). `pkgdiff` pairs files by name, prints unified
+hunks (or per-file counts with `-stat`) and a summary line. It exists because there is no way on chain to see what
+changed between two package versions ([gnolang/gno#6455](https://github.com/gnolang/gno/issues/6455)). Flags and
+sample outputs: [cmd/redline/README.md](cmd/redline/README.md), [docs/pkgdiff-onyx.txt](docs/pkgdiff-onyx.txt),
+[docs/push-local.txt](docs/push-local.txt).
+
+## Try it on onyx-1
+
+**Verified on onyx-1 on 2026-12-06 between 21:43:39 and 21:44:37 北京时间**: the block below ran in order, with
+two existing demo keys standing in for `me` and `friend`. All 9 txs and the 3 queries succeeded (repo
+`g10v3zrlm8fr6zlfccue5fkydk3gv6t9nfz3l39s/tryit-20025`). Each step carries its verification time, and every tx hash is in
+[docs/onyx-demo-log.md, "Try-it verification"](docs/onyx-demo-log.md#try-it-verification). The 9 txs cost
+0.1332 GNOT in fees plus 1.2393 GNOT of storage deposit, 0.57 GNOT of that for `CreateRepo` alone.
+
+You need `gnokey` (gnolang/gno v1.8.1), bash, and two keys: you own the repo, a friend sends a change. Get onyx
+GNOT for both from [faucet.gno.land](https://faucet.gno.land). Every call is simulated first, and the fee covers
+the simulated gas plus 30%.
+
+```sh
+export CHAINID=onyx-1 REMOTE=https://rpc.onyx.testnets.gno.land:443
+RL=gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0
+gnokey add me; gnokey add friend          # or reuse existing keys
+ME=g1...; FRIEND=g1...                    # their addresses (gnokey list)
+
+# rl <key> <Func> [args...]: simulate the call to size the gas, then broadcast it with 30% headroom
+# at onyx's minimum gas price (1 ugnot per 1000 gas). gnokey asks for the password twice.
+rl() {
+  local key=$1 fn=$2 a=() x sim used want; shift 2
+  for x in "$@"; do a+=(-args "$x"); done
+  sim=$(gnokey maketx call -pkgpath $RL -func $fn "${a[@]}" -gas-wanted 100000000 -gas-fee 100000ugnot \
+    -simulate only -broadcast -chainid $CHAINID -remote $REMOTE $key) || { printf '%s\n' "$sim"; return 1; }
+  used=$(printf '%s\n' "$sim" | sed -n 's/^GAS USED: *//p')
+  want=$((used * 13 / 10 + 100000))
+  gnokey maketx call -pkgpath $RL -func $fn "${a[@]}" -gas-wanted $want -gas-fee $((want / 1000 + 1))ugnot \
+    -broadcast -chainid $CHAINID -remote $REMOTE $key
+}
+headof() { gnokey query vm/qeval -remote $REMOTE -data "$RL.Head(\"$REPO\",\"$1\")" | sed -n 's/.*("\([0-9a-f]*\)" string).*/\1/p'; }
+
+# 1. you: create a repo; a merge needs 1 approval from you or your friend (nobody approves their own MR)
+#    [verified 21:43:39]
+NAME=tryit-$RANDOM; REPO=$ME/$NAME
+rl me CreateRepo $NAME "nofm:1:$ME,$FRIEND"
+
+# 2. you: first commit on main (Commit repo branch path content parent msg; parent "" because main is empty)
+#    [verified 21:43:46]
+printf '# Notes\nline two\nline three\n' > notes.md
+rl me Commit $REPO main notes.md "$(cat notes.md)" "" "first version"
+
+# 3. friend: branch, then replace line 3 (Patch repo branch path from to text parent msg) [verified 21:43:53, 21:44:01]
+rl friend Branch $REPO main friend/fix
+rl friend Patch $REPO friend/fix notes.md 3 3 "line three, fixed" "$(headof friend/fix)" "fix line three"
+
+# 4. friend: open a merge request (returns its number: 1 in a new repo) [verified 21:44:07]
+rl friend OpenMR $REPO friend/fix main "Fix line three"
+
+# 5. you: approve and merge (no timelock in this policy, so Merge works right away) [verified 21:44:14, 21:44:21]
+rl me Review $REPO 1 true "looks good"
+rl me Merge $REPO 1
+
+# 6. both: sign the exact head of main [verified 21:44:28, 21:44:35]
+rl me Sign $REPO main
+rl friend Sign $REPO main
+
+# 7. read-only checks (no key, no fee): what other contracts see [verified 21:44:37]
+#    prints (true bool), then the file with the fixed line 3, then the merged MR page
+gnokey query vm/qeval -remote $REMOTE -data "$RL.HasSignedHead(\"$REPO\",\"main\",\"$FRIEND\")"
+gnokey query vm/qeval -remote $REMOTE -data "$RL.Read(\"$REPO\",\"main\",\"notes.md\")"
+gnokey query vm/qrender -remote $REMOTE -data "$RL:$REPO/-/mr/1"
+echo "https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:$REPO"
+```
+
+Then open the printed URL. Every repo and MR page also prints these commands with the right ids and links to
+gnoweb forms. For a long file, `redline push` (above) computes the Patch or Commit for you. Other policies:
+`""` (owner only), `unanimous:g1a,g1b`, `timelock:40:nofm:2:g1a,g1b,g1c` (merge allowed 40 blocks, about 2.5
+minutes on onyx-1, after the MR's last change), `allof:<spec>|<spec>`. See [the policy table](#how-the-timelock-and-signatures-work).
+
+## Tests
+
+**69 Gno tests and 23 Go tests, all passing** (re-run one package at a time on 2026-12-06 with gno v1.8.1;
+`gno lint`, `go vet` clean):
+
+| Package | Tests |
+|---|---:|
+| `p/redline/pack` | 3 |
+| `p/redline/diff` (including a golden test shared with the Go port) | 9 |
+| `p/redline/merge3` (15 table cases + 75 property checks) | 4 |
+| `p/redline/chunk` | 8 |
+| `p/redline/policy` | 7 |
+| `r/redline/v0` | 34 |
+| `r/charterdao` | 4 |
+| `cmd/redline` (Go) | 23 |
+
+```sh
+for p in p/redline/pack p/redline/diff p/redline/merge3 p/redline/chunk p/redline/policy r/redline/v0 r/charterdao; do
+  gno test ./$p
+done
+(cd cmd/redline && go test ./...)
+```
+
+On Windows use the patched `gno` from `scripts/build-gno-windows.sh` (see [docs/development.md](docs/development.md)).
+The local chain, the full local demo and the onyx deploy scripts are described there too. The code is 7,115 lines
+of Gno in `p/` and `r/` and 2,216 lines of Go in `cmd/redline`.
+
+## Gas and cost on onyx-1
+
+Gas price 1 ugnot per 1000 gas, storage 100 ugnot per byte (deposit, locked while the data exists). From
+[docs/onyx-deploy-log.md](docs/onyx-deploy-log.md) and [docs/onyx-demo-log.md](docs/onyx-demo-log.md):
 
 | What | Height | Gas used | Fee (GNOT) | Storage | Deposit (GNOT) |
 |---|---:|---:|---:|---:|---:|
@@ -51,232 +293,64 @@ Gas price 1 ugnot per 1000 gas, storage 100 ugnot per byte. Times are 北京时�
 | `Merge` !1 (2-parent commit) | 1665760 | 21.2M | 0.0276 | 986 B | 0.0986 |
 | `charterdao.Vote` (cross-realm `HasSignedHead`) | 1665694 | 7.9M | 0.0103 | 656 B | 0.0656 |
 | Whole demo, 39 broadcast txs | 1665674–1665819 | 495.4M | 0.6480 | 49,923 B | 5.0054 |
+| Try it (above), 9 txs on a 3-line file | 1667233–1667248 | 101.8M | 0.1332 | 12,393 B | 1.2393 |
 
-Note: onyx reports 0 B storage in the addpkg results. The deposit in the first row is the deployer's balance change
-(17.2116 GNOT) minus the fees. It matches the gnodev estimate of 16.9390 GNOT to the last digit.
+| Render page (query, no fee; cap 3,000M gas per query) | Gas | Share of cap |
+|---|---:|---:|
+| charterdao home (≈15 version lookups + an embedded cross-realm diff) | 95.5M | 3.2% |
+| redline blame of the 123-line charter | 46.2M | 1.5% |
+| redline diff v1..v5 | 43.9M | 1.5% |
 
-The timelock on onyx:
+Note: onyx reports 0 B storage in the addpkg results. The deploy deposit is the deployer's balance change
+(17.2116 GNOT) minus the fees. It matches the gnodev estimate of 16.9390 GNOT to the last digit. Render gas was
+measured on gnodev with the same code and data shape ([SPIKES.md](SPIKES.md), the development log, sections "Phase 3" and "Phase 4a").
+
+The timelock on onyx-1 (about 3.5 s per block):
 
 | MR | Approvals complete | Merge refused | Lock opens | Merged |
 |---|---|---|---|---|
 | !1 | height 1665724 | 20:10:38, height 1665725: `timelock: 33 more blocks` | block 1665758 (114 s later) | 20:12:40, height 1665760 |
 | !2 | height 1665774 | 20:13:45, height 1665775: `timelock: 34 more blocks` | block 1665808 (117 s later) | 20:15:51, height 1665811 |
 
-The lock opens 40 blocks after the MR's last change (OpenMR for !1, ResolveRegion at 1665768 for !2).
-That is about 3.5 s per block. Notable txs: realm deploy `KDuCaOgU4PYS/7FS8/v/rBR6lJg6INKrpZhg7LluhWM=`, 1-line
-Patch `Hv5pUDkhll7q1aPcWLNPircquS5axKINHhENB2ooQkY=`, Merge of !1 after the timelock
-`/2b4KtQBXaDRcGB9ShG1A0QgAbCh8GdLkFBoMQArlBs=`.
+The lock opens 40 blocks after the MR's last change (`OpenMR` for !1, `ResolveRegion` at 1665768 for !2). Notable
+txs: realm deploy `KDuCaOgU4PYS/7FS8/v/rBR6lJg6INKrpZhg7LluhWM=`, 1-line Patch
+`Hv5pUDkhll7q1aPcWLNPircquS5axKINHhENB2ooQkY=`, Merge of !1 after the timelock
+`/2b4KtQBXaDRcGB9ShG1A0QgAbCh8GdLkFBoMQArlBs=`. How the costs came down during development (a 1-line amendment
+went from 355.9M gas and 12,951 B to 18.1M gas and 2,220 B): [docs/development.md](docs/development.md#how-the-gas-came-down).
 
-Known limitation: `r/charterdao` starts out pointing at `<deployer>/charter`. Until the deployer calls `SetCharter`
-with an existing repo (or creates that repo), its Render page panics with `redline: unknown repo`, because
-`redline.Head` panics for an unknown repo id. On onyx the charter was set at height 1665681, so the live page works.
-Deployed packages are immutable, so the fix goes into a future version (a `redline/v1` read that returns "" for an
-unknown repo, or a charterdao that checks first). The deployed code stays as it is.
+## Upstream contributions
 
-## Try it on onyx-1
+Found while building Redline on Windows and filed against gnolang/gno (state checked 2026-12-06):
 
-You need `gnokey` (gnolang/gno v1.8.1) and two keys: you own the repo, a friend sends a change. Get onyx GNOT for
-both from [faucet.gno.land](https://faucet.gno.land). With these flags each tx pays 0.1 GNOT in fees, plus a storage
-deposit (see the table above).
+- [gnolang/gno#6581](https://github.com/gnolang/gno/pull/6581) "fix(gnovm): use slash-separated import path for
+  modcache packages": **open**. Fixes `gno test` on Windows for packages with external imports.
+- [gnolang/gno#6582](https://github.com/gnolang/gno/pull/6582) "fix(gnovm): avoid nil FileInfo deref in
+  fileExists/dirExists": **open**. Fixes a nil-pointer crash that hid type-check errors.
+- [gnolang/gno#6455](https://github.com/gnolang/gno/issues/6455) "gnoweb: show source diffs between package
+  versions" (open issue, not ours): `redline pkgdiff` addresses it from the command line today.
 
-```sh
-export CHAINID=onyx-1 REMOTE=https://rpc.onyx.testnets.gno.land:443
-RL=gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0
-TX="-gas-fee 100000ugnot -gas-wanted 100000000 -broadcast -chainid $CHAINID -remote $REMOTE"
-gnokey add me; gnokey add friend          # or reuse existing keys
-ME=g1...; FRIEND=g1...                    # their addresses (gnokey list)
-headof() { gnokey query vm/qeval -remote $REMOTE -data "$RL.Head(\"$REPO\",\"$1\")" | sed -n 's/.*("\([0-9a-f]*\)" string).*/\1/p'; }
+## Known limitations
 
-# 1. you: create a repo; merges need 1 approval from you or your friend (authors cannot review their own MR)
-gnokey maketx call -pkgpath $RL -func CreateRepo -args notes -args "nofm:1:$ME,$FRIEND" $TX me
-REPO=$ME/notes
-
-# 2. you: first commit on main (parent "" because main is empty)
-printf '# Notes\nline two\nline three\n' > notes.md
-gnokey maketx call -pkgpath $RL -func Commit -args $REPO -args main -args notes.md \
-  -args "$(cat notes.md)" -args "" -args "first version" $TX me
-
-# 3. friend: branch, then Patch line 3 (Patch repo branch path from to text parentHash msg)
-gnokey maketx call -pkgpath $RL -func Branch -args $REPO -args main -args friend/fix $TX friend
-gnokey maketx call -pkgpath $RL -func Patch -args $REPO -args friend/fix -args notes.md \
-  -args 3 -args 3 -args "line three, fixed" -args "$(headof friend/fix)" -args "fix line three" $TX friend
-
-# 4. friend: open a merge request (returns its number, 1 for a new repo)
-gnokey maketx call -pkgpath $RL -func OpenMR -args $REPO -args friend/fix -args main -args "Fix line three" $TX friend
-
-# 5. you: review (approve) and merge
-gnokey maketx call -pkgpath $RL -func Review -args $REPO -args 1 -args true -args "looks good" $TX me
-gnokey maketx call -pkgpath $RL -func Merge -args $REPO -args 1 $TX me
-
-# 6. both: sign the exact head of main; other realms can now check redline.HasSignedHead(repo, "main", addr)
-gnokey maketx call -pkgpath $RL -func Sign -args $REPO -args main $TX me
-gnokey maketx call -pkgpath $RL -func Sign -args $REPO -args main $TX friend
-```
-
-Then open `https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:<your address>/notes`.
-Every repo and MR page also prints these commands with the right ids and links to gnoweb forms. For a long file,
-`redline push` (below) computes the Patch or Commit for you. Other policies: `""` (owner only),
-`unanimous:g1a,g1b`, `timelock:40:nofm:2:g1a,g1b,g1c`, `allof:<spec>|<spec>` (see `p/redline/policy`).
-
-## Features
-
-- Diff (Myers O(ND)), three-way merge (diff3), content-defined chunking and blame all run **inside the
-  contract**. Content and history are stored in the realm, not off-chain.
-- Other realms gate on `redline.HasSignedHead(repo, branch, addr)`. The included `charterdao` rejects
-  a vote from anyone who signed v3 but not v4.
-- Merge requests with review policies (`2 of 3 approvals`, `timelock until block N`, combined with
-  `allof`), diff3 conflict regions with markers, per-region resolution, and stale-MR detection.
-- A Render UI with an SVG commit graph (data URI, 2.6 KB), per-line blame, word-level redlines
-  (~~old~~**new**), MR pages with policy checks, breadcrumbs, and gnokey commands (with `$CHAINID` / `$REMOTE`
-  placeholders) plus gnoweb form links for every action (create, commit, patch, branch, sign, open MR, review,
-  resolve, merge).
-- An off-chain Go CLI: `redline push` turns a local file into one `Patch` or `Commit` tx (no 10-row
-  form limit), and `redline pkgdiff` diffs two deployed package versions.
-
-Prior art: Gitopia, a Cosmos chain, hosts git with the objects stored off-chain. Redline computes diff,
-merge and blame in the contract, so other contracts can use the results.
-`gno.land/p/onbloc/diff` exists in examples, but it diffs characters only; we wrote a line-level one
-(SPIKES §7).
-
-## Status (Phase 4b, 2026-12-06)
-
-| Part | State |
-|---|---|
-| `p/…/redline/pack`: varint records | done, 3 tests |
-| `p/…/redline/diff`: Myers, Hunks, Unified, Offset | done, 9 tests |
-| `p/…/redline/merge3`: diff3 with conflicts | done, 4 tests (15 table cases + 75 property checks) |
-| `p/…/redline/chunk`: content-defined chunks, canonical `Resplit`, `MatchEnds`, 35-byte manifest entries | done, 8 tests |
-| `p/…/redline/policy`: OwnerOnly / NOfM / Unanimous / Timelock (blocks or seconds) / AllOf / Parse | done, 7 tests |
-| `r/…/redline/v0`: repos namespaced `<creator>/<name>`, Commit / Patch / Branch / Sign / SetPolicy, merge requests (OpenMR / Review / Resolve / ResolveRegion / Refresh / Close / Merge), reads, word-level redline (`words.gno`), Render routes: home, namespace, repo, graph, blob, blame, log, commit, diff, MR list, MR detail | done, 34 tests, full demo on local gnodev |
-| `r/…/charterdao`: propose/vote only with a signature on the current charter head; re-sign after every amendment; Render shows who signed which version | done, 3 tests |
-| `cmd/redline` (Go): `push`, `pkgdiff`, Go port of `p/redline/diff` with a golden test against the Gno output | done, 23 tests, `go vet` clean |
-| onyx deployment | **live on onyx-1** (see [Live on onyx-1](#live-on-onyx-1)): 7 packages deployed and the full demo run with [scripts/onyx](scripts/onyx/README.md) `deploy.sh` and `demo.sh` |
-
-**`gno test`: 68/68 project tests pass; `go test`: 23/23. `gno lint`, `gno fmt -diff`, `go vet`, `gofmt`: clean.**
-There are 7,073 lines of Gno in `p/` and `r/` and 2,216 lines of Go in `cmd/redline`.
-
-Measured on a fresh local chain (gno v1.8.1, the onyx-1 release) with `scripts/demo-local.sh`. Before = Day 1 (`ccf3796`),
-after = Phase 2 (`d914802`). Full table and profiling: [SPIKES.md, "Phase 2 optimization"](SPIKES.md).
-
-| What | Gas before | Gas after | Storage before | Storage after |
-|---|---:|---:|---:|---:|
-| Commit a 120-line charter | 246.5M | 37.3M | 60,705 B | 18,700 B |
-| Commit a 1-line amendment | 355.9M | **18.1M** (−95%) | 12,951 B | **2,220 B** (−83%) |
-| Commit a 4-line amendment | 355.6M | 37.9M | 25,087 B | 6,062 B |
-| `OpenMR` (clean three-way merge, diff3 cached) | n/a | 38.4M | n/a | 3,050 B |
-| `Review` | n/a | 8.6M | n/a | 205 B |
-| `Merge` (clean, 2-parent commit, 0 new chunks) | n/a | 22.1M | n/a | 894 B |
-| `charterdao.Vote` (cross-realm `HasSignedHead`) | 6.1M | 6.7M | 173 B | 173 B |
-
-On onyx (1 ugnot per 1000 gas, 100 ugnot per byte) a 1-line amendment now costs 0.018 GNOT in gas
-plus 0.222 GNOT locked. On Day 1 it was 0.356 + 1.295 GNOT.
-
-Phase 3 full demo (`scripts/demo-full.sh`, [docs/demo-full-run.txt](docs/demo-full-run.txt)): an
-11-line amendment sent by `redline push` as one `Patch` costs 17.5M gas and 2,389 B. `Refresh` of a stale MR
-costs 34.1M gas. The heaviest Render pages are blame (46.2M gas, 12.5 KB) and a v1..v5 diff (43.9M gas,
-4.9 KB), both under 2% of the 3,000M query cap. Per-tx and per-page tables: [SPIKES.md, "Phase 3"](SPIKES.md).
-The charterdao page costs the most: 95.5M gas (3.2% of the cap), because it looks up about 15 version numbers
-and embeds a cross-realm diff ([SPIKES.md, "Phase 4a"](SPIKES.md)).
-
-Timelock, Phase 4a: with a 40-block lock, Merge of an MR that already has both approvals is refused with
-`redline: cannot merge !1 yet: timelock: 33 more blocks (policy …)`. The demo polls the block height and merges at
-block 84, after the lock opens at block 83. On onyx-1 (3.7 s per block) that is about 2.5 minutes.
-
-Design, routes and exact Render strings: [docs/design.md](docs/design.md).
-Render output captured from the live realm, including a merge request with diff3 conflict markers:
-[docs/render-samples/](docs/render-samples/).
-
-## Layout
-
-```
-p/redline/{pack,diff,merge3,chunk,policy}  pure packages   gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/...
-r/redline/v0                               the realm       gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0
-r/charterdao                               demo consumer   gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao
-spikes/                                    measurement code, Day 1 and Phase 2 r/store2 (not deployed)
-cmd/redline                                off-chain Go CLI: push, pkgdiff (stdlib only)
-examples/charter.md                        sample charter of a fictional community DAO (123 lines)
-scripts/demo-full.sh                       Phase 3 full demo: push, sign, vote, MRs, conflict, re-sign, captures
-scripts/demo-local.sh                      Phase 1/2 end-to-end txs against gnodev (prints gas and storage per tx)
-scripts/qrender.py, scripts/rendergas.sh   Render output via vm/qrender; Render gas via MsgRun minus a baseline
-scripts/onyx/{deploy,demo}.sh              deploy to onyx-1 (lint, simulate, addpkg, wait until live) and run the demo there
-scripts/spike-store2.sh                    storage-layout spike (avl vs map vs buckets vs slice)
-```
-
-## Run locally
-
-Needs gno, gnokey and gnodev from gnolang/gno **v1.8.1**, with `GNOROOT` pointing at that checkout.
-
-```sh
-# tests: name the package dirs explicitly (on Windows, ./... wandered into GNOROOT)
-gno test ./p/... ./r/...
-
-# local chain + gnoweb at http://127.0.0.1:8888/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0
-gnodev local -no-watch -paths gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0,gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao .
-
-# import gnodev's public devtest key into a project-local keybase, then run the demo txs
-gnokey add -recover -home .tools/gnohome devtest   # mnemonic: gno.land/pkg/integration/node_testing.go
-# the merge-request part also needs a throwaway second key (devtest funds it)
-gnokey add -home .tools/gnohome -nobackup bob
-bash scripts/demo-local.sh
-```
-
-### Full demo (Phase 3)
-
-`scripts/demo-full.sh` runs the whole story on a fresh gnodev. It uses the charter in `examples/charter.md`
-and three keys: devtest, bob and carol. Steps: create a repo with an `allof(timelock 40 blocks, 2 of 3
-reviewers)` policy (`TL=40`), commit v1 with `redline push`, everyone signs, a charterdao vote, then an 11-line
-amendment (push picks `Patch`). Stale signatures block proposals and votes until members re-sign. Next come two
-branches, a clean MR and an MR that conflicts with main, and a self-review that is rejected. With both approvals
-in, the timelock refuses the merge. The script polls the block height (it sends 1ugnot txs if gnodev makes no
-empty blocks) and merges once the lock opens. After that: `Refresh`, `ResolveRegion` (which restarts the timelock,
-so there is a second refusal and wait), a second merge and a re-sign. One MR is left open for the list
-page. It prints gas and storage for every tx, writes `docs/render-samples/*.md` and gnoweb HTML into
-`docs/render-samples/html/`, and ends with a table of Render gas and bytes for each page.
-
-```sh
-gnokey add -home .tools/gnohome -nobackup carol          # once, besides devtest and bob
-go -C cmd/redline build -o ../../.tools/redline.exe .     # the CLI the demo uses for pushes
-# start gnodev as above, then:
-bash scripts/demo-full.sh | tee docs/demo-full-run.txt
-```
-
-### Deploy to onyx-1 and run the demo there
-
-`scripts/onyx/deploy.sh` deploys the five p/ packages, then `r/redline/v0`, then `r/charterdao`, each after
-`gno lint`. It sizes gas by simulation and waits until each package passes onyx's automatic review. `scripts/onyx/demo.sh`
-creates and funds throwaway keys and runs the full story, including the timelock refusal and 9 expected
-rejections. Both log every tx (hash, height, gas, storage, 北京时间 timestamps). Estimated total for the deploy key:
-about 28.8 GNOT, of which about 22.9 is spent (deploy 17.26, demo 5.67). Details, options and the gnodev dry run:
-[scripts/onyx/README.md](scripts/onyx/README.md).
-
-```sh
-KEY=redline GNOHOME='C:\path\to\keybase' PWFILE=/path/to/password-file bash scripts/onyx/deploy.sh
-KEY=redline GNOHOME='C:\path\to\keybase' PWFILE=/path/to/password-file \
-  DEMOHOME=/path/to/new/demo-keybase DEMOPW='some-throwaway-password' bash scripts/onyx/demo.sh
-```
-
-### CLI
-
-```sh
-# send a local file to a branch: prints the plan and the exact gnokey command (dry run by default)
-redline push -remote 127.0.0.1:26657 -repo <creator>/charter -path CHARTER.md -key devtest   -home .tools/gnohome -msg "amend article 9" [-broadcast] CHARTER.md
-
-# diff two deployed package versions (read-only vm/qfile queries), see gnolang/gno#6455
-redline pkgdiff -remote https://rpc.onyx.testnets.gno.land:443 gno.land/p/<ns>/foo/v0 gno.land/p/<ns>/foo/v1
-```
-
-`push` diffs the file against the branch head with the same Myers algorithm as the realm. One changed
-region becomes a `Patch`; several regions or a new file become a `Commit`. It then re-reads the result to
-verify it. `pkgdiff` pairs files by name, prints unified hunks and ends with a summary line (files
-added/removed/changed, +/- lines). It exists because there is no way on chain to see what changed between
-two package versions ([gnolang/gno#6455](https://github.com/gnolang/gno/issues/6455)). Flags, details and
-sample outputs: [cmd/redline/README.md](cmd/redline/README.md), [docs/push-local.txt](docs/push-local.txt),
-[docs/pkgdiff-local.txt](docs/pkgdiff-local.txt), [docs/pkgdiff-onyx.txt](docs/pkgdiff-onyx.txt).
-
-**Windows note.** v1.8.1 `gno test` fails on Windows for packages with external imports
-(`bad pkg path "gno.land\\p\\..."`), and a second nil-pointer bug hides type-check errors. `scripts/build-gno-windows.sh` builds a
-patched CLI into `.tools/gno.exe` from the same source with `go build -overlay`, leaving the checkout
-untouched. The overlay is two one-line fixes, plus deps resolved from `$GNOROOT/examples`. See SPIKES.md "Tooling blocker".
+- **Deployed charterdao panics without a charter.** The `r/charterdao` deployed on onyx-1 starts out pointing at
+  `<deployer>/charter`; until the admin calls `SetCharter` with an existing repo, its Render page panics with
+  `redline: unknown repo`, because `redline.Head` panics for an unknown repo id. On onyx-1 the charter was set at
+  height 1665681, so the live page works. Fixed in this repo's source: Render now shows "No charter set yet - the
+  admin must call SetCharter …" and `Propose`/`Vote` fail with the same message (test `TestNoCharterYet`). The
+  check asks `redline.Render`, which never panics, so it works against the deployed `redline/v0` unchanged.
+  Deployed packages are immutable, so the fix takes effect on the next deploy.
+- **Signature history is partial.** Each address keeps one current signature per repo; signing again replaces
+  it. Earlier signatures survive only as `Signed` events in the tx results, not in queryable state.
+- **onyx-1 is a testnet** and may be reset; the links and tx hashes above would then disappear. The logs in
+  `docs/` keep the record, and `scripts/onyx/` can redeploy and rerun the demo.
+- **File limits**: 64 KiB, 1,000 lines and 2,000 bytes per line per file, 96-byte paths, 200-byte messages.
+  Text only; there is no binary content and no rename tracking.
+- **Storage deposit dominates cost**: creating a repo locks 0.57–0.75 GNOT (measured) and a 123-line first commit
+  1.16 GNOT; amendments that touch few chunks are cheap (0.2 GNOT for a 1-line change).
+- **charterdao Render is the heaviest page** (95.5M gas, 3.2% of the query cap): each `version` lookup walks
+  main's first-parent history. Fine at demo scale; a long history would need a cache.
+- **`redline push -broadcast`** only works for keys with an empty password, and its default gas flags are sized
+  for gnodev; on onyx use the dry run and send with simulated gas (see [CLI](#cli)).
+- **gno v1.8.1 on Windows** needs the patched `gno` for tests (upstream fixes pending, see above).
 
 ## License
 
