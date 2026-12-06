@@ -390,3 +390,92 @@ on every insert, about 2,100 B per entry.
 - "37.7M gas costs 37.7 ugnot" was wrong by 1000×: it is 37,700 ugnot (0.0377 GNOT). The Day 1 cost
   table already used the correct rate (0.36 GNOT for 356M gas).
 - The charter v1 is 12,597 B, not 12,187 B (12,187 B is v3 without its final newline).
+
+# Phase 3: full demo flow and Render costs (2026-12-06, run 18:58–19:00 北京时间)
+
+`scripts/demo-full.sh` against a fresh `gnodev local` (gno v1.8.1, realm at commit `5350d24`), keys
+`devtest` (gnodev's public key), `bob` and `carol` (throwaway, funded by devtest). Full output:
+[docs/demo-full-run.txt](docs/demo-full-run.txt). The charter is `examples/charter.md`, a 123-line
+fictional community charter (6,084 B). Repo policy: `allof:timelock:3:nofm:2:<devtest>,<bob>,<carol>`
+(3-block timelock after 2 of 3 approvals). Every content change goes through `redline push`, which
+picks Commit or Patch itself.
+
+GNOT at onyx prices = gas × 10⁻⁹ + storage bytes × 10⁻⁴ (same formula as Phase 2).
+
+## Every tx of the run
+
+| # | Tx (signer) | Gas | Storage | GNOT |
+|---:|---|---:|---:|---:|
+| 1 | `CreateRepo charter` with the allof policy (devtest) | 11,611,440 | 7,492 B | 0.7608 |
+| 2 | push v1 → **Commit**, new file, 123 lines (devtest) | 31,067,522 | 11,930 B | 1.2241 |
+| 3–5 | `Sign` v1 (devtest / bob / carol) | 9,535,812 / 9,542,370 / 9,549,925 | 207 / 201 / 201 B | ≈ 0.030 each |
+| 6 | `charterdao.Propose` "cider press" | 7,509,546 | 2,027 B | 0.2102 |
+| 7–8 | `charterdao.Vote` 1 (bob / carol) | 7,821,245 / 7,923,086 | 656 / 325 B | 0.0734 / 0.0404 |
+| 9 | push v2 → **Patch**, 11 inserted lines in Article 9 (devtest) | 17,534,007 | 2,389 B | 0.2564 |
+| – | `Propose` by devtest, who signed v1 only | **rejected**: "signed v1 (8003ee20) but the charter head is now v2 (e5d6108d)" | | |
+| 10 | `Sign` v2 (devtest), re-sign: no new record | 9,288,311 | 0 B | 0.0093 |
+| 11 | `charterdao.Propose` "repair café" | 7,706,480 | 1,694 B | 0.1771 |
+| – | `Vote` 2 by bob (signed v1) | **rejected**, same message | | |
+| 12–13 | `Sign` v2 (bob), `Vote` 2 (bob) | 9,288,249 / 7,830,977 | 0 / 656 B | 0.0093 / 0.0734 |
+| 14 | `Branch` carol/fees | 9,655,518 | 213 B | 0.0310 |
+| 15 | push carol/fees → Patch, 1 line (Art. 2.6) | 15,443,288 | 1,730 B | 0.1884 |
+| 16 | `Branch` bob/quorum | 9,666,908 | 213 B | 0.0310 |
+| 17 | push bob/quorum → Patch, 1 line (Art. 6.4) | 17,645,682 | 2,371 B | 0.2547 |
+| 18 | push main v3 → Patch, same line 6.4 (conflict source) | 17,619,885 | 2,370 B | 0.2546 |
+| 19 | **`OpenMR` !1** carol/fees (clean) | 32,701,796 | 3,138 B | 0.3465 |
+| 20 | **`OpenMR` !2** bob/quorum (1 conflict) | 22,869,642 | 2,934 B | 0.3163 |
+| – | `Review` !1 by carol, its author | **rejected**: "authors cannot review their own merge request" | | |
+| 21–22 | `Review` !1 approve (bob / devtest) | 8,055,325 / 8,061,838 | 205 / 193 B | ≈ 0.028 each |
+| 23 | **`Merge` !1** (main → v4) | 21,013,190 | 989 B | 0.1199 |
+| – | `Vote` 2 by carol, who signed v1 | **rejected**: "signed v1 (8003ee20) but the charter head is now v4 (395bafb3)" | | |
+| 24–25 | `Sign` v4 (carol), `Vote` 2 (carol) | 9,622,067 / 7,946,695 | 1 / 324 B | 0.0097 / 0.0404 |
+| – | `Review` !2 while main moved | **rejected**: "merge request !2 is stale (target main moved to 395bafb3); call Refresh" | | |
+| 26 | **`Refresh` !2** (recompute diff3 on the new main) | 34,115,958 | 18 B | 0.0359 |
+| 27 | **`ResolveRegion` !2** (53-line region, "three tenths") | 33,353,547 | −131 B | 0.0334 gas, 0.0131 refunded |
+| 28–29 | `Review` !2 approve (devtest / carol) | 9,517,582 / 9,526,413 | 206 / 175 B | ≈ 0.030 each |
+| 30 | **`Merge` !2** (resolved, main → v5) | 17,767,829 | 2,473 B | 0.2651 |
+| 31 | `Sign` v5 (devtest) | 9,287,116 | 0 B | 0.0093 |
+| 32–34 | `Branch` carol/pantry, push → Patch, `OpenMR` !3 (left open) | 9,675,106 / 17,028,303 / 19,003,995 | 215 / 2,333 / 2,718 B | |
+
+Observations:
+
+- An 11-line insertion sent as one Patch costs 17.5M gas and 2,389 B, the same as a 1-line amendment
+  in Phase 2 (18.1M, 2,220 B). The gnoweb form is limited to 10 rows; the CLI is not.
+- Re-signing (tx 10, 12, 31) stores 0 B: each signer has one signature record, which `Sign` replaces
+  (carol's re-sign, tx 24: 1 B).
+- `Refresh` is the most expensive MR step (34.1M): it re-runs the three-way merge against the moved
+  target. `ResolveRegion` with a 53-line region is 33.4M and frees 131 B.
+- The timelock was visible on the page: right after `ResolveRegion`, MR !2 showed "can the owner merge now? **no** (until
+  block 62 (2 more blocks))" (`docs/render-samples/mr-resolved.md`). By the time both reviews landed the
+  3 blocks had passed, so both merges went through on the first try.
+
+## Render pages: bytes and query gas
+
+`vm/qrender` returns no gas figure in v1.8.1, so `scripts/rendergas.sh` broadcasts a MsgRun whose `main()`
+calls `redline.Render(path)` and subtracts a baseline MsgRun that only imports the realm (9,047,221 gas).
+Same VM gas table as a query. Queries are capped at 3,000M gas, so the largest page uses 1.5% of the cap. Measured
+on the final state of the run (main at v5, 3 MRs).
+
+| Page | Path (under the repo `g1jg8m…sqf5/charter`) | Render gas | Bytes |
+|---|---|---:|---:|
+| home | `""` | 3,545,435 | 3,630 |
+| repo | `<repo>` | 32,984,992 | 9,283 |
+| commit graph (SVG data URI) | `<repo>/-/graph` | 17,001,013 | 3,087 (SVG URI: 2,622) |
+| file view | `<repo>/-/blob/main/CHARTER.md` | 9,234,842 | 9,112 |
+| **blame**, 134 lines | `<repo>/-/blame/main/CHARTER.md` | **46,158,214** | **12,548** |
+| log | `<repo>/-/log` | 11,878,545 | 2,330 |
+| commit (merge !2) | `<repo>/-/commit/2bf9d47d…` | 23,869,769 | 2,508 |
+| **diff v1..main** | `<repo>/-/diff/8003ee20..main/CHARTER.md` | **43,930,459** | 4,862 |
+| MR list | `<repo>/-/mrs` | 10,627,805 | 1,845 |
+| MR detail !1 (merged) | `<repo>/-/mr/1` | 18,239,477 | 4,901 |
+| MR detail !2 (merged after resolve) | `<repo>/-/mr/2` | 14,025,324 | 3,256 |
+| MR detail !3 (open, clean) | `<repo>/-/mr/3` | 15,814,927 | 3,777 |
+
+Sizes of the MR pages captured mid-run (no gas, the state changed afterwards): !1 open with 0
+approvals 6,498 B (`mr-clean.md`), !1 with 1 of 2 approvals 6,449 B (`mr-pending.md`), !2 with the
+diff3 conflict markers 7,387 B (`mr-conflict.md`), !2 after `ResolveRegion` 4,885 B (`mr-resolved.md`).
+gnoweb HTML of the same pages is 61–83 KB each (`docs/render-samples/html/`). An empty gnoweb
+404 page from the same server was 54,435 B, so most of each HTML file is gnoweb's page frame.
+
+Blame and diff cost the most because they rebuild file versions from chunks and run Myers on them, at
+render time. Both stay under 50M gas on a 134-line file with 5 versions on main.
