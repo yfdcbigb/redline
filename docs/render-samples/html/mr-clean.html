@@ -734,7 +734,7 @@
 <li>base <a href="/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/e5d6108dd97389bc360d0ee112c3e88ed9b39a26b0846301e586c9ec46d179b4">e5d6108d</a> · source head <a href="/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3fa27ea7f90bfbb7a05f677023890d568681ce9b1d40f6ec3f60738145d3c35e">3fa27ea7</a> · target head <a href="/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/6d60449e939f283a25767e7e15ae6df906d8d880be29f581e9436c74580e44ac">6d60449e</a> (merge computed at height 43)</li>
 <li><strong>+1 −1</strong> lines vs <code>main</code> · <strong>0</strong> unresolved conflicts</li>
 <li>redline of the source branch for <code>CHARTER.md</code>: <a href="/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/diff/e5d6108d..3fa27ea7/CHARTER.md">base → source</a></li>
-<li>policy <code>allof(timelock(3,2-of-3(g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5,g1s6cstanezq92k8r02h5a3hqkkvglqpnmegel09,g1k2j4wle0zy46dmfmqdl7nq82q02e2xfzfms7y2)))</code>: can the owner merge now? <strong>no</strong> (0 of 2 required approvals)</li>
+<li>policy <code>allof(timelock(40,2-of-3(g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5,g1s6cstanezq92k8r02h5a3hqkkvglqpnmegel09,g1k2j4wle0zy46dmfmqdl7nq82q02e2xfzfms7y2)))</code>: can the owner merge now? <strong>no</strong> (until block 83 (37 more blocks))</li>
 </ul>
 <h2 id="merge-checks">Merge checks</h2>
 <table>
@@ -757,9 +757,9 @@
 <td>up to date</td>
 </tr>
 <tr>
-<td>✅</td>
-<td>wait 3 blocks after the last change</td>
-<td>opened at block 46</td>
+<td>❌</td>
+<td>wait 40 blocks after the last change</td>
+<td>until block 83 (37 more blocks)</td>
 </tr>
 <tr>
 <td>❌</td>
@@ -988,8 +988,8 @@ gnokey broadcast -remote "tcp://127.0.0.1:26657" call.tx
 </div>
 </form>
 <p>The same with gnokey:</p>
-<pre><code>gnokey maketx call -pkgpath gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 -func Review -args &quot;g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter&quot; -args &quot;1&quot; -args &quot;true&quot; -args &quot;looks right&quot; -gas-fee 100000ugnot -gas-wanted 100000000 -broadcast -chainid dev -remote 127.0.0.1:26657 YOURKEY
-gnokey maketx call -pkgpath gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 -func Merge -args &quot;g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter&quot; -args &quot;1&quot; -gas-fee 100000ugnot -gas-wanted 100000000 -broadcast -chainid dev -remote 127.0.0.1:26657 YOURKEY
+<pre><code>gnokey maketx call -pkgpath gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 -func Review -args &quot;g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter&quot; -args &quot;1&quot; -args &quot;true&quot; -args &quot;looks right&quot; -gas-fee 100000ugnot -gas-wanted 100000000 -broadcast -chainid $CHAINID -remote $REMOTE YOURKEY
+gnokey maketx call -pkgpath gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 -func Merge -args &quot;g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter&quot; -args &quot;1&quot; -gas-fee 100000ugnot -gas-wanted 100000000 -broadcast -chainid $CHAINID -remote $REMOTE YOURKEY
 
 </code></pre>
 </md-renderer>

@@ -4,10 +4,10 @@
 
 `bob/quorum` → `main` · **open** · opened by `g1s6cstanezq92k8r02h5a3hqkkvglqpnmegel09` at height 45
 
-- base [e5d6108d](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/e5d6108dd97389bc360d0ee112c3e88ed9b39a26b0846301e586c9ec46d179b4) · source head [6f019ce9](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/6f019ce94013ecbb9b34a5cab1184a5731cd44e25ecc94dd18c97f445c51306e) · target head [395bafb3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/395bafb36b7328751d740a128044786300b08de262b9ae78483698909f514d0e) (merge computed at height 57)
+- base [e5d6108d](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/e5d6108dd97389bc360d0ee112c3e88ed9b39a26b0846301e586c9ec46d179b4) · source head [6f019ce9](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/6f019ce94013ecbb9b34a5cab1184a5731cd44e25ecc94dd18c97f445c51306e) · target head [f06aff0b](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/f06aff0be46e687718b5f477f8ea24dadc5b2be225cc1b3dba8b95d86f5e0ba4) (merge computed at height 91)
 - **+1 −1** lines vs `main` · **0** unresolved conflicts
 - redline of the source branch for `CHARTER.md`: [base → source](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/diff/e5d6108d..6f019ce9/CHARTER.md)
-- policy `allof(timelock(3,2-of-3(g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5,g1s6cstanezq92k8r02h5a3hqkkvglqpnmegel09,g1k2j4wle0zy46dmfmqdl7nq82q02e2xfzfms7y2)))`: can the owner merge now? **no** (until block 62 \(2 more blocks\))
+- policy `allof(timelock(40,2-of-3(g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5,g1s6cstanezq92k8r02h5a3hqkkvglqpnmegel09,g1k2j4wle0zy46dmfmqdl7nq82q02e2xfzfms7y2)))`: can the owner merge now? **no** (until block 133 \(39 more blocks\))
 
 ## Merge checks
 
@@ -15,7 +15,7 @@
 |---|---|---|
 | ✅ | no unresolved conflicts | 0 unresolved conflicts |
 | ✅ | merge computed on the current branch heads | up to date |
-| ❌ | wait 3 blocks after the last change | until block 62 \(2 more blocks\) |
+| ❌ | wait 40 blocks after the last change | until block 133 \(39 more blocks\) |
 | ❌ | 2 of 3 reviewers approve, none rejects | 0 of 2 required approvals |
 
 ## Reviews
@@ -82,7 +82,7 @@ _No reviews yet._ New source commits and resolutions clear earlier reviews.
 The same with gnokey:
 
 ```
-gnokey maketx call -pkgpath gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 -func Review -args "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter" -args "2" -args "true" -args "looks right" -gas-fee 100000ugnot -gas-wanted 100000000 -broadcast -chainid dev -remote 127.0.0.1:26657 YOURKEY
-gnokey maketx call -pkgpath gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 -func Merge -args "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter" -args "2" -gas-fee 100000ugnot -gas-wanted 100000000 -broadcast -chainid dev -remote 127.0.0.1:26657 YOURKEY
+gnokey maketx call -pkgpath gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 -func Review -args "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter" -args "2" -args "true" -args "looks right" -gas-fee 100000ugnot -gas-wanted 100000000 -broadcast -chainid $CHAINID -remote $REMOTE YOURKEY
+gnokey maketx call -pkgpath gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 -func Merge -args "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter" -args "2" -gas-fee 100000ugnot -gas-wanted 100000000 -broadcast -chainid $CHAINID -remote $REMOTE YOURKEY
 
 ```

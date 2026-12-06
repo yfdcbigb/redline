@@ -2,7 +2,7 @@
 
 # charter / CHARTER\.md
 
-At `main` = [2bf9d47d](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/2bf9d47dc9e1b31c4980f4103c4235df266bdf402ea89cc694fc73a6ab97fe65) · 134 lines · 6946 bytes · 14 chunks · [blame](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/blame/main/CHARTER.md) · [history](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/log/main) · [last change](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/2bf9d47dc9e1b31c4980f4103c4235df266bdf402ea89cc694fc73a6ab97fe65)
+At `main` = [1a8856eb](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/1a8856eb7697807f0e28ef4bd0b3bcb610769fab038a0b5e4d99fbbf66ba6a2d) · 134 lines · 6946 bytes · 14 chunks · [blame](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/blame/main/CHARTER.md) · [history](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/log/main) · [last change](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/1a8856eb7697807f0e28ef4bd0b3bcb610769fab038a0b5e4d99fbbf66ba6a2d)
 
 ```
 # Charter of the Lanternwick Commons
@@ -153,6 +153,14 @@ Replace lines `from`..`to` (1-based, inclusive; `to = from-1` inserts; empty tex
 <gno-input name="from" type="number" placeholder="from line" />
 <gno-input name="to" type="number" placeholder="to line" />
 <gno-textarea name="text" rows="8" placeholder="replacement lines" />
-<gno-input name="parentHash" value="2bf9d47dc9e1b31c4980f4103c4235df266bdf402ea89cc694fc73a6ab97fe65" readonly="true" />
+<gno-input name="parentHash" value="1a8856eb7697807f0e28ef4bd0b3bcb610769fab038a0b5e4d99fbbf66ba6a2d" readonly="true" />
 <gno-input name="msg" placeholder="commit message" />
 </gno-form>
+
+The same with gnokey (gnoweb form: [form](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0$help&func=Patch)). The `-args` after the path are from, to, the new lines, parentHash (this head) and the message:
+
+```
+# gnodev: CHAINID=dev REMOTE=127.0.0.1:26657 · onyx: CHAINID=onyx-1 REMOTE=https://rpc.onyx.testnets.gno.land:443
+gnokey maketx call -pkgpath gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 -func Patch -args "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter" -args "main" -args "CHARTER.md" -args "<from>" -args "<to>" -args "<new lines>" -args "1a8856eb7697807f0e28ef4bd0b3bcb610769fab038a0b5e4d99fbbf66ba6a2d" -args "<message>" -gas-fee 100000ugnot -gas-wanted 100000000 -broadcast -chainid $CHAINID -remote $REMOTE YOURKEY
+
+```

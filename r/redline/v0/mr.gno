@@ -335,7 +335,7 @@ func Merge(cur realm, repo string, mr int) string {
 		panic("redline: !" + strconv.Itoa(mr) + " has " + strconv.Itoa(m.Conflicts) + " unresolved conflicts")
 	}
 	if ok, why := r.Policy.CanMerge(r.view(m, prev.Address())); !ok {
-		panic("redline: policy " + r.Policy.String() + " does not allow this merge: " + why)
+		panic("redline: cannot merge !" + strconv.Itoa(mr) + " yet: " + why + " (policy " + r.Policy.String() + ")")
 	}
 	ours, theirs := r.loadCommit(m.DstHead), r.loadCommit(m.SrcHead)
 	c := &commit{Seq: r.seq + 1, Height: runtime.ChainHeight(), Time: time.Now().Unix(),

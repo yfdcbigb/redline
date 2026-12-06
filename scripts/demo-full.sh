@@ -2,8 +2,9 @@
 # Redline Phase 3 end-to-end demo against a fresh local gnodev:
 #   create -> commit (redline push) -> sign -> DAO vote -> 11-line amendment
 #   (push picks Patch) -> branches -> clean MR + conflicting MR -> reviews
-#   under a 2-of-3 + timelock policy -> merge -> stale signatures block
-#   votes -> re-sign -> ResolveRegion -> merge.
+#   under a 2-of-3 + timelock policy -> Merge refused by the timelock with
+#   every approval in -> wait (poll the block height) -> merge -> stale
+#   signatures block votes -> re-sign -> ResolveRegion -> merge.
 # Captures Render output (docs/render-samples/*.md) and gnoweb HTML
 # (docs/render-samples/html/*.html) along the way, and prints GAS USED /
 # STORAGE DELTA for every tx (tee it into docs/demo-full-run.txt).
@@ -12,6 +13,9 @@
 # (go -C cmd/redline build -o ../../.tools/redline.exe .), and three keys in
 # the project-local keybase .tools/gnohome: devtest (gnodev's public key),
 # plus throwaway bob and carol (gnokey add -home .tools/gnohome -nobackup X).
+# TL (default 40) is the timelock in blocks. gnodev makes a block per tx
+# unless started with -empty-blocks; the wait sends 1ugnot txs if the
+# height stalls.
 set -u
 cd "$(dirname "$0")/.."
 H="$(cygpath -w "$PWD/.tools/gnohome" 2>/dev/null || echo "$PWD/.tools/gnohome")"
@@ -67,8 +71,20 @@ edit() { # edit <in> <out> <sed-expr>...
 }
 bump() { echo "" | gnokey maketx send -home "$H" -insecure-password-stdin -send 1ugnot -to "$BOB" \
   -gas-fee 1000000ugnot -gas-wanted 20000000 -chainid dev -remote "$REMOTE" devtest >/dev/null 2>&1; }
-merge() { # merge <mr>: retry while the timelock is still running (each try is a block)
-  local i; for i in 1 2 3 4 5; do tx devtest Merge "$R" "$1" && return 0; bump; done; return 1
+height() { curl -s "http://${REMOTE#http://}/status" | python -c "import sys,json; print(json.load(sys.stdin)['result']['sync_info']['latest_block_height'])"; }
+unlock_at() { # unlock_at <mr>: the block the timelock opens at, from the MR page ("until block N")
+  python scripts/qrender.py "$REMOTE" "$RL" "$R/-/mr/$1" | grep -oE 'until block [0-9]+' | head -1 | grep -oE '[0-9]+'
+}
+wait_unlock() { # wait_unlock <mr>: poll the height until the timelock has run out
+  local at h last=0 still=0; at=$(unlock_at "$1")
+  [ -n "$at" ] || { echo "   timelock of !$1 already open"; return 0; }
+  echo "   waiting for block $at (now $(height)) ..."
+  while h=$(height); [ "$h" -lt "$at" ]; do
+    if [ "$h" = "$last" ]; then still=$((still + 1)); else still=0; last=$h; fi
+    [ $still -ge 3 ] && bump
+    sleep 1
+  done
+  echo "   height $h: timelock of !$1 open"
 }
 
 for k in "$BOB" "$CAROL"; do
@@ -78,7 +94,8 @@ done
 echo "devtest=$DEVTEST bob=$BOB carol=$CAROL repo=$R"
 
 echo; echo "### 1. create, first version, signatures, a DAO vote"
-SPEC="allof:timelock:3:nofm:2:$DEVTEST,$BOB,$CAROL"
+TL=${TL:-40}
+SPEC="allof:timelock:$TL:nofm:2:$DEVTEST,$BOB,$CAROL"
 tx devtest CreateRepo charter "$SPEC"
 cp examples/charter.md "$W/v1.md"
 push devtest main "$W/v1.md" "v1: charter of the Lanternwick Commons"
@@ -127,7 +144,7 @@ push bob bob/quorum "$W/bob.md" "bob: quorum one quarter"
 edit "$W/v2.md" "$W/v3.md" 's/^6.4 Quorum is one third of members/6.4 Quorum is two fifths of members/'
 push devtest main "$W/v3.md" "v3: quorum two fifths"
 
-echo; echo "### 4. merge requests under allof(timelock 3 blocks, 2 of 3 reviewers, owner merges)"
+echo; echo "### 4. merge requests under allof(timelock $TL blocks, 2 of 3 reviewers)"
 tx carol OpenMR "$R" carol/fees main "Lower the annual contribution to 10 tokens"
 tx bob OpenMR "$R" bob/quorum main "Quorum of one quarter"
 cap mr-clean "$R/-/mr/1"
@@ -136,7 +153,11 @@ tx carol Review "$R" 1 true "fine by me" || true   # rejected: carol is the auth
 tx bob Review "$R" 1 true "affordable for students"
 cap mr-pending "$R/-/mr/1"
 tx devtest Review "$R" 1 true "approved by the stewards"
-merge 1
+echo "   !1 has 2 of 2 approvals at height $(height); the timelock opens at block $(unlock_at 1)"
+cap mr-timelocked "$R/-/mr/1"
+tx devtest Merge "$R" 1 || true   # rejected: approvals are in, but the timelock has not run out
+wait_unlock 1
+tx devtest Merge "$R" 1
 CPKG=$DAO cap charterdao-after-merge ""
 PKG=$DAO tx carol Vote 2 false || true   # rejected: carol signed v1
 tx carol Sign "$R" main
@@ -167,7 +188,9 @@ tx bob ResolveRegion "$R" 2 CHARTER.md "$(cat "$W/region.txt")"
 cap mr-resolved "$R/-/mr/2"
 tx devtest Review "$R" 2 true "three tenths is the compromise"
 tx carol Review "$R" 2 true "agreed"
-merge 2
+tx devtest Merge "$R" 2 || true   # rejected: ResolveRegion restarted the timelock
+wait_unlock 2
+tx devtest Merge "$R" 2
 tx devtest Sign "$R" main
 
 echo; echo "### 6. leave one open MR for the list page"
@@ -207,4 +230,7 @@ CPKG=$DAO cap charterdao ""
 echo "V1=$V1"; echo "V2=$V2"; echo "HEAD=$HEAD"
 
 echo; echo "### 8. Render query gas (MsgRun calling Render, minus an empty-run baseline)"
+echo "charterdao:"
+PKG=$DAO bash scripts/rendergas.sh ""
+echo "redline:"
 bash scripts/rendergas.sh "" "$R" "$R/-/graph" "$R/-/blob/main/CHARTER.md" "$R/-/blame/main/CHARTER.md"   "$R/-/log" "$R/-/commit/$HEAD" "$R/-/diff/${V1:0:8}..main/CHARTER.md" "$R/-/mrs" "$R/-/mr/1" "$R/-/mr/2" "$R/-/mr/3"

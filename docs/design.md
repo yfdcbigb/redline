@@ -179,7 +179,7 @@ Cost of a 1-line amendment on the 120-line charter: **18,111,746 gas and 2,220 B
 | `Resolve(cur, repo, mr, path, content)` | MR author or repo owner; MR fresh; no conflict markers; clears reviews | `line 4 is a conflict marker`, `"X.md" is not part of !1` |
 | `Refresh(cur, repo, mr) bool` | anyone; recomputes after src/dst moved | n/a |
 | `Close(cur, repo, mr)` | MR author or repo owner | `only the author or the repo owner can close !1` |
-| `Merge(cur, repo, mr) string` | MR open, fresh, 0 conflicts, `Policy.CanMerge` | `merge request !1 is merged`, `… is stale (target main moved to <hex>); call Refresh`, `!2 has 1 unresolved conflicts`, `policy … does not allow this merge: 1 of 2 required approvals` |
+| `Merge(cur, repo, mr) string` | MR open, fresh, 0 conflicts, `Policy.CanMerge` | `merge request !1 is merged`, `… is stale (target main moved to <hex>); call Refresh`, `!2 has 1 unresolved conflicts`, `cannot merge !1 yet: 1 of 2 required approvals (policy …)` |
 
 Events: `RepoCreated`, `Commit`, `BranchCreated`, `Signed`, `PolicySet`, `MROpened`, `MRReviewed`,
 `MRResolved`, `MRRefreshed`, `MRClosed`, `MRMerged`.

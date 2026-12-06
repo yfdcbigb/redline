@@ -735,7 +735,7 @@
 <tr>
 <td>edit a line range</td>
 <td><code>Patch(repo, branch, path, from, to, text, parentHash, msg)</code></td>
-<td>form on every file page</td>
+<td>form on every file page · <a href="/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0$help&amp;func=Patch">form<span class="link-tx tooltip" data-tooltip-target="info" data-tooltip="Transaction link" title="Transaction link"><svg class="c-icon"><use href="#ico-tx-link"></use></svg></span></a></td>
 </tr>
 <tr>
 <td>commit a whole file</td>
@@ -745,17 +745,17 @@
 <tr>
 <td>branch</td>
 <td><code>Branch(repo, from, name)</code></td>
-<td>form on the repo page</td>
+<td>form on the repo page · <a href="/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0$help&amp;func=Branch">form<span class="link-tx tooltip" data-tooltip-target="info" data-tooltip="Transaction link" title="Transaction link"><svg class="c-icon"><use href="#ico-tx-link"></use></svg></span></a></td>
 </tr>
 <tr>
 <td>sign an exact version</td>
 <td><code>Sign(repo, ref)</code></td>
-<td>form on the repo page</td>
+<td>form on the repo page · <a href="/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0$help&amp;func=Sign">form<span class="link-tx tooltip" data-tooltip-target="info" data-tooltip="Transaction link" title="Transaction link"><svg class="c-icon"><use href="#ico-tx-link"></use></svg></span></a></td>
 </tr>
 <tr>
 <td>open a merge request</td>
 <td><code>OpenMR(repo, src, dst, title)</code></td>
-<td>form on the merge requests page</td>
+<td>form on the merge requests page · <a href="/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0$help&amp;func=OpenMR">form<span class="link-tx tooltip" data-tooltip-target="info" data-tooltip="Transaction link" title="Transaction link"><svg class="c-icon"><use href="#ico-tx-link"></use></svg></span></a></td>
 </tr>
 <tr>
 <td>review</td>
@@ -786,12 +786,18 @@
 </table>
 <p>Merge policy specs: <code>owner</code> (default), <code>nofm:2:g1…,g1…,g1…</code>, <code>unanimous:g1…,g1…</code>, <code>timelock:100:&lt;spec&gt;</code> (blocks), <code>timelock:3600s:&lt;spec&gt;</code> (seconds), <code>allof:&lt;spec&gt;|&lt;spec&gt;</code>.</p>
 <p>Read-only queries (no gas): <code>Head</code>, <code>Read</code>, <code>Log</code>, <code>Diff</code>, <code>Blame</code>, <code>Signatures</code>, <code>Version</code>, <code>HasSignedHead</code>, <code>MRInfo</code>, <code>MergeBase</code> via <code>gnokey query vm/qeval -data 'gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0.Head(&quot;&lt;repo&gt;&quot;,&quot;main&quot;)'</code>.</p>
-<pre><code># create a repo with an owner-only merge policy
-gnokey maketx call -pkgpath gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 -func CreateRepo -args &quot;charter&quot; -args &quot;&quot; -gas-fee 100000ugnot -gas-wanted 100000000 -broadcast -chainid dev -remote 127.0.0.1:26657 YOURKEY
+<pre><code># gnodev: CHAINID=dev REMOTE=127.0.0.1:26657 · onyx: CHAINID=onyx-1 REMOTE=https://rpc.onyx.testnets.gno.land:443
+# create a repo with an owner-only merge policy
+gnokey maketx call -pkgpath gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 -func CreateRepo -args &quot;charter&quot; -args &quot;&quot; -gas-fee 100000ugnot -gas-wanted 100000000 -broadcast -chainid $CHAINID -remote $REMOTE YOURKEY
 # commit or patch a local file: fetches the head, diffs, picks Patch or Commit (dry run prints the gnokey command)
 redline push -repo &lt;creator&gt;/charter -branch main -msg &quot;amend article 4&quot; -key YOURKEY CHARTER.md
+# replace lines 12..13 of a file on a branch (parentHash = the branch head, shown on the file page)
+gnokey maketx call -pkgpath gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 -func Patch -args &quot;&lt;creator&gt;/charter&quot; -args &quot;main&quot; -args &quot;CHARTER.md&quot; -args &quot;12&quot; -args &quot;13&quot; -args &quot;&lt;new lines&gt;&quot; -args &quot;&lt;head hash&gt;&quot; -args &quot;amend 4.2&quot; -gas-fee 100000ugnot -gas-wanted 100000000 -broadcast -chainid $CHAINID -remote $REMOTE YOURKEY
 # sign the current head of main
-gnokey maketx call -pkgpath gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 -func Sign -args &quot;&lt;creator&gt;/charter&quot; -args &quot;main&quot; -gas-fee 100000ugnot -gas-wanted 100000000 -broadcast -chainid dev -remote 127.0.0.1:26657 YOURKEY
+gnokey maketx call -pkgpath gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 -func Sign -args &quot;&lt;creator&gt;/charter&quot; -args &quot;main&quot; -gas-fee 100000ugnot -gas-wanted 100000000 -broadcast -chainid $CHAINID -remote $REMOTE YOURKEY
+# branch off main, commit to the branch, then ask for a merge into main
+gnokey maketx call -pkgpath gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 -func Branch -args &quot;&lt;creator&gt;/charter&quot; -args &quot;main&quot; -args &quot;yourname/topic&quot; -gas-fee 100000ugnot -gas-wanted 100000000 -broadcast -chainid $CHAINID -remote $REMOTE YOURKEY
+gnokey maketx call -pkgpath gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 -func OpenMR -args &quot;&lt;creator&gt;/charter&quot; -args &quot;yourname/topic&quot; -args &quot;main&quot; -args &quot;what it changes&quot; -gas-fee 100000ugnot -gas-wanted 100000000 -broadcast -chainid $CHAINID -remote $REMOTE YOURKEY
 
 </code></pre>
 <h3 id="create-a-repo">Create a repo</h3>

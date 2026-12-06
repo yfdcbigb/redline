@@ -7,7 +7,7 @@
 - base [e5d6108d](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/e5d6108dd97389bc360d0ee112c3e88ed9b39a26b0846301e586c9ec46d179b4) · source head [3fa27ea7](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3fa27ea7f90bfbb7a05f677023890d568681ce9b1d40f6ec3f60738145d3c35e) · target head [6d60449e](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/6d60449e939f283a25767e7e15ae6df906d8d880be29f581e9436c74580e44ac) (merge computed at height 43)
 - **+1 −1** lines vs `main` · **0** unresolved conflicts
 - redline of the source branch for `CHARTER.md`: [base → source](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/diff/e5d6108d..3fa27ea7/CHARTER.md)
-- policy `allof(timelock(3,2-of-3(g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5,g1s6cstanezq92k8r02h5a3hqkkvglqpnmegel09,g1k2j4wle0zy46dmfmqdl7nq82q02e2xfzfms7y2)))`: can the owner merge now? **no** (0 of 2 required approvals)
+- policy `allof(timelock(40,2-of-3(g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5,g1s6cstanezq92k8r02h5a3hqkkvglqpnmegel09,g1k2j4wle0zy46dmfmqdl7nq82q02e2xfzfms7y2)))`: can the owner merge now? **no** (until block 83 \(37 more blocks\))
 
 ## Merge checks
 
@@ -15,7 +15,7 @@
 |---|---|---|
 | ✅ | no unresolved conflicts | 0 unresolved conflicts |
 | ✅ | merge computed on the current branch heads | up to date |
-| ✅ | wait 3 blocks after the last change | opened at block 46 |
+| ❌ | wait 40 blocks after the last change | until block 83 \(37 more blocks\) |
 | ❌ | 2 of 3 reviewers approve, none rejects | 0 of 2 required approvals |
 
 ## Reviews
@@ -113,7 +113,7 @@ _No reviews yet._ New source commits and resolutions clear earlier reviews.
 The same with gnokey:
 
 ```
-gnokey maketx call -pkgpath gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 -func Review -args "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter" -args "1" -args "true" -args "looks right" -gas-fee 100000ugnot -gas-wanted 100000000 -broadcast -chainid dev -remote 127.0.0.1:26657 YOURKEY
-gnokey maketx call -pkgpath gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 -func Merge -args "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter" -args "1" -gas-fee 100000ugnot -gas-wanted 100000000 -broadcast -chainid dev -remote 127.0.0.1:26657 YOURKEY
+gnokey maketx call -pkgpath gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 -func Review -args "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter" -args "1" -args "true" -args "looks right" -gas-fee 100000ugnot -gas-wanted 100000000 -broadcast -chainid $CHAINID -remote $REMOTE YOURKEY
+gnokey maketx call -pkgpath gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 -func Merge -args "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter" -args "1" -gas-fee 100000ugnot -gas-wanted 100000000 -broadcast -chainid $CHAINID -remote $REMOTE YOURKEY
 
 ```

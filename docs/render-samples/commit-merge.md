@@ -1,17 +1,17 @@
-[Redline](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0) / [g1jg8m…sqf5](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5) / [charter](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter) / [history](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/log) / 2bf9d47d
+[Redline](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0) / [g1jg8m…sqf5](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5) / [charter](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter) / [history](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/log) / 1a8856eb
 
-# Commit 2bf9d47d
+# Commit 1a8856eb
 
 > Merge \!2: Quorum of one quarter
 
-- id: `2bf9d47dc9e1b31c4980f4103c4235df266bdf402ea89cc694fc73a6ab97fe65`
-- seq: 7 · height: 65
+- id: `1a8856eb7697807f0e28ef4bd0b3bcb610769fab038a0b5e4d99fbbf66ba6a2d`
+- seq: 7 · height: 135
 - author: `g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5`
 - changed: `CHARTER.md` · +1 −1 lines
 - storage: 1 new chunks (1087 record bytes), 13 chunks shared with earlier versions
 - merges [!2](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/mr/2)
-- files at this commit: [CHARTER\.md](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/blob/2bf9d47dc9e1b31c4980f4103c4235df266bdf402ea89cc694fc73a6ab97fe65/CHARTER.md) ([blame](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/blame/2bf9d47dc9e1b31c4980f4103c4235df266bdf402ea89cc694fc73a6ab97fe65/CHARTER.md))
-- parent: [395bafb3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/395bafb36b7328751d740a128044786300b08de262b9ae78483698909f514d0e), [6f019ce9](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/6f019ce94013ecbb9b34a5cab1184a5731cd44e25ecc94dd18c97f445c51306e)
+- files at this commit: [CHARTER\.md](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/blob/1a8856eb7697807f0e28ef4bd0b3bcb610769fab038a0b5e4d99fbbf66ba6a2d/CHARTER.md) ([blame](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/blame/1a8856eb7697807f0e28ef4bd0b3bcb610769fab038a0b5e4d99fbbf66ba6a2d/CHARTER.md))
+- parent: [f06aff0b](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/f06aff0be46e687718b5f477f8ea24dadc5b2be225cc1b3dba8b95d86f5e0ba4), [6f019ce9](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/6f019ce94013ecbb9b34a5cab1184a5731cd44e25ecc94dd18c97f445c51306e)
 
 ### CHARTER\.md
 

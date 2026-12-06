@@ -7,7 +7,7 @@
 - base [e5d6108d](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/e5d6108dd97389bc360d0ee112c3e88ed9b39a26b0846301e586c9ec46d179b4) · source head [3fa27ea7](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3fa27ea7f90bfbb7a05f677023890d568681ce9b1d40f6ec3f60738145d3c35e) · target head [6d60449e](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/6d60449e939f283a25767e7e15ae6df906d8d880be29f581e9436c74580e44ac) (merge computed at height 43)
 - **+1 −1** lines vs `main` · **0** unresolved conflicts
 - redline of the source branch for `CHARTER.md`: [base → source](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/diff/e5d6108d..3fa27ea7/CHARTER.md)
-- merged as [395bafb3](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/395bafb36b7328751d740a128044786300b08de262b9ae78483698909f514d0e)
+- merged as [f06aff0b](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/f06aff0be46e687718b5f477f8ea24dadc5b2be225cc1b3dba8b95d86f5e0ba4)
 
 ## Reviews
 

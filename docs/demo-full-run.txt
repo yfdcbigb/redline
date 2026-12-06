@@ -1,169 +1,182 @@
 devtest=g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 bob=g1s6cstanezq92k8r02h5a3hqkkvglqpnmegel09 carol=g1k2j4wle0zy46dmfmqdl7nq82q02e2xfzfms7y2 repo=g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter
 
 ### 1. create, first version, signatures, a DAO vote
-== CreateRepo (devtest) charter | GAS USED: 11611440 STORAGE DELTA: 7492 bytes 
+== CreateRepo (devtest) charter | GAS USED: 11646274 STORAGE DELTA: 7493 bytes 
    -> "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter" string
 
 == redline push (devtest) main: v1: charter of the Lanternwick Commons
    # +123 -0 lines, 1 hunk (0 context), 0 -> 123 lines; mode Commit: new file: Commit with the whole content
-   GAS USED:   31067522
+   GAS USED:   31081713
    STORAGE DELTA:  11930 bytes
    # verified: CHARTER.md at 8003ee20c1fa equals the local file (6084 bytes)
-== Sign (devtest) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 9535812 STORAGE DELTA: 207 bytes 
+== Sign (devtest) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 9550003 STORAGE DELTA: 207 bytes 
    -> "8003ee20c1fa1b877c5e4cb31832a680d8131c9fdda9e084cab5a81a5b918ec6" string
 
-== Sign (bob) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 9542370 STORAGE DELTA: 201 bytes 
+== Sign (bob) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 9556561 STORAGE DELTA: 201 bytes 
    -> "8003ee20c1fa1b877c5e4cb31832a680d8131c9fdda9e084cab5a81a5b918ec6" string
 
-== Sign (carol) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 9549925 STORAGE DELTA: 201 bytes 
+== Sign (carol) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 9564116 STORAGE DELTA: 201 bytes 
    -> "8003ee20c1fa1b877c5e4cb31832a680d8131c9fdda9e084cab5a81a5b918ec6" string
 
-== Propose (devtest) Buy a cider press for the autumn harvest | GAS USED: 7509546 STORAGE DELTA: 2027 bytes 
+== Propose (devtest) Buy a cider press for the autumn harvest | GAS USED: 7517252 STORAGE DELTA: 2027 bytes 
    -> 1 int
 
-== Vote (bob) 1 | GAS USED: 7821245 STORAGE DELTA: 656 bytes 
+== Vote (bob) 1 | GAS USED: 7828951 STORAGE DELTA: 656 bytes 
 
-== Vote (carol) 1 | GAS USED: 7923086 STORAGE DELTA: 325 bytes 
+== Vote (carol) 1 | GAS USED: 7930792 STORAGE DELTA: 325 bytes 
 
 
 ### 2. owner amendment: 11 new lines in Article 9 (push picks Patch)
 == redline push (devtest) main: v2: add the repair café (Article 9.6-9.16)
    # +11 -0 lines, 1 hunk (0 context), 123 -> 134 lines; mode Patch: single contiguous region: pure insertion of 11 lines before old line 83
-   GAS USED:   17534007
+   GAS USED:   17548198
    STORAGE DELTA:  2389 bytes
    # verified: CHARTER.md at e5d6108dd973 equals the local file (6926 bytes)
 == Propose (devtest) Open the repair café in April | REJECTED: charterdao: g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 signed v1 (8003ee20) but the charter head is now v2 (e5d6108d); review the redline and sign again
-== Sign (devtest) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 9288311 
+== Sign (devtest) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 9302502 
    -> "e5d6108dd97389bc360d0ee112c3e88ed9b39a26b0846301e586c9ec46d179b4" string
 
-== Propose (devtest) Open the repair café in April | GAS USED: 7706480 STORAGE DELTA: 1694 bytes 
+== Propose (devtest) Open the repair café in April | GAS USED: 7714186 STORAGE DELTA: 1694 bytes 
    -> 2 int
 
 == Vote (bob) 2 | REJECTED: charterdao: g1s6cstanezq92k8r02h5a3hqkkvglqpnmegel09 signed v1 (8003ee20) but the charter head is now v2 (e5d6108d); review the redline and sign again
-== Sign (bob) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 9288249 
+== Sign (bob) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 9302440 
    -> "e5d6108dd97389bc360d0ee112c3e88ed9b39a26b0846301e586c9ec46d179b4" string
 
-== Vote (bob) 2 | GAS USED: 7830977 STORAGE DELTA: 656 bytes 
+== Vote (bob) 2 | GAS USED: 7838683 STORAGE DELTA: 656 bytes 
 
 
 ### 3. two branches and a conflicting change on main
-== Branch (carol) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 9655518 STORAGE DELTA: 213 bytes 
+== Branch (carol) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 9669709 STORAGE DELTA: 213 bytes 
 
 == redline push (carol) carol/fees: carol: lower the contribution to 10 tokens
    # +1 -1 lines, 1 hunk (0 context), 134 -> 134 lines; mode Patch: single contiguous region: old lines 20..20 -> 1 new line
-   GAS USED:   15443288
+   GAS USED:   15457479
    STORAGE DELTA:  1730 bytes
    # verified: CHARTER.md at 3fa27ea7f90b equals the local file (6943 bytes)
-== Branch (bob) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 9666908 STORAGE DELTA: 213 bytes 
+== Branch (bob) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 9681099 STORAGE DELTA: 213 bytes 
 
 == redline push (bob) bob/quorum: bob: quorum one quarter
    # +1 -1 lines, 1 hunk (0 context), 134 -> 134 lines; mode Patch: single contiguous region: old lines 52..52 -> 1 new line
-   GAS USED:   17645682
+   GAS USED:   17659873
    STORAGE DELTA:  2371 bytes
    # verified: CHARTER.md at 6f019ce94013 equals the local file (6928 bytes)
 == redline push (devtest) main: v3: quorum two fifths
    # +1 -1 lines, 1 hunk (0 context), 134 -> 134 lines; mode Patch: single contiguous region: old lines 52..52 -> 1 new line
-   GAS USED:   17619885
+   GAS USED:   17634076
    STORAGE DELTA:  2370 bytes
    # verified: CHARTER.md at 6d60449e939f equals the local file (6927 bytes)
 
-### 4. merge requests under allof(timelock 3 blocks, 2 of 3 reviewers, owner merges)
-== OpenMR (carol) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 32701796 STORAGE DELTA: 3138 bytes 
+### 4. merge requests under allof(timelock 40 blocks, 2 of 3 reviewers)
+== OpenMR (carol) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 32715987 STORAGE DELTA: 3138 bytes 
    -> 1 int
 
-== OpenMR (bob) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 22869642 STORAGE DELTA: 2934 bytes 
+== OpenMR (bob) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 22883833 STORAGE DELTA: 2934 bytes 
    -> 2 int
 
-   captured docs/render-samples/mr-clean.md (6498 bytes)
-   captured docs/render-samples/html/mr-clean.html (76679 bytes)
-   captured docs/render-samples/mr-conflict.md (7387 bytes)
-   captured docs/render-samples/html/mr-conflict.html (83101 bytes)
+   captured docs/render-samples/mr-clean.md (6517 bytes)
+   captured docs/render-samples/html/mr-clean.html (76694 bytes)
+   captured docs/render-samples/mr-conflict.md (7381 bytes)
+   captured docs/render-samples/html/mr-conflict.html (83095 bytes)
 == Review (carol) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | REJECTED: redline: authors cannot review their own merge request
-== Review (bob) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 8055325 STORAGE DELTA: 205 bytes 
+== Review (bob) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 8063005 STORAGE DELTA: 205 bytes 
 
-   captured docs/render-samples/mr-pending.md (6449 bytes)
-== Review (devtest) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 8061838 STORAGE DELTA: 193 bytes 
+   captured docs/render-samples/mr-pending.md (6468 bytes)
+== Review (devtest) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 8069518 STORAGE DELTA: 193 bytes 
 
-== Merge (devtest) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 21013190 STORAGE DELTA: 989 bytes 
-   -> "395bafb36b7328751d740a128044786300b08de262b9ae78483698909f514d0e" string
+   !1 has 2 of 2 approvals at height 50; the timelock opens at block 83
+   captured docs/render-samples/mr-timelocked.md (6497 bytes)
+== Merge (devtest) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | REJECTED: redline: cannot merge !1 yet: timelock: 33 more blocks (policy allof(timelock(40,2-of-3(g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5,g1s6cstanezq92k8r02h5a3hqkkvglqpnmegel09,g1k2j4wle0zy46dmfmqdl7nq82q02e2xfzfms7y2))))
+   waiting for block 83 (now 50) ...
+   height 84: timelock of !1 open
+== Merge (devtest) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 21110767 STORAGE DELTA: 989 bytes 
+   -> "f06aff0be46e687718b5f477f8ea24dadc5b2be225cc1b3dba8b95d86f5e0ba4" string
 
    captured docs/render-samples/charterdao-after-merge.md (5325 bytes)
-== Vote (carol) 2 | REJECTED: charterdao: g1k2j4wle0zy46dmfmqdl7nq82q02e2xfzfms7y2 signed v1 (8003ee20) but the charter head is now v4 (395bafb3); review the redline and sign again
-== Sign (carol) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 9622067 STORAGE DELTA: 1 bytes 
-   -> "395bafb36b7328751d740a128044786300b08de262b9ae78483698909f514d0e" string
+== Vote (carol) 2 | REJECTED: charterdao: g1k2j4wle0zy46dmfmqdl7nq82q02e2xfzfms7y2 signed v1 (8003ee20) but the charter head is now v4 (f06aff0b); review the redline and sign again
+== Sign (carol) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 9641438 STORAGE DELTA: 1 bytes 
+   -> "f06aff0be46e687718b5f477f8ea24dadc5b2be225cc1b3dba8b95d86f5e0ba4" string
 
-== Vote (carol) 2 | GAS USED: 7946695 STORAGE DELTA: 324 bytes 
+== Vote (carol) 2 | GAS USED: 7954401 STORAGE DELTA: 324 bytes 
 
 
 ### 5. the conflict: refresh after main moved, resolve the region, review, merge
-== Review (bob) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | REJECTED: redline: merge request !2 is stale (target main moved to 395bafb3); call Refresh
-== Refresh (bob) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 34115958 STORAGE DELTA: 18 bytes 
+== Review (bob) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | REJECTED: redline: merge request !2 is stale (target main moved to f06aff0b); call Refresh
+== Refresh (bob) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 34209132 STORAGE DELTA: 18 bytes 
    -> true bool
 
    region text: 53 lines
-== ResolveRegion (bob) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 33353547 STORAGE DELTA: -131 bytes 
+== ResolveRegion (bob) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 33372918 STORAGE DELTA: -131 bytes 
 
    captured docs/render-samples/mr-resolved.md (4885 bytes)
-== Review (devtest) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 9517582 STORAGE DELTA: 206 bytes 
+== Review (devtest) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 9531773 STORAGE DELTA: 206 bytes 
 
-== Review (carol) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 9526413 STORAGE DELTA: 175 bytes 
+== Review (carol) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 9540604 STORAGE DELTA: 175 bytes 
 
-== Merge (devtest) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 17767829 STORAGE DELTA: 2473 bytes 
-   -> "2bf9d47dc9e1b31c4980f4103c4235df266bdf402ea89cc694fc73a6ab97fe65" string
+== Merge (devtest) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | REJECTED: redline: cannot merge !2 yet: timelock: 35 more blocks (policy allof(timelock(40,2-of-3(g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5,g1s6cstanezq92k8r02h5a3hqkkvglqpnmegel09,g1k2j4wle0zy46dmfmqdl7nq82q02e2xfzfms7y2))))
+   waiting for block 133 (now 98) ...
+   height 134: timelock of !2 open
+== Merge (devtest) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 17811303 STORAGE DELTA: 2474 bytes 
+   -> "1a8856eb7697807f0e28ef4bd0b3bcb610769fab038a0b5e4d99fbbf66ba6a2d" string
 
-== Sign (devtest) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 9287116 
-   -> "2bf9d47dc9e1b31c4980f4103c4235df266bdf402ea89cc694fc73a6ab97fe65" string
+== Sign (devtest) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 9649655 STORAGE DELTA: 1 bytes 
+   -> "1a8856eb7697807f0e28ef4bd0b3bcb610769fab038a0b5e4d99fbbf66ba6a2d" string
 
 
 ### 6. leave one open MR for the list page
-== Branch (carol) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 9675106 STORAGE DELTA: 215 bytes 
+== Branch (carol) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 9702653 STORAGE DELTA: 216 bytes 
 
 == redline push (carol) carol/pantry: carol: pantry twice a week
    # +1 -1 lines, 1 hunk (0 context), 134 -> 134 lines; mode Patch: single contiguous region: old lines 11..11 -> 1 new line
-   GAS USED:   17028303
-   STORAGE DELTA:  2333 bytes
-   # verified: CHARTER.md at 1362fca1368b equals the local file (6960 bytes)
-== OpenMR (carol) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 19003995 STORAGE DELTA: 2718 bytes 
+   GAS USED:   17127258
+   STORAGE DELTA:  2328 bytes
+   # verified: CHARTER.md at 7c384ce42947 equals the local file (6960 bytes)
+== OpenMR (carol) g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5 | GAS USED: 19049977 STORAGE DELTA: 2718 bytes 
    -> 3 int
 
 
 ### 7. captures
-   captured docs/render-samples/home.md (3630 bytes)
-   captured docs/render-samples/html/home.html (67894 bytes)
+   captured docs/render-samples/home.md (5125 bytes)
+   captured docs/render-samples/html/home.html (70341 bytes)
    captured docs/render-samples/namespace.md (500 bytes)
-   captured docs/render-samples/repo.md (9283 bytes)
-   captured docs/render-samples/html/repo.html (78459 bytes)
+   captured docs/render-samples/repo.md (10171 bytes)
+   captured docs/render-samples/html/repo.html (79805 bytes)
    captured docs/render-samples/graph.md (3087 bytes)
    captured docs/render-samples/html/graph.html (61781 bytes)
-   captured docs/render-samples/blob.md (9112 bytes)
+   captured docs/render-samples/blob.md (9877 bytes)
    captured docs/render-samples/blame.md (12548 bytes)
    captured docs/render-samples/html/blame.html (72199 bytes)
-   captured docs/render-samples/log.md (2330 bytes)
+   captured docs/render-samples/log.md (2331 bytes)
    captured docs/render-samples/commit.md (3697 bytes)
    captured docs/render-samples/html/commit.html (63514 bytes)
-   captured docs/render-samples/commit-merge.md (2508 bytes)
+   captured docs/render-samples/commit-merge.md (2509 bytes)
    captured docs/render-samples/diff.md (4862 bytes)
    captured docs/render-samples/html/diff.html (64552 bytes)
-   captured docs/render-samples/mrs.md (1852 bytes)
+   captured docs/render-samples/mrs.md (2415 bytes)
    captured docs/render-samples/mr-merged.md (4901 bytes)
    captured docs/render-samples/charterdao.md (5236 bytes)
    captured docs/render-samples/html/charterdao.html (63773 bytes)
 V1=8003ee20c1fa1b877c5e4cb31832a680d8131c9fdda9e084cab5a81a5b918ec6
 V2=e5d6108dd97389bc360d0ee112c3e88ed9b39a26b0846301e586c9ec46d179b4
-HEAD=2bf9d47dc9e1b31c4980f4103c4235df266bdf402ea89cc694fc73a6ab97fe65
+HEAD=1a8856eb7697807f0e28ef4bd0b3bcb610769fab038a0b5e4d99fbbf66ba6a2d
 
 ### 8. Render query gas (MsgRun calling Render, minus an empty-run baseline)
+charterdao:
     render gas     bytes  path
-(baseline 9047221)            MsgRun importing the realm, no Render call
-       3545435      3630  (home)
-      32984992      9283  g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter
-      17001013      3087  g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/graph
-       9234842      9112  g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/blob/main/CHARTER.md
-      46158214     12548  g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/blame/main/CHARTER.md
-      11878545      2330  g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/log
-      23869769      2508  g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/2bf9d47dc9e1b31c4980f4103c4235df266bdf402ea89cc694fc73a6ab97fe65
-      43930459      4862  g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/diff/8003ee20..main/CHARTER.md
-      10627805      1845  g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/mrs
-      18239477      4901  g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/mr/1
-      14025324      3256  g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/mr/2
-      15814927      3777  g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/mr/3
+(baseline 6450499)            MsgRun importing the realm, no Render call
+      95463995      5236  (home)
+redline:
+    render gas     bytes  path
+(baseline 9089287)            MsgRun importing the realm, no Render call
+       3704199      5125  (home)
+      33431025     10171  g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter
+      17013035      3087  g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/graph
+       9516868      9877  g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/blob/main/CHARTER.md
+      46185189     12548  g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/blame/main/CHARTER.md
+      11822883      2331  g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/log
+      23918432      2509  g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/1a8856eb7697807f0e28ef4bd0b3bcb610769fab038a0b5e4d99fbbf66ba6a2d
+      43949216      4862  g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/diff/8003ee20..main/CHARTER.md
+      11083267      2415  g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/mrs
+      18239497      4901  g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/mr/1
+      14030524      3256  g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/mr/2
+      16201738      3798  g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/mr/3

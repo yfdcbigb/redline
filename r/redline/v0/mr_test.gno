@@ -315,7 +315,7 @@ func TestMRTimelockAfterApprovals(cur realm, t *testing.T) {
 	uassert.True(t, strings.Contains(page, "37 more blocks"), page)
 	uassert.True(t, strings.Contains(page, "2 of 2 required approvals"), page)
 	testing.SetRealm(testing.NewUserRealm(alice))
-	uassert.AbortsContains(t, cur, "does not allow this merge: timelock: 37 more blocks", func() {
+	uassert.AbortsContains(t, cur, "redline: cannot merge !"+strconv.Itoa(n)+" yet: timelock: 37 more blocks (policy allof(timelock(40,", func() {
 		redline.Merge(cross(cur), repo, n)
 	})
 	testing.SkipHeights(36)

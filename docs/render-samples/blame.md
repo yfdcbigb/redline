@@ -8,7 +8,7 @@
 |---|---|---:|---|
 | [8003ee20](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/8003ee20c1fa1b877c5e4cb31832a680d8131c9fdda9e084cab5a81a5b918ec6) | `g1jg8m…sqf5` | 121 | v1: charter of the Lanternwick Commons |
 | [3fa27ea7](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/3fa27ea7f90bfbb7a05f677023890d568681ce9b1d40f6ec3f60738145d3c35e) | `g1k2j4…s7y2` | 1 | carol: lower the contribution to 10 tokens |
-| [2bf9d47d](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/2bf9d47dc9e1b31c4980f4103c4235df266bdf402ea89cc694fc73a6ab97fe65) | `g1jg8m…sqf5` | 1 | Merge \!2: Quorum of one quarter |
+| [1a8856eb](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/1a8856eb7697807f0e28ef4bd0b3bcb610769fab038a0b5e4d99fbbf66ba6a2d) | `g1jg8m…sqf5` | 1 | Merge \!2: Quorum of one quarter |
 | [e5d6108d](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter/-/commit/e5d6108dd97389bc360d0ee112c3e88ed9b39a26b0846301e586c9ec46d179b4) | `g1jg8m…sqf5` | 11 | v2: add the repair café \(Article 9\.6\-9\.16\) |
 
 ```
@@ -63,7 +63,7 @@
  49                         6.1 The annual assembly is held in the first week of March.
  50                         6.2 An extraordinary assembly is called by the stewards or by ten members in writing.
  51                         6.3 Notice of an assembly is given at least fourteen days in advance.
- 52  2bf9d47d  g1jg8m…sqf5  6.4 Quorum is three tenths of members who have signed the current charter.
+ 52  1a8856eb  g1jg8m…sqf5  6.4 Quorum is three tenths of members who have signed the current charter.
  53  8003ee20  g1jg8m…sqf5  6.5 Assemblies may be held in person, online, or both.
  54                         6.6 Minutes of every assembly are committed to the Commons records repository within seven days.
  55                         
