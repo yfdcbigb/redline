@@ -14,3 +14,8 @@ BRIEF-*.md
 
 # Claude Code local state
 .claude/
+
+# demo video renders (drafts are reviewed locally, never committed)
+*.mp4
+*.webm
+*.mov
