@@ -1,0 +1,206 @@
+redline push against a local gnodev (gno v1.8.1, chain id dev), 2026-12-06
+==========================================================================
+
+Node:   gnodev local -no-watch -node-rpc-listener 127.0.0.1:36657 -web-listener 127.0.0.1:9888 \
+          -paths gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 .
+Key:    gnodev's public devtest key (g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5), empty password
+Repo:   CreateRepo("charter", "") -> "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter"   (GAS USED 8,079,904, STORAGE DELTA 5,338 bytes)
+Files:  v1.md 120 lines (line 7 holds backslashes, quotes, an apostrophe and non-ASCII text);
+        v2.md = v1 with lines 30..45 rewritten (16 contiguous lines, more than the 10-row web form);
+        v3.md = v2 with line 4 changed, line 60 replaced by 2 lines, line 110 deleted (3 regions);
+        v4-crlf.md = v3 with CRLF line endings.
+Common flags below: -remote 127.0.0.1:36657 -repo g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter -path CHARTER.md -key devtest -home '<redline>\.tools\gnohome'
+(gnokey resolved with -gnokey <path to gnokey.exe>.)
+
+Summary
+-------
+  step                         chosen  GAS USED     STORAGE DELTA  verified on chain
+  v1  new file (120 lines)     Commit  37,367,750   18,992 bytes   yes
+  v2  16-line block 30..45     Patch   28,203,765    3,362 bytes   yes
+  v3  3 regions (+3 -3)        Commit  40,589,774    6,191 bytes   yes
+  v4  same as v3, CRLF         none    (no tx: "no changes")
+
+  Same v2 edit sent as a whole-file Commit (-mode commit) in a fresh repo "charter2" after the
+  same v1: GAS USED 29,364,771, STORAGE DELTA 3,352 bytes. So Patch saved 1.16M gas (4%) here
+  and sent 1.3 KB of text instead of 12 KB; storage is the same (the 10-byte gap is the
+  commit message length).
+
+Cross-checks
+------------
+  * Each dry-run command was sourced in bash with gnokey shadowed by a function: the content
+    (v1) and Patch text (v2) arguments came back byte for byte equal to the file / lines 30..45.
+  * After each broadcast, redline re-reads the file at the returned commit id (qeval Read) and
+    compares it with the normalized local file ("# verified: ...").
+  * The realm's own Diff(repo, v1, v2, path) and Diff(repo, v2, v3, path) outputs are byte-equal
+    to the hunks redline printed with -diff (39 and 27 lines).
+  * Errors: unknown repo -> 'redline: unknown repo "nobody/x" (ids are <creator>/<name>)',
+    unknown branch -> 'redline: unknown branch "nope"', both exit 1; a path missing on an
+    existing branch becomes a Commit with parent = head.
+
+== 1. dry run, v1 (empty branch -> Commit) ======================================
+$ redline push -remote 127.0.0.1:36657 -repo g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter -path CHARTER.md -key devtest -home '<redline>\.tools\gnohome' -msg 'v1: initial charter (120 lines)' v1.md
+# remote http://127.0.0.1:36657  realm gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0
+# repo g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter  branch main  head (empty branch)
+# path CHARTER.md: not on the branch yet; local v1.md has 120 lines, 12604 bytes
+# +120 -0 lines, 1 hunk (0 context), 0 -> 120 lines; mode Commit: new file: Commit with the whole content
+# dry run: run this command (or rerun with -broadcast)
+gnokey maketx call -pkgpath gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 -func Commit -args g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter -args main -args CHARTER.md -args $'Article 1. The members of the Example Cooperative agree that clause 7 applies to every working group.\nArticle 2. The members of the Example Cooperative agree that clause 14 applies to every working group.\nArticle 3. The members of the Example Cooperative agree that clause 21 applies to every working group.\nArticle 4. The members of the Example Cooperative agree that clause 28 applies to every workin ...[cut, 13161 chars]
+
+== 1b. broadcast, v1 ============================================================
+$ redline push -broadcast -remote 127.0.0.1:36657 -repo g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter -path CHARTER.md -key devtest -home '<redline>\.tools\gnohome' -msg 'v1: initial charter (120 lines)' v1.md
+# remote http://127.0.0.1:36657  realm gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0
+# repo g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter  branch main  head (empty branch)
+# path CHARTER.md: not on the branch yet; local v1.md has 120 lines, 12604 bytes
+# +120 -0 lines, 1 hunk (0 context), 0 -> 120 lines; mode Commit: new file: Commit with the whole content
+# broadcasting Commit with gnokey
+("caa9d1abce5b3f43234945cbce48fabb8c9e248223c1127c979bbae6e1af1dcb" string)
+
+
+OK!
+GAS WANTED: 3000000000
+GAS USED:   37367750
+HEIGHT:     5
+STORAGE DELTA:  18992 bytes
+STORAGE FEE:    1899200ugnot
+TOTAL TX COST:  4899200ugnot
+TX HASH:    RPspspPiSzVcwKnf0AcO5/fi4MvSZQBAMdCOsJ55Jtk=
+# commit caa9d1abce5b3f43234945cbce48fabb8c9e248223c1127c979bbae6e1af1dcb
+# verified: CHARTER.md at caa9d1abce5b equals the local file (12604 bytes)
+
+== 2. dry run with -diff, v2 (16 contiguous lines -> Patch) ======================
+$ redline push -diff -remote 127.0.0.1:36657 -repo g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter -path CHARTER.md -key devtest -home '<redline>\.tools\gnohome' -msg 'v2: rewrite articles 30-45' v2.md
+# remote http://127.0.0.1:36657  realm gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0
+# repo g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter  branch main  head caa9d1abce5b3f43234945cbce48fabb8c9e248223c1127c979bbae6e1af1dcb
+# path CHARTER.md: 120 lines on chain; local v2.md has 120 lines, 12236 bytes
+# +16 -16 lines, 1 hunk (0 context), 120 -> 120 lines; mode Patch: single contiguous region: old lines 30..45 -> 16 new lines
+# --- chain/CHARTER.md
+# +++ local/CHARTER.md
+# @@ -27,22 +27,22 @@
+#  Article 27. The members of the Example Cooperative agree that clause 189 applies to every working group.
+#  Article 28. The members of the Example Cooperative agree that clause 196 applies to every working group.
+#  Article 29. The members of the Example Cooperative agree that clause 203 applies to every working group.
+# -Article 30. The members of the Example Cooperative agree that clause 210 applies to every working group.
+# -Article 31. The members of the Example Cooperative agree that clause 217 applies to every working group.
+# -Article 32. The members of the Example Cooperative agree that clause 224 applies to every working group.
+# -Article 33. The members of the Example Cooperative agree that clause 231 applies to every working group.
+# -Article 34. The members of the Example Cooperative agree that clause 238 applies to every working group.
+# -Article 35. The members of the Example Cooperative agree that clause 245 applies to every working group.
+# -Article 36. The members of the Example Cooperative agree that clause 252 applies to every working group.
+# -Article 37. The members of the Example Cooperative agree that clause 259 applies to every working group.
+# -Article 38. The members of the Example Cooperative agree that clause 266 applies to every working group.
+# -Article 39. The members of the Example Cooperative agree that clause 273 applies to every working group.
+# -Article 40. The members of the Example Cooperative agree that clause 280 applies to every working group.
+# -Article 41. The members of the Example Cooperative agree that clause 287 applies to every working group.
+# -Article 42. The members of the Example Cooperative agree that clause 294 applies to every working group.
+# -Article 43. The members of the Example Cooperative agree that clause 301 applies to every working group.
+# -Article 44. The members of the Example Cooperative agree that clause 308 applies to every working group.
+# -Article 45. The members of the Example Cooperative agree that clause 315 applies to every working group.
+# +Article 30. Rewritten in v2: working groups report to the assembly every quarter.
+# +Article 31. Rewritten in v2: working groups report to the assembly every quarter.
+# +Article 32. Rewritten in v2: working groups report to the assembly every quarter.
+# +Article 33. Rewritten in v2: working groups report to the assembly every quarter.
+# +Article 34. Rewritten in v2: working groups report to the assembly every quarter.
+# +Article 35. Rewritten in v2: working groups report to the assembly every quarter.
+# +Article 36. Rewritten in v2: working groups report to the assembly every quarter.
+# +Article 37. Rewritten in v2: working groups report to the assembly every quarter.
+# +Article 38. Rewritten in v2: working groups report to the assembly every quarter.
+# +Article 39. Rewritten in v2: working groups report to the assembly every quarter.
+# +Article 40. Rewritten in v2: working groups report to the assembly every quarter.
+# +Article 41. Rewritten in v2: working groups report to the assembly every quarter.
+# +Article 42. Rewritten in v2: working groups report to the assembly every quarter.
+# +Article 43. Rewritten in v2: working groups report to the assembly every quarter.
+# +Article 44. Rewritten in v2: working groups report to the assembly every quarter.
+# +Article 45. Rewritten in v2: working groups report to the assembly every quarter.
+#  Article 46. The members of the Example Cooperative agree that clause 322 applies to every working group.
+#  Article 47. The members of the Example Cooperative agree that clause 329 applies to every working group.
+#  Article 48. The members of the Example Cooperative agree that clause 336 applies to every working group.
+# dry run: run this command (or rerun with -broadcast)
+gnokey maketx call -pkgpath gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 -func Patch -args g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter -args main -args CHARTER.md -args 30 -args 45 -args $'Article 30. Rewritten in v2: working groups report to the assembly every quarter.\nArticle 31. Rewritten in v2: working groups report to the assembly every quarter.\nArticle 32. Rewritten in v2: working groups report to the assembly every quarter.\nArticle 33. Rewritten in v2: working groups report to the assembly every quarter.\nArticle 34. Rewritten in v2: working groups report to the assembly every quarter.\nArticle 35. Rewritten in v2: working groups report to the assembly every quarter.\nArticle 36. Rewritten in v2: working groups report to the assembly every quarter.\nArticle 37. Rewritten in v2: working groups report to the assembly every quarter.\nArticle 38. Rewritten in v2: working groups report to the assembly every quarter.\nArticle 39. Rewritten in v2: working groups report to the assembly every quarter.\nArticle 40. Rewritten in v2: working groups report to the assembly every quarter.\nArticle 41. Rewritten in v2: working groups report to the assembly every quarter.\nArticle 42. Rewritten in v2: working groups report to the assembly every quarter.\nArticle 43. Rewritten in v2: working groups report to the assembly every quarter.\nArticle 44. Rewritten in v2: working groups report to the assembly every quarter.\nArticle 45. Rewritten in v2: working groups report to the assembly every quarter.\n' -args caa9d1abce5b3f43234945cbce48fabb8c9e248223c1127c979bbae6e1af1dcb -args 'v2: rewrite articles 30-45' -gas-fee 3000000ugnot -gas-wanted 3000000000 -chainid dev -remote 127.0.0.1:36657 -home '<redline>\.tools\gnohome' -broadcast devtest
+
+== 2b. broadcast, v2 ============================================================
+$ redline push -broadcast -remote 127.0.0.1:36657 -repo g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter -path CHARTER.md -key devtest -home '<redline>\.tools\gnohome' -msg 'v2: rewrite articles 30-45' v2.md
+# remote http://127.0.0.1:36657  realm gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0
+# repo g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter  branch main  head caa9d1abce5b3f43234945cbce48fabb8c9e248223c1127c979bbae6e1af1dcb
+# path CHARTER.md: 120 lines on chain; local v2.md has 120 lines, 12236 bytes
+# +16 -16 lines, 1 hunk (0 context), 120 -> 120 lines; mode Patch: single contiguous region: old lines 30..45 -> 16 new lines
+# broadcasting Patch with gnokey
+("74321f921f8a2415ba1f12d05b2fe091042c871645228549a8a1dc37bc905192" string)
+
+
+OK!
+GAS WANTED: 3000000000
+GAS USED:   28203765
+HEIGHT:     7
+STORAGE DELTA:  3362 bytes
+STORAGE FEE:    336200ugnot
+TOTAL TX COST:  3336200ugnot
+TX HASH:    Qlu1wsvBdGTZa2MrXSu0kewjpVWcl9jBWsQqUFGXEkk=
+# commit 74321f921f8a2415ba1f12d05b2fe091042c871645228549a8a1dc37bc905192
+# verified: CHARTER.md at 74321f921f8a equals the local file (12236 bytes)
+
+== 3. dry run with -diff, v3 (3 regions -> Commit) ===============================
+$ redline push -diff -remote 127.0.0.1:36657 -repo g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter -path CHARTER.md -key devtest -home '<redline>\.tools\gnohome' -msg 'v3: amend 4, insert 60a, drop 110' v3.md
+# remote http://127.0.0.1:36657  realm gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0
+# repo g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter  branch main  head 74321f921f8a2415ba1f12d05b2fe091042c871645228549a8a1dc37bc905192
+# path CHARTER.md: 120 lines on chain; local v3.md has 120 lines, 12030 bytes
+# +3 -3 lines, 3 hunks (0 context), 120 -> 120 lines; mode Commit: 3 separate changed regions: one Patch cannot express them, Commit the whole file
+# --- chain/CHARTER.md
+# +++ local/CHARTER.md
+# @@ -1,7 +1,7 @@
+#  Article 1. The members of the Example Cooperative agree that clause 7 applies to every working group.
+#  Article 2. The members of the Example Cooperative agree that clause 14 applies to every working group.
+#  Article 3. The members of the Example Cooperative agree that clause 21 applies to every working group.
+# -Article 4. The members of the Example Cooperative agree that clause 28 applies to every working group.
+# +Article 4. Amended in v3: quorum is 2/3 of members.
+#  Article 5. The members of the Example Cooperative agree that clause 35 applies to every working group.
+#  Article 6. The members of the Example Cooperative agree that clause 42 applies to every working group.
+#  Article 7. Paths like C:\charter\new must keep their backslashes; "quotes" and it's fine. Ünïcödé: 世界
+# @@ -57,7 +57,8 @@
+#  Article 57. The members of the Example Cooperative agree that clause 399 applies to every working group.
+#  Article 58. The members of the Example Cooperative agree that clause 406 applies to every working group.
+#  Article 59. The members of the Example Cooperative agree that clause 413 applies to every working group.
+# -Article 60. The members of the Example Cooperative agree that clause 420 applies to every working group.
+# +Article 60. Amended in v3.
+# +Article 60a. Inserted in v3.
+#  Article 61. The members of the Example Cooperative agree that clause 427 applies to every working group.
+#  Article 62. The members of the Example Cooperative agree that clause 434 applies to every working group.
+#  Article 63. The members of the Example Cooperative agree that clause 441 applies to every working group.
+# @@ -107,7 +108,6 @@
+#  Article 107. The members of the Example Cooperative agree that clause 749 applies to every working group.
+#  Article 108. The members of the Example Cooperative agree that clause 756 applies to every working group.
+#  Article 109. The members of the Example Cooperative agree that clause 763 applies to every working group.
+# -Article 110. The members of the Example Cooperative agree that clause 770 applies to every working group.
+#  Article 111. The members of the Example Cooperative agree that clause 777 applies to every working group.
+#  Article 112. The members of the Example Cooperative agree that clause 784 applies to every working group.
+#  Article 113. The members of the Example Cooperative agree that clause 791 applies to every working group.
+# dry run: run this command (or rerun with -broadcast)
+gnokey maketx call -pkgpath gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 -func Commit -args g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter -args main -args CHARTER.md -args $'Article 1. The members of the Example Cooperative agree that clause 7 applies to every working group.\nArticle 2. The members of the Example Cooperative agree that clause 14 applies to every working group.\nArticle 3. The members of the Example Cooperative agree that clause 21 applies to every working group.\nArticle 4. Amended in v3: quorum is 2/3 of members.\nArticle 5. The members of the Example Coo ...[cut, 12651 chars]
+
+== 3b. broadcast, v3 ============================================================
+$ redline push -broadcast -remote 127.0.0.1:36657 -repo g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter -path CHARTER.md -key devtest -home '<redline>\.tools\gnohome' -msg 'v3: amend 4, insert 60a, drop 110' v3.md
+# remote http://127.0.0.1:36657  realm gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0
+# repo g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter  branch main  head 74321f921f8a2415ba1f12d05b2fe091042c871645228549a8a1dc37bc905192
+# path CHARTER.md: 120 lines on chain; local v3.md has 120 lines, 12030 bytes
+# +3 -3 lines, 3 hunks (0 context), 120 -> 120 lines; mode Commit: 3 separate changed regions: one Patch cannot express them, Commit the whole file
+# broadcasting Commit with gnokey
+("c9c64a44e2b98cdfb331d3136956e116ec5b66219a6ba2ba837b2e71daf96504" string)
+
+
+OK!
+GAS WANTED: 3000000000
+GAS USED:   40589774
+HEIGHT:     9
+STORAGE DELTA:  6191 bytes
+STORAGE FEE:    619100ugnot
+TOTAL TX COST:  3619100ugnot
+TX HASH:    so5j+XXdQpkgw0RcVyRaTmkY+Bwg6A9X2gXzsj+7Ogw=
+# commit c9c64a44e2b98cdfb331d3136956e116ec5b66219a6ba2ba837b2e71daf96504
+# verified: CHARTER.md at c9c64a44e2b9 equals the local file (12030 bytes)
+
+== 4. broadcast, v4-crlf.md (same text as v3 with CRLF) ==========================
+$ redline push -broadcast -remote 127.0.0.1:36657 -repo g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter -path CHARTER.md -key devtest -home '<redline>\.tools\gnohome' v4-crlf.md
+# remote http://127.0.0.1:36657  realm gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0
+# repo g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/charter  branch main  head c9c64a44e2b98cdfb331d3136956e116ec5b66219a6ba2ba837b2e71daf96504
+# path CHARTER.md: 120 lines on chain; local v4-crlf.md has 120 lines, 12030 bytes, normalized
+# no changes (local file equals the branch head)
+no changes
