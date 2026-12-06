@@ -97,6 +97,9 @@ func mustHaveSigned(who address) {
 	if redline.HasSignedHead(charterRepo, CharterBranch, who) {
 		return
 	}
+	if !charterExists() {
+		panic("charterdao: " + noCharter)
+	}
 	head := redline.Head(charterRepo, CharterBranch)
 	signed := redline.SignedCommit(charterRepo, who)
 	if signed == "" {
@@ -104,6 +107,18 @@ func mustHaveSigned(who address) {
 	}
 	panic("charterdao: " + who.String() + " signed " + version(signed) + " (" + short(signed) + ") but the charter head is now " +
 		version(head) + " (" + short(head) + "); review the redline and sign again")
+}
+
+const noCharter = "No charter set yet - the admin must call SetCharter with an existing redline repo."
+
+// charterExists reports whether the charter repo exists in the redline
+// realm. redline.Head and the other reads panic for an unknown repo id,
+// and the deployed redline/v0 has no non-panicking existence check, so this
+// asks its Render, which never panics on an id: an unknown repo renders
+// "# Not found ... No repo ...", a known repo with an unknown route
+// renders "Unknown route ...".
+func charterExists() bool {
+	return !strings.Contains(redline.Render(charterRepo+"/-/exists"), "# Not found\n\nNo repo ")
 }
 
 // version labels a charter commit "vN" by its position on main's
@@ -148,6 +163,10 @@ func Render(path string) string {
 	sb.WriteString("Members vote only with a signature on the exact current charter head (`redline.HasSignedHead`). " +
 		"When an amendment is committed or merged, every earlier signature stops counting until the member reads the " +
 		"redline and signs the new head.\n\n")
+	if !charterExists() {
+		sb.WriteString("_" + noCharter + "_\n")
+		return sb.String()
+	}
 	head := redline.Head(charterRepo, CharterBranch)
 	if head == "" {
 		sb.WriteString("_The charter repo " + sanitize.InlineCode(charterRepo) + " has no commits yet._\n")

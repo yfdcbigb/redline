@@ -18,6 +18,29 @@ var (
 	bob   = testutils.TestAddress("bob")
 )
 
+// TestNoCharterYet: before SetCharter points at an existing repo, Render
+// explains what is missing instead of panicking with "redline: unknown
+// repo", and Propose/Vote fail with the same message. Runs first, while
+// no redline repo exists.
+func TestNoCharterYet(cur realm, t *testing.T) {
+	r := charterdao.Render("")
+	uassert.True(t, strings.Contains(r, "# Charter DAO"), r)
+	uassert.True(t, strings.Contains(r, "No charter set yet - the admin must call SetCharter"), r)
+	uassert.False(t, strings.Contains(r, "## Signatures"), r)
+
+	testing.SetRealm(testing.NewUserRealm(alice))
+	uassert.AbortsContains(t, cur, "No charter set yet", func() {
+		charterdao.Propose(cross(cur), "Adopt budget")
+	})
+	uassert.AbortsContains(t, cur, "No charter set yet", func() {
+		charterdao.Vote(cross(cur), 1, true)
+	})
+	// pointing at a repo that does not exist (yet) is just as graceful
+	charterdao.SetCharter(cross(cur), alice.String()+"/charter")
+	r = charterdao.Render("")
+	uassert.True(t, strings.Contains(r, "No charter set yet"), r)
+}
+
 func TestVoteRequiresSignedHead(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
 	charter := redline.CreateRepo(cross(cur), "charter", "")
