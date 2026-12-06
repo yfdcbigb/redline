@@ -87,3 +87,41 @@ Written by `scripts/onyx/demo.sh`. Times are 北京时间 (UTC+8).
 | dave | `g160fxg4wfhxfxesw3jzhcq8qspg62ynu3n6kduv` | 0.0000 | 0.5000 |
 
 Repo `g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter`; pages: `gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter`, `gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/mrs`, charterdao `gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao:`.
+
+## Try-it verification
+
+Run 2026-12-06 21:43:34–21:44:37 (北京时间) on onyx-1, `https://rpc.onyx.testnets.gno.land:443`, heights 1667233–1667248.
+The README section "Try it on onyx-1" was executed as written, in order: its code block was extracted from the README and
+run by bash, with the `gnokey add` line skipped, `ME`/`FRIEND` set to the existing throwaway demo keys bob
+(`g10v3zrlm8fr6zlfccue5fkydk3gv6t9nfz3l39s`) and carol (`g1hfhfm0znqpjaj2cqxx3ksmnkwn3vtr7hx8726z`), and a gnokey wrapper
+that maps the key names `me`/`friend` to them and supplies the demo keybase password on stdin (never printed or logged).
+Every call goes through the README's `rl` helper: simulated first, then broadcast with gas wanted = simulated gas × 1.3 +
+100,000 and the fee at 1 ugnot per 1000 gas. New repo: `g10v3zrlm8fr6zlfccue5fkydk3gv6t9nfz3l39s/tryit-20025` (the demo repo
+`…/charter` was not touched). Policy `nofm:1:<bob>,<carol>`, no timelock, so the Merge went through at once.
+
+| # | time (北京时间) | signer | func | args | result | tx hash | height | gas used | gas wanted | fee (ugnot) | storage (B) | deposit (ugnot) |
+|---:|---|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| 1 | 2026-12-06 21:43:39 | bob (ME) | CreateRepo | tryit-20025, nofm:1:g10v3zrlm8fr6zlfcc… | OK → "g10v3zrlm8fr6zlfccu… | `4QLebWzG9aJAYMBu/D71X/CGhS3IlRK0KYgphdlUQmY=` | 1667233 | 10138140 | 13279608 | 13280 | 5703 | 570300 |
+| 2 | 2026-12-06 21:43:46 | bob (ME) | Commit | g10v3zrlm8fr6zlfccue5fkyd…, main, notes.md, # Notes⏎line two⏎line three, , first version | OK → "25855b0fa2770a3a4ac… | `itT25hqx3dIFmxIINPNk0+McMJgChJdxqEUTIQ1ZwuY=` | 1667235 | 12577149 | 16450319 | 16451 | 1208 | 120800 |
+| 3 | 2026-12-06 21:43:53 | carol (FRIEND) | Branch | g10v3zrlm8fr6zlfccue5fkyd…, main, friend/fix | OK | `pdF5zvWSOh7WZ052cjEKA758Rh7SHdpOQaRDWb22Zes=` | 1667237 | 9607082 | 12589232 | 12590 | 215 | 21500 |
+| 4 | 2026-12-06 21:44:01 | carol (FRIEND) | Patch | g10v3zrlm8fr6zlfccue5fkyd…, friend/fix, notes.md, 3, 3, line three, fixed, 25855b0fa2770a3a4aca4de72…, fix line three | OK → "7aec86a2eb9d4d930cf… | `47+WzzbTwoVdHbbzwQ0BDkJ9MRNMv8U8QV5fq5pq9HY=` | 1667238 | 14021788 | 18328350 | 18329 | 887 | 88700 |
+| 5 | 2026-12-06 21:44:07 | carol (FRIEND) | OpenMR | g10v3zrlm8fr6zlfccue5fkyd…, friend/fix, main, Fix line three | OK → 1 int | `yiERJp/l/IWhHf5e02L3h33Rare1fdq7mFjJ09ofYq4=` | 1667240 | 14043639 | 18356756 | 18357 | 3015 | 301500 |
+| 6 | 2026-12-06 21:44:14 | bob (ME) | Review | g10v3zrlm8fr6zlfccue5fkyd…, 1, true, looks good | OK | `Q8DmKSSfNaFbj0nlgL1Dl3sg6w/TFBHH5c6oGW6rm+k=` | 1667242 | 9355446 | 12262105 | 12263 | 206 | 20600 |
+| 7 | 2026-12-06 21:44:21 | bob (ME) | Merge | g10v3zrlm8fr6zlfccue5fkyd…, 1 | OK → "1d56fa1e631734447c7… | `zfs9J7e9iDWp01/uY9J+gOPQpCeYwIX2aNXLtfPi4Rs=` | 1667244 | 12887658 | 16853981 | 16854 | 746 | 74600 |
+| 8 | 2026-12-06 21:44:28 | bob (ME) | Sign | g10v3zrlm8fr6zlfccue5fkyd…, main | OK → "1d56fa1e631734447c7… | `BJrcYVpXxASa4+QcwbvXdAcCodUzQkpxHtePRqfFiSs=` | 1667246 | 9575098 | 12547653 | 12548 | 210 | 21000 |
+| 9 | 2026-12-06 21:44:35 | carol (FRIEND) | Sign | g10v3zrlm8fr6zlfccue5fkyd…, main | OK → "1d56fa1e631734447c7… | `1ZR0LN2hX1BJjVmFxExsNQNc4PGy9/yjKHSoqNpqrUQ=` | 1667248 | 9582866 | 12557751 | 12558 | 203 | 20300 |
+
+Totals: 9 txs, all OK, 101,788,866 gas used, fees 133,230 ugnot, storage 12,393 B, deposits 1,239,300 ugnot: **1.3725 GNOT**
+(bob 0.8787: 2.1044 → 1.2257 GNOT; carol 0.4938: 1.6397 → 1.1459 GNOT). The main wallet `redline` paid nothing (238.0948 GNOT
+before and after).
+
+Read-only checks after step 6 (vm/qeval, vm/qrender; no tx): `HasSignedHead(repo, "main", carol)` → `(true bool)`;
+`Read(repo, "main", "notes.md")` → `("# Notes\nline two\nline three, fixed\n" string)`; `Render(repo/-/mr/1)` → "!1 Fix line
+three … **merged** … merged as 1d56fa1e", approved by bob (owner), carol listed as "author, cannot review".
+
+CLI checks (read-only / dry run, no tx), 2026-12-06 21:48 北京时间, as written in the README "CLI" section:
+
+| Command | Result |
+|---|---|
+| `redline pkgdiff -remote $REMOTE -stat gno.land/p/g1magld5ptgzaktqcexxq0pgq5lmdf0kz6re8hlv/addrset/v0 …/addrset/v1` | exit 0, `6 files: 0 added, 2 removed, 3 changed, 1 unchanged; +60 -222 lines` (same as [pkgdiff-onyx.txt](pkgdiff-onyx.txt)) |
+| `redline push -remote $REMOTE -chainid $CHAINID -repo …/tryit-20025 -path notes.md -key me -msg "edit line two" notes.md` | exit 0, plan `mode Patch: single contiguous region: old lines 2..2 -> 1 new line` and the gnokey `Patch` command; not broadcast |
