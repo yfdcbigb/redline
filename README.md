@@ -48,7 +48,9 @@ repo id from the page.
 
 All of these URLs returned HTTP 200 with rendered content on 2026-12-06.
 
-**Demo video:** _placeholder, link added at submission._
+**Demo video (3:28):** https://youtu.be/xQELrWjdFbU
+
+[![Redline demo video](https://img.youtube.com/vi/xQELrWjdFbU/maxresdefault.jpg)](https://youtu.be/xQELrWjdFbU)
 
 ## 60-second tour for judges
 
