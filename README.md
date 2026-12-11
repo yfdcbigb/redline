@@ -6,7 +6,7 @@
 - **Live on onyx-1:** the [redline/v0 realm](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0) with a demo charter repo, and [charterdao](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao), where only members who signed the current charter may vote.
 - **Gno-native:** diff, three-way merge and blame run inside the contract, and `HasSignedHead(repo, branch, who)` is a plain read that any realm can import to gate an action on "signed the exact current text".
 - **Verify in 2 minutes:** click through the [60-second tour](#60-second-tour-for-judges) (no wallet), or run [Try it](#try-it-on-onyx-1) (copy-paste gnokey block, 9 txs; it took about a minute on onyx-1).
-- **Caveat:** in the deployed v0 the repo owner can commit to `main` and change the policy directly, so the timelock and 2-of-3 bind only non-owners ([Known limitations](#known-limitations)). Fixes in progress, not deployed: a DAO realm as owner, a protected-`main` option.
+- **Caveat:** in the deployed v0 the repo owner can commit to `main` and change the policy directly, so the timelock and 2-of-3 bind only non-owners ([Known limitations](#known-limitations)). Fixes are in source, not deployed: a DAO realm as owner (`r/charterdao/v1`) and a protected-`main` option ([deployed vs source](#deployed-v0-vs-source-head)).
 
 A DAO's charter, bylaws or a contract between members is usually an opaque blob: a PDF on a website, or a hash
 of one stored on chain. Nobody can see on chain what changed between two versions, who wrote which clause, who
@@ -68,6 +68,18 @@ resolved the region as "three tenths", the reviewers approved that ("three tenth
 merged. Redline has no call to rename a merge request, so the title and the merge commit message keep the original
 proposal; the merged text says three tenths.
 
+### Deployed v0 vs source HEAD
+
+Deployed packages are immutable. Everything above runs the code deployed on 2026-12-06. This repo's source has
+moved on since; these items are **in source only** (tested, not on onyx-1):
+
+| Item | Where | Status |
+|---|---|---|
+| Protected `main` (`ProtectMain`, `MainProtected`): `main` moves only by `Merge`, owner included | `r/redline/v0` | source only; ships only with a new realm version |
+| `charterdao/v1`: a DAO realm owns the charter repo, no admin, amendments merged only by vote ([design](docs/charterdao-v1.md)) | `r/charterdao/v1` | source only, deploy planned (works with the deployed `redline/v0`) |
+| `signgate`: ~40-line example realm, `Post` only after signing the current charter head | `r/signgate` | source only (uses only deployed `redline/v0` reads) |
+| charterdao no-charter fix: Render explains a missing charter instead of panicking | `r/charterdao` | source only; the live page is unaffected (charter set) |
+
 ## 60-second tour for judges
 
 1. **[charterdao](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao)**: the
@@ -106,8 +118,10 @@ Intended users; outside the demo, nobody uses Redline yet.
 - **Gno package authors and reviewers**: `redline pkgdiff` shows what changed between two published package
   versions ([gnolang/gno#6455](https://github.com/gnolang/gno/issues/6455)).
 
-Gating a realm on a signed document takes a few lines (a sketch, not deployed; `HasSignedHead` is the deployed v0
-read function `HasSignedHead(repo, branch string, who address) bool`):
+Gating a realm on a signed document takes a few lines (a sketch; `HasSignedHead` is the deployed v0 read function
+`HasSignedHead(repo, branch string, who address) bool`). A complete, tested example is
+[`r/signgate`](r/signgate/signgate.gno) (source only): a message board where `Post` works only for addresses that
+signed the current head of the `charterdao/v1` charter.
 
 ```go
 package licensegate
@@ -157,6 +171,10 @@ func Use(cur realm) {
   repo, graph, blob, blame, log, commit, diff, MR list and MR pages. Routes and storage layout: [docs/design.md](docs/design.md).
 - **`r/charterdao`**, a minimal consumer: `Propose` and `Vote` require `redline.HasSignedHead(charter, "main",
   caller)`, so after every amendment each member must read the redline and sign again.
+- **`r/charterdao/v1`** (source only): a DAO realm that creates and owns its charter repo, with no admin; members
+  propose and vote, and `main` changes only when `Execute` merges a passed amendment ([docs/charterdao-v1.md](docs/charterdao-v1.md)).
+- **`r/signgate`** (source only): the smallest import example, a board whose `Post` requires `HasSignedHead` on the
+  `charterdao/v1` charter.
 - **`cmd/redline`**, the off-chain CLI (below).
 
 Prior art: Gitopia, a Cosmos chain, hosts git with the objects stored off-chain. Redline computes diff, merge and
@@ -309,8 +327,8 @@ minutes on onyx-1, after the MR's last change), `allof:<spec>|<spec>`. See [the 
 
 ## Tests
 
-**69 Gno tests and 23 Go tests, all passing** (re-run one package at a time on 2026-12-06 with gno v1.8.1;
-`gno lint`, `go vet` clean):
+**96 Gno tests and 23 Go tests, all passing** (re-run one package at a time on 2026-12-12 with gno v1.8.1;
+`gno lint`, `go vet` clean). Packages marked "source only" are not deployed:
 
 | Package | Tests |
 |---|---:|
@@ -319,19 +337,22 @@ minutes on onyx-1, after the MR's last change), `allof:<spec>|<spec>`. See [the 
 | `p/redline/merge3` (15 table cases + 75 property checks) | 4 |
 | `p/redline/chunk` | 8 |
 | `p/redline/policy` | 7 |
-| `r/redline/v0` | 38 |
+| `r/redline/v0` (including 4 protected-`main` tests, source only) | 38 |
 | `r/charterdao` | 4 |
+| `r/charterdao/v1` (source only) | 20 |
+| `r/signgate` (source only) | 3 |
 | `cmd/redline` (Go) | 23 |
 
 ```sh
-for p in p/redline/pack p/redline/diff p/redline/merge3 p/redline/chunk p/redline/policy r/redline/v0 r/charterdao; do
+for p in p/redline/pack p/redline/diff p/redline/merge3 p/redline/chunk p/redline/policy r/redline/v0 r/charterdao \
+         r/charterdao/v1 r/signgate; do
   gno test ./$p
 done
 (cd cmd/redline && go test ./...)
 ```
 
 On Windows use the patched `gno` from `scripts/build-gno-windows.sh` (see [docs/development.md](docs/development.md)).
-The local chain, the full local demo and the onyx deploy scripts are described there too. The code is 7,115 lines
+The local chain, the full local demo and the onyx deploy scripts are described there too. The code is 9,125 lines
 of Gno in `p/` and `r/` and 2,216 lines of Go in `cmd/redline`.
 
 ## Gas and cost on onyx-1
@@ -397,11 +418,14 @@ Found while building Redline on Windows and filed against gnolang/gno (state che
   timelock and the N-of-M review bind only non-owners. The demo shows this: v2 ("add the repair café", demo-log
   step 15) and v3 ("quorum two fifths", step 26) are direct owner Patches to `main` with no merge request, and v3 is
   the change that made !2 conflict. Article 8.2 of the sample charter ("an amendment is proposed as a branch and a
-  merge request") is therefore not enforced against the owner. Mitigations:
+  merge request") is therefore not enforced against the owner. Two fixes exist in source, neither deployed (see
+  [Deployed v0 vs source HEAD](#deployed-v0-vs-source-head)):
   - (a) Let a realm with no write entry point own the repo. `CreateRepo` called from a realm makes that realm the
     owner ([redline.gno:82-88](r/redline/v0/redline.gno#L82-L88)). If the realm has no function that calls `Commit`,
     `Patch` or `SetPolicy`, nobody can use the owner rights, and `main` changes only through merge requests under
-    the policy. A DAO realm built this way, [`r/charterdao/v1`](docs/charterdao-v1.md), is written and tested but not yet deployed.
+    the policy. A DAO realm built this way, [`r/charterdao/v1`](docs/charterdao-v1.md), is written and tested (source
+    only, deploy planned). It runs on the deployed `redline/v0` as is, so this fix needs no new redline version;
+    [`r/signgate`](r/signgate/signgate.gno) (source only) shows another realm gating on its charter.
   - (b) Protected `main` (source HEAD, not deployed). `ProtectMain(repo)` is a one-way owner call: there is no
     function that turns it off. Afterwards `Commit` and `Patch` to `main` fail for everyone, owner included
     (`main of <id> is protected: it changes only by Merge`), except the first commit on an empty `main`; `main`
