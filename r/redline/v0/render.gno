@@ -356,7 +356,11 @@ func renderRepo(r *Repo) string {
 	if r.Namespace != r.Owner.String() {
 		sb.WriteString(" (realm `" + r.Namespace + "`)")
 	}
-	sb.WriteString(" · merge policy `" + r.Policy.String() + "`\n\n")
+	sb.WriteString(" · merge policy `" + r.Policy.String() + "`")
+	if r.Protected {
+		sb.WriteString(" · 🔒 main protected (changes only by merge request; policy frozen)")
+	}
+	sb.WriteString("\n\n")
 	sb.WriteString("**" + itoa(r.seq) + "** commits · **" + itoa(len(r.refs)) +
 		"** branches · **" + itoa(r.nChunks) + "** chunks stored (" + itoa(r.chunkBytes) +
 		" record bytes) · **" + itoa(len(r.sigs)) + "** signatures · " +

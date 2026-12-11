@@ -50,6 +50,9 @@ type Repo struct {
 	PolicySpec string
 	Policy     policy.Policy
 	CreatedAt  int64
+	// Protected is set once by ProtectMain and never cleared: main then
+	// advances only through Merge, and the policy is frozen.
+	Protected bool
 
 	objs   [NumBuckets]map[string]string // keyed object store, see store.gno
 	refs   map[string]string             // branch name -> packed branchRef
@@ -106,11 +109,15 @@ func CreateRepo(cur realm, name, policySpec string) string {
 
 // SetPolicy replaces the repo's merge policy (owner only). Open merge
 // requests are judged by the policy in force when Merge is called.
+// Rejected once main is protected: the policy is frozen with it.
 func SetPolicy(cur realm, repo, policySpec string) {
 	caller := cur.Previous().Address()
 	r := mustRepo(repo)
 	if caller != r.Owner {
 		panic("redline: only the owner " + r.Owner.String() + " can change the policy of " + repo)
+	}
+	if r.Protected {
+		panic("redline: main of " + repo + " is protected: the merge policy is frozen")
 	}
 	p, err := policy.Parse(policySpec, r.Owner)
 	if err != nil {
@@ -118,6 +125,25 @@ func SetPolicy(cur realm, repo, policySpec string) {
 	}
 	r.Policy, r.PolicySpec = p, policySpec
 	chain.Emit("PolicySet", "repo", repo, "policy", p.String())
+}
+
+// ProtectMain makes main of repo merge-only (owner only, one way: there
+// is no call that undoes it). Afterwards no one, the owner included, can
+// Commit or Patch main directly once it has a first commit; main moves
+// only by Merge of a merge request under the current policy, and
+// SetPolicy is rejected, so the review rule in force now cannot be
+// weakened later. Set the final policy first, then protect.
+func ProtectMain(cur realm, repo string) {
+	caller := cur.Previous().Address()
+	r := mustRepo(repo)
+	if caller != r.Owner {
+		panic("redline: only the owner " + r.Owner.String() + " can protect main of " + repo)
+	}
+	if r.Protected {
+		panic("redline: main of " + repo + " is already protected")
+	}
+	r.Protected = true
+	chain.Emit("MainProtected", "repo", repo, "policy", r.Policy.String())
 }
 
 // Commit writes `content` to `path` on `branch`. parentHash must equal the
@@ -225,6 +251,10 @@ func (r *Repo) checkWrite(author address, branch, parentHash string) (branchRef,
 	}
 	if author != r.Owner && author != b.Creator {
 		panic("redline: " + author.String() + " may not commit to " + r.ID + " branch " + branch +
+			" (create a branch and open a merge request)")
+	}
+	if r.Protected && branch == MainBranch && b.Head != "" {
+		panic("redline: main of " + r.ID + " is protected: it changes only by Merge" +
 			" (create a branch and open a merge request)")
 	}
 	head := ""

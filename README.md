@@ -150,10 +150,10 @@ func Use(cur realm) {
   merge with conflict regions), `chunk` (content-defined chunking: a file is stored as chunks keyed by sha256, so
   an amendment stores only the chunks it touches), `policy` (merge policies and their parser), `pack` (compact
   varint records, because every stored byte costs a deposit).
-- **`r/redline/v0`**, the realm. Write API (crossing): `CreateRepo`, `SetPolicy`, `Commit`, `Patch`, `Branch`,
+- **`r/redline/v0`**, the realm. Write API (crossing): `CreateRepo`, `SetPolicy`, `ProtectMain` (source HEAD), `Commit`, `Patch`, `Branch`,
   `Sign`, `OpenMR`, `Review`, `Resolve`, `ResolveRegion`, `Refresh`, `Close`, `Merge`. Read API (plain values, for
   other realms and `vm/qeval`): `Head`, `Read`, `Files`, `Log`, `Diff`, `Blame`, `SignedCommit`, `HasSignedHead`,
-  `Signatures`, `Version`, `Stats`, `CommitInfo`, `MRInfo`, `MergeBase`. `Render` serves the home page, namespace,
+  `Signatures`, `Version`, `Stats`, `CommitInfo`, `MRInfo`, `MergeBase`, `MainProtected` (source HEAD). `Render` serves the home page, namespace,
   repo, graph, blob, blame, log, commit, diff, MR list and MR pages. Routes and storage layout: [docs/design.md](docs/design.md).
 - **`r/charterdao`**, a minimal consumer: `Propose` and `Vote` require `redline.HasSignedHead(charter, "main",
   caller)`, so after every amendment each member must read the redline and sign again.
@@ -319,7 +319,7 @@ minutes on onyx-1, after the MR's last change), `allof:<spec>|<spec>`. See [the 
 | `p/redline/merge3` (15 table cases + 75 property checks) | 4 |
 | `p/redline/chunk` | 8 |
 | `p/redline/policy` | 7 |
-| `r/redline/v0` | 34 |
+| `r/redline/v0` | 38 |
 | `r/charterdao` | 4 |
 | `cmd/redline` (Go) | 23 |
 
@@ -391,19 +391,25 @@ Found while building Redline on Windows and filed against gnolang/gno (state che
 ## Known limitations
 
 - **The repo owner can bypass the merge policy (deployed v0).** `checkWrite`
-  ([r/redline/v0/redline.gno:221-226](r/redline/v0/redline.gno#L221-L226)) lets the repo owner, like a branch's
+  ([r/redline/v0/redline.gno:247-252](r/redline/v0/redline.gno#L247-L252)) lets the repo owner, like a branch's
   creator, `Commit` or `Patch` any branch directly, `main` included. `SetPolicy`
-  ([redline.gno:109-112](r/redline/v0/redline.gno#L109-L112)) lets the owner replace the policy at any time. So the
+  ([redline.gno:113-116](r/redline/v0/redline.gno#L113-L116)) lets the owner replace the policy at any time. So the
   timelock and the N-of-M review bind only non-owners. The demo shows this: v2 ("add the repair café", demo-log
   step 15) and v3 ("quorum two fifths", step 26) are direct owner Patches to `main` with no merge request, and v3 is
   the change that made !2 conflict. Article 8.2 of the sample charter ("an amendment is proposed as a branch and a
   merge request") is therefore not enforced against the owner. Mitigations:
   - (a) Let a realm with no write entry point own the repo. `CreateRepo` called from a realm makes that realm the
-    owner ([redline.gno:79-85](r/redline/v0/redline.gno#L79-L85)). If the realm has no function that calls `Commit`,
+    owner ([redline.gno:82-88](r/redline/v0/redline.gno#L82-L88)). If the realm has no function that calls `Commit`,
     `Patch` or `SetPolicy`, nobody can use the owner rights, and `main` changes only through merge requests under
     the policy. A DAO realm built this way, [`r/charterdao/v1`](docs/charterdao-v1.md), is written and tested but not yet deployed.
-  - (b) A protected-`main` option (changes to `main` only through a merge request, owner included) is being added
-    in source. It is not deployed; deployed packages are immutable, so it would ship as a new realm version.
+  - (b) Protected `main` (source HEAD, not deployed). `ProtectMain(repo)` is a one-way owner call: there is no
+    function that turns it off. Afterwards `Commit` and `Patch` to `main` fail for everyone, owner included
+    (`main of <id> is protected: it changes only by Merge`), except the first commit on an empty `main`; `main`
+    moves only by `Merge` of a merge request; and `SetPolicy` fails (`the merge policy is frozen`), so the review
+    rule cannot be weakened afterwards: set the final policy first, then protect. Other branches are unaffected.
+    The repo page shows "🔒 main protected" and `MainProtected(repo)` reads the flag. With the option off nothing
+    changes. Tests: `r/redline/v0/protect_test.gno`. Deployed packages are immutable, so this ships only with a new
+    realm version.
 - **Deployed charterdao panics without a charter.** The `r/charterdao` deployed on onyx-1 starts out pointing at
   `<deployer>/charter`; until the admin calls `SetCharter` with an existing repo, its Render page panics with
   `redline: unknown repo`, because `redline.Head` panics for an unknown repo id. On onyx-1 the charter was set at

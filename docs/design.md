@@ -169,7 +169,8 @@ Cost of a 1-line amendment on the 120-line charter: **18,111,746 gas and 2,220 B
 | Function | Rule enforced | Panic text (prefix `redline: `) |
 |---|---|---|
 | `CreateRepo(cur, name, policySpec) string` | name `[a-z0-9][a-z0-9-]{0,31}`, unique per namespace; returns the id | `repo <id> already exists` |
-| `SetPolicy(cur, repo, policySpec)` | owner only | `only the owner g1… can change the policy of <id>` |
+| `SetPolicy(cur, repo, policySpec)` | owner only; rejected once main is protected | `only the owner g1… can change the policy of <id>`, `main of <id> is protected: the merge policy is frozen` |
+| `ProtectMain(cur, repo)` (source HEAD, not deployed) | owner only, one way (no undo): afterwards `main` advances only by `Merge` (first commit on an empty `main` excepted) and the policy is frozen | `only the owner g1… can protect main of <id>`, `main of <id> is already protected`, on Commit/Patch: `main of <id> is protected: it changes only by Merge …` |
 | `Commit(cur, repo, branch, path, content, parentHash, msg) string` | caller is the repo owner or the branch creator; `parentHash == head`; ≤ 64 KiB, ≤ 1000 lines, ≤ 2000 B/line, msg 1..200 B; content differs | `stale parent: main head is <12 hex>, got <12 hex>`, `… may not commit to <id> branch main …`, `no changes to PATH` |
 | `Patch(cur, repo, branch, path, from, to, text, parentHash, msg) string` | replaces lines `from..to` (1-based); `to = from-1` inserts | `patch range a..b outside 1..n` |
 | `Branch(cur, repo, from, name)` | anyone may branch; the creator may commit to it | `branch X already exists` |

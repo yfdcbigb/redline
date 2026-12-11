@@ -184,3 +184,6 @@ func Version(repo, branch, ref string) int {
 	}
 	return depth - at + 1
 }
+
+// MainProtected reports whether ProtectMain has been called on repo.
+func MainProtected(repo string) bool { return mustRepo(repo).Protected }
