@@ -401,7 +401,7 @@ Found while building Redline on Windows and filed against gnolang/gno (state che
   - (a) Let a realm with no write entry point own the repo. `CreateRepo` called from a realm makes that realm the
     owner ([redline.gno:79-85](r/redline/v0/redline.gno#L79-L85)). If the realm has no function that calls `Commit`,
     `Patch` or `SetPolicy`, nobody can use the owner rights, and `main` changes only through merge requests under
-    the policy. A DAO realm built this way is in progress, not yet deployed.
+    the policy. A DAO realm built this way, [`r/charterdao/v1`](docs/charterdao-v1.md), is written and tested but not yet deployed.
   - (b) A protected-`main` option (changes to `main` only through a merge request, owner included) is being added
     in source. It is not deployed; deployed packages are immutable, so it would ship as a new realm version.
 - **Deployed charterdao panics without a charter.** The `r/charterdao` deployed on onyx-1 starts out pointing at
