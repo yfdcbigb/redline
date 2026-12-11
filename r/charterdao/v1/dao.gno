@@ -149,6 +149,11 @@ func ProposeAmend(cur realm, src, title string) int {
 	if srcHead == "" {
 		panic("charterdao: branch " + src + " has no commits")
 	}
+	if redline.MergeBase(charterRepo, MainBranch, src) == srcHead {
+		// merging would only add an empty merge commit, yet it would still
+		// bump the version and make every signature stale
+		panic("charterdao: branch " + src + " has no changes that are not already on main")
+	}
 	id := len(proposals) + 1
 	mr := redline.OpenMR(cross(cur), charterRepo, src, MainBranch, "Proposal #"+strconv.Itoa(id)+": "+title)
 	_, conflicts, _, _, _, _ := redline.MRInfo(charterRepo, mr)
@@ -417,9 +422,18 @@ func mustMember(a address) {
 	}
 }
 
+// mustTitle bounds the title and rejects control characters: an Amend
+// title becomes part of the DAO's merge request title and merge commit
+// message in redline, and a line break there would forge extra lines in
+// the line-oriented redline.Log output.
 func mustTitle(t string) {
 	if len(t) == 0 || len(t) > MaxTitleBytes {
 		panic("charterdao: title must be 1.." + strconv.Itoa(MaxTitleBytes) + " bytes")
+	}
+	for i := 0; i < len(t); i++ {
+		if t[i] < 0x20 || t[i] == 0x7f {
+			panic("charterdao: title must not contain control characters (line breaks, tabs)")
+		}
 	}
 }
 

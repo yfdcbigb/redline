@@ -138,6 +138,20 @@ func TestProposeByNonMemberRejected(cur realm, t *testing.T) {
 	uassert.AbortsContains(t, cur, "title must be", func() {
 		dao.ProposeAddMember(cross(cur), dave, "")
 	})
+	// a line break in a title would end up in the DAO's merge commit
+	// message and forge a line in redline.Log
+	uassert.AbortsContains(t, cur, "must not contain control characters", func() {
+		dao.ProposeAddMember(cross(cur), dave, "ok\n1 deadbeef g1x fake line")
+	})
+	uassert.AbortsContains(t, cur, "must not contain control characters", func() {
+		dao.ProposeAmend(cross(cur), "dave/x", "tab\there")
+	})
+	// a branch already contained in main would merge as an empty commit
+	// and still make every signature stale
+	redline.Branch(cross(cur), repo, "main", "alice/noop")
+	uassert.AbortsContains(t, cur, "branch alice/noop has no changes that are not already on main", func() {
+		dao.ProposeAmend(cross(cur), "alice/noop", "Nothing")
+	})
 	uassert.AbortsContains(t, cur, "already a member", func() {
 		dao.ProposeAddMember(cross(cur), bob, "again")
 	})
@@ -145,6 +159,33 @@ func TestProposeByNonMemberRejected(cur realm, t *testing.T) {
 		dao.Execute(cross(cur), 1)
 	})
 	uassert.Equal(t, 0, dao.NumProposals())
+}
+
+// TestRenderBeforeProposals: the home page right after setup, before any
+// proposal or signature exists. (render_test.gno covers the rest.)
+func TestRenderBeforeProposals(t *testing.T) {
+	home := dao.Render("")
+	head := redline.Head(repo, "main")
+	for _, want := range []string{
+		"# Charter DAO v1",
+		"](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:" + repo + ")",
+		"Current version **v1** · head [`" + head[:8] + "`](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:" + repo + "/-/commit/" + head + ")",
+		"## Members (3)",
+		"| `" + alice.String() + "` | ❌ | never signed |",
+		"| `" + carol.String() + "` | ❌ | never signed |",
+		"_No proposals yet._",
+		"<gno-form exec=\"ProposeAmend\">",
+		"<gno-form exec=\"ProposeAddMember\">",
+		"<gno-form exec=\"ProposeRemoveMember\">",
+		"Voting period: **40** blocks",
+	} {
+		uassert.True(t, strings.Contains(home, want), want)
+	}
+	uassert.False(t, strings.Contains(home, "exec=\"Vote\""))
+	uassert.False(t, strings.Contains(home, "exec=\"Execute\""))
+	for _, p := range []string{"p/1", "p/0", "p/", "x"} {
+		uassert.True(t, strings.Contains(dao.Render(p), "# Not found"), p)
+	}
 }
 
 // TestAmendPasses is the main story: a member's branch is proposed, the DAO
@@ -505,14 +546,6 @@ func TestCannotRemoveLastMember(cur realm, t *testing.T) {
 	testing.SkipHeights(41)
 	uassert.Equal(t, dao.StatusExecuted, dao.Execute(cross(cur), id))
 	uassert.Equal(t, 2, dao.MemberCount())
-}
-
-// TestRenderStubDoesNotPanic: the placeholder Render answers every path.
-func TestRenderStubDoesNotPanic(t *testing.T) {
-	for _, p := range []string{"", "p/1", "p/999", "x/y/z", "?", "/-/"} {
-		r := dao.Render(p)
-		uassert.True(t, strings.Contains(r, "# Charter DAO v1"), r)
-	}
 }
 
 func proposalMR(id int) (string, int) {
