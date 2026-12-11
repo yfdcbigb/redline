@@ -2,6 +2,12 @@
 
 **Version control, review and signatures for DAO charters, inside a gno.land contract.**
 
+- **What:** a DAO charter kept as a repository in a realm: commits, branches, merge requests under a review policy with a timelock, and signatures on an exact commit.
+- **Live on onyx-1:** the [redline/v0 realm](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0) with a demo charter repo, and [charterdao](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao), where only members who signed the current charter may vote.
+- **Gno-native:** diff, three-way merge and blame run inside the contract, and `HasSignedHead(repo, branch, who)` is a plain read that any realm can import to gate an action on "signed the exact current text".
+- **Verify in 2 minutes:** click through the [60-second tour](#60-second-tour-for-judges) (no wallet), or run [Try it](#try-it-on-onyx-1) (copy-paste gnokey block, 9 txs; it took about a minute on onyx-1).
+- **Caveat:** in the deployed v0 the repo owner can commit to `main` and change the policy directly, so the timelock and 2-of-3 bind only non-owners ([Known limitations](#known-limitations)). Fixes in progress, not deployed: a DAO realm as owner, a protected-`main` option.
+
 A DAO's charter, bylaws or a contract between members is usually an opaque blob: a PDF on a website, or a hash
 of one stored on chain. Nobody can see on chain what changed between two versions, who wrote which clause, who
 approved the change, or which exact text a member agreed to. Redline turns such a document into a live
@@ -20,9 +26,10 @@ and gas is cheap enough to run Myers diff, three-way merge and blame on chain (a
 
 ## Live on onyx-1
 
-Deployed 2026-12-06 19:58–20:04 北京时间 (UTC+8): 7 packages. The full demo ran 20:07–20:16 北京时间: 48 steps,
+Deployed 2026-12-06 11:58–12:04 UTC: 7 packages. The full demo ran 12:07–12:16 UTC: 48 steps,
 39 OK, 9 expected rejections, 0 surprises. Every tx is logged in [docs/onyx-deploy-log.md](docs/onyx-deploy-log.md)
-and [docs/onyx-demo-log.md](docs/onyx-demo-log.md).
+and [docs/onyx-demo-log.md](docs/onyx-demo-log.md). Times in this README are UTC; the raw logs in `docs/` record
+UTC+8.
 
 Base URL `https://onyx.testnets.gno.land`, realm `gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0`,
 demo repo `g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter`. A Render path follows `:`, and `/-/` separates the
@@ -52,6 +59,15 @@ All of these URLs returned HTTP 200 with rendered content on 2026-12-06.
 
 [![Redline demo video](https://img.youtube.com/vi/xQELrWjdFbU/maxresdefault.jpg)](https://youtu.be/xQELrWjdFbU)
 
+**Two things in the demo data that look inconsistent.** (a) Article 8.4 of the live charter says an amendment waits
+"a timelock of 100 blocks". That is prose from the sample charter ([examples/charter.md](examples/charter.md)); the
+contract never reads it. What it enforces is the repo policy, `allof:timelock:40:nofm:2:<alice>,<bob>,<carol>`, so
+40 blocks. (b) MR !2 is titled "Quorum of one quarter" because that was bob's proposal (Art. 6.4, "one third" →
+"one quarter"). Meanwhile the owner changed `main` to "two fifths" (v3, demo-log step 26), so !2 conflicted. Bob
+resolved the region as "three tenths", the reviewers approved that ("three tenths is the compromise"), and it was
+merged. Redline has no call to rename a merge request, so the title and the merge commit message keep the original
+proposal; the merged text says three tenths.
+
 ## 60-second tour for judges
 
 1. **[charterdao](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao)**: the
@@ -71,6 +87,44 @@ All of these URLs returned HTTP 200 with rendered content on 2026-12-06.
    (still open: the policy checks and the review forms).
 6. **[docs/onyx-demo-log.md](docs/onyx-demo-log.md)**: the same story as transactions, including the merges the
    timelock refused (`timelock: 33 more blocks`) and the votes charterdao rejected for stale signatures.
+
+## Who would use this
+
+Intended users; outside the demo, nobody uses Redline yet.
+
+- **DAOs, including GovDAO-style bodies, amending a charter or constitution**: each amendment is a reviewed,
+  timelocked merge request with a word-level redline, and votes count only from members who signed the text in
+  force (what `charterdao` does).
+- **Realms with terms of use or a licence** that other realms gate on: keep the text in a Redline repo and check
+  `HasSignedHead` before the action, so every change to the terms forces re-acceptance.
+- **Multisig-reviewed config or parameter documents** (fee schedules, allowlists, risk parameters kept as text):
+  n-of-m stewards approve each change, and anyone can read the diff and the blame.
+- **Open-source licences, codes of conduct and contributor agreements**, with a record of who signed which exact
+  version.
+- **Agreements between a DAO and a contributor** (grants, service terms): both sides sign the same commit id, and
+  any later edit makes both signatures stale.
+- **Gno package authors and reviewers**: `redline pkgdiff` shows what changed between two published package
+  versions ([gnolang/gno#6455](https://github.com/gnolang/gno/issues/6455)).
+
+Gating a realm on a signed document takes a few lines (a sketch, not deployed; `HasSignedHead` is the deployed v0
+read function `HasSignedHead(repo, branch string, who address) bool`):
+
+```go
+package licensegate
+
+import redline "gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0"
+
+const terms = "g1…/terms" // a Redline repo id "<creator>/<name>"
+
+// Use runs only for callers who signed the exact current head of the terms.
+func Use(cur realm) {
+	who := cur.Previous().Address()
+	if !redline.HasSignedHead(terms, "main", who) {
+		panic("sign the current terms first: Sign(" + terms + ", main)")
+	}
+	// ... the gated action
+}
+```
 
 ## Architecture
 
@@ -153,7 +207,7 @@ gets `signed v3 (…) but the charter head is now v4 (…); review the redline a
 ## CLI
 
 `cmd/redline` is a Go program using only the standard library. Build it with `go -C cmd/redline build -o redline .`
-(`redline.exe` on Windows). Both examples were run as written against onyx-1 on 2026-12-06 21:48 北京时间.
+(`redline.exe` on Windows). Both examples were run as written against onyx-1 on 2026-12-06 13:48 UTC.
 
 ```sh
 # diff two published versions of a package (read-only vm/qfile queries, no key), see gnolang/gno#6455
@@ -185,7 +239,7 @@ sample outputs: [cmd/redline/README.md](cmd/redline/README.md), [docs/pkgdiff-on
 
 ## Try it on onyx-1
 
-**Verified on onyx-1 on 2026-12-06 between 21:43:39 and 21:44:37 北京时间**: the block below ran in order, with
+**Verified on onyx-1 on 2026-12-06 between 13:43:39 and 13:44:37 UTC**: the block below ran in order, with
 two existing demo keys standing in for `me` and `friend`. All 9 txs and the 3 queries succeeded (repo
 `g10v3zrlm8fr6zlfccue5fkydk3gv6t9nfz3l39s/tryit-20025`). Each step carries its verification time, and every tx hash is in
 [docs/onyx-demo-log.md, "Try-it verification"](docs/onyx-demo-log.md#try-it-verification). The 9 txs cost
@@ -216,31 +270,31 @@ rl() {
 headof() { gnokey query vm/qeval -remote $REMOTE -data "$RL.Head(\"$REPO\",\"$1\")" | sed -n 's/.*("\([0-9a-f]*\)" string).*/\1/p'; }
 
 # 1. you: create a repo; a merge needs 1 approval from you or your friend (nobody approves their own MR)
-#    [verified 21:43:39]
+#    [verified 13:43:39]
 NAME=tryit-$RANDOM; REPO=$ME/$NAME
 rl me CreateRepo $NAME "nofm:1:$ME,$FRIEND"
 
 # 2. you: first commit on main (Commit repo branch path content parent msg; parent "" because main is empty)
-#    [verified 21:43:46]
+#    [verified 13:43:46]
 printf '# Notes\nline two\nline three\n' > notes.md
 rl me Commit $REPO main notes.md "$(cat notes.md)" "" "first version"
 
-# 3. friend: branch, then replace line 3 (Patch repo branch path from to text parent msg) [verified 21:43:53, 21:44:01]
+# 3. friend: branch, then replace line 3 (Patch repo branch path from to text parent msg) [verified 13:43:53, 13:44:01]
 rl friend Branch $REPO main friend/fix
 rl friend Patch $REPO friend/fix notes.md 3 3 "line three, fixed" "$(headof friend/fix)" "fix line three"
 
-# 4. friend: open a merge request (returns its number: 1 in a new repo) [verified 21:44:07]
+# 4. friend: open a merge request (returns its number: 1 in a new repo) [verified 13:44:07]
 rl friend OpenMR $REPO friend/fix main "Fix line three"
 
-# 5. you: approve and merge (no timelock in this policy, so Merge works right away) [verified 21:44:14, 21:44:21]
+# 5. you: approve and merge (no timelock in this policy, so Merge works right away) [verified 13:44:14, 13:44:21]
 rl me Review $REPO 1 true "looks good"
 rl me Merge $REPO 1
 
-# 6. both: sign the exact head of main [verified 21:44:28, 21:44:35]
+# 6. both: sign the exact head of main [verified 13:44:28, 13:44:35]
 rl me Sign $REPO main
 rl friend Sign $REPO main
 
-# 7. read-only checks (no key, no fee): what other contracts see [verified 21:44:37]
+# 7. read-only checks (no key, no fee): what other contracts see [verified 13:44:37]
 #    prints (true bool), then the file with the fixed line 3, then the merged MR page
 gnokey query vm/qeval -remote $REMOTE -data "$RL.HasSignedHead(\"$REPO\",\"main\",\"$FRIEND\")"
 gnokey query vm/qeval -remote $REMOTE -data "$RL.Read(\"$REPO\",\"main\",\"notes.md\")"
@@ -310,12 +364,12 @@ Note: onyx reports 0 B storage in the addpkg results. The deploy deposit is the 
 (17.2116 GNOT) minus the fees. It matches the gnodev estimate of 16.9390 GNOT to the last digit. Render gas was
 measured on gnodev with the same code and data shape ([SPIKES.md](SPIKES.md), the development log, sections "Phase 3" and "Phase 4a").
 
-The timelock on onyx-1 (about 3.5 s per block):
+The timelock on onyx-1 (about 3.5 s per block; times UTC):
 
 | MR | Approvals complete | Merge refused | Lock opens | Merged |
 |---|---|---|---|---|
-| !1 | height 1665724 | 20:10:38, height 1665725: `timelock: 33 more blocks` | block 1665758 (114 s later) | 20:12:40, height 1665760 |
-| !2 | height 1665774 | 20:13:45, height 1665775: `timelock: 34 more blocks` | block 1665808 (117 s later) | 20:15:51, height 1665811 |
+| !1 | height 1665724 | 12:10:38, height 1665725: `timelock: 33 more blocks` | block 1665758 (114 s later) | 12:12:40, height 1665760 |
+| !2 | height 1665774 | 12:13:45, height 1665775: `timelock: 34 more blocks` | block 1665808 (117 s later) | 12:15:51, height 1665811 |
 
 The lock opens 40 blocks after the MR's last change (`OpenMR` for !1, `ResolveRegion` at 1665768 for !2). Notable
 txs: realm deploy `KDuCaOgU4PYS/7FS8/v/rBR6lJg6INKrpZhg7LluhWM=`, 1-line Patch

@@ -72,7 +72,7 @@ bash scripts/demo-full.sh | tee docs/demo-full-run.txt
 `scripts/onyx/deploy.sh` deploys the five p/ packages, then `r/redline/v0`, then `r/charterdao`, each after
 `gno lint`. It sizes gas by simulation and waits until each package passes onyx's automatic review.
 `scripts/onyx/demo.sh` creates and funds throwaway keys and runs the full story, including the timelock refusal
-and 9 expected rejections. Both log every tx (hash, height, gas, storage, 北京时间 timestamps). Estimated total
+and 9 expected rejections. Both log every tx (hash, height, gas, storage, UTC+8 timestamps). Estimated total
 for the deploy key: about 28.8 GNOT, of which about 22.9 is spent (deploy 17.26, demo 5.67). Details, options
 and the gnodev dry run: [scripts/onyx/README.md](../scripts/onyx/README.md).
 

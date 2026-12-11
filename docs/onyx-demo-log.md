@@ -1,5 +1,7 @@
 # Redline demo log
 
+> Timezone: every raw timestamp in this file is UTC+8 (China Standard Time, labelled 北京时间); subtract 8 hours for UTC. Block heights and tx hashes are timezone-independent.
+
 Written by `scripts/onyx/demo.sh`. Times are 北京时间 (UTC+8).
 
 ## Run 2026-12-06 20:07:09 (北京时间) on onyx-1

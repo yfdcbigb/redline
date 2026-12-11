@@ -1,7 +1,7 @@
 # Redline demo video: narration script (draft)
 
 Duration 208.1 s (3:28.1). Voice: Piper TTS, en_US-ljspeech-high (offline, length-scale 0.84). 1920x1080, 30 fps.
-Live pages captured from https://onyx.testnets.gno.land on 2026-12-06 (北京时间). Terminal segments: the timelock/signature part replays
+Live pages captured from https://onyx.testnets.gno.land on 2026-12-06 (UTC+8). Terminal segments: the timelock/signature part replays
 docs/onyx-demo-log.md (no new transactions); the CLI part shows real output of read-only `redline pkgdiff` / `redline push` dry run against onyx-1, lightly abbreviated.
 
 ## 00:00–00:12  Title

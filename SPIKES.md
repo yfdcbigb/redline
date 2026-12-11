@@ -1,5 +1,7 @@
 # Redline: Day-1 spike results (2026-12-06)
 
+> Timezone: the run times in this file are UTC+8 (China Standard Time, labelled 北京时间); subtract 8 hours for UTC.
+
 Toolchain: gno / gnokey / gnodev built from gnolang/gno tag **v1.8.1**, the same release onyx-1 runs.
 Measurements come from `gno test -v`, which prints `--- GAS:` per test, and from real transactions on a
 local `gnodev` chain. Those transactions were signed by gnodev's public `devtest` key, held in a
