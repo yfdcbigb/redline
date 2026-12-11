@@ -131,6 +131,9 @@ conflicts or does not satisfy the policy at the current block height, for exampl
 shows each rule with its state, including the block at which the lock opens. The demo repo uses
 `allof:timelock:40:nofm:2:<alice>,<bob>,<carol>`.
 
+**These rules bind everyone except the repo owner** in the deployed v0: the owner can commit to `main` directly and
+can change the policy with `SetPolicy`. See [Known limitations](#known-limitations) for details and the planned fixes.
+
 **What is signed.** `Sign(repo, ref)` resolves `ref` (a branch or commit id) to one commit at that moment and
 stores, for the caller, that commit id and the block height. The caller is `cur.Previous()`: the account that
 signed the transaction, or the realm that called `Sign`. The chain has already authenticated it, so there is no
@@ -333,6 +336,20 @@ Found while building Redline on Windows and filed against gnolang/gno (state che
 
 ## Known limitations
 
+- **The repo owner can bypass the merge policy (deployed v0).** `checkWrite`
+  ([r/redline/v0/redline.gno:221-226](r/redline/v0/redline.gno#L221-L226)) lets the repo owner, like a branch's
+  creator, `Commit` or `Patch` any branch directly, `main` included. `SetPolicy`
+  ([redline.gno:109-112](r/redline/v0/redline.gno#L109-L112)) lets the owner replace the policy at any time. So the
+  timelock and the N-of-M review bind only non-owners. The demo shows this: v2 ("add the repair café", demo-log
+  step 15) and v3 ("quorum two fifths", step 26) are direct owner Patches to `main` with no merge request, and v3 is
+  the change that made !2 conflict. Article 8.2 of the sample charter ("an amendment is proposed as a branch and a
+  merge request") is therefore not enforced against the owner. Mitigations:
+  - (a) Let a realm with no write entry point own the repo. `CreateRepo` called from a realm makes that realm the
+    owner ([redline.gno:79-85](r/redline/v0/redline.gno#L79-L85)). If the realm has no function that calls `Commit`,
+    `Patch` or `SetPolicy`, nobody can use the owner rights, and `main` changes only through merge requests under
+    the policy. A DAO realm built this way is in progress, not yet deployed.
+  - (b) A protected-`main` option (changes to `main` only through a merge request, owner included) is being added
+    in source. It is not deployed; deployed packages are immutable, so it would ship as a new realm version.
 - **Deployed charterdao panics without a charter.** The `r/charterdao` deployed on onyx-1 starts out pointing at
   `<deployer>/charter`; until the admin calls `SetCharter` with an existing repo, its Render page panics with
   `redline: unknown repo`, because `redline.Head` panics for an unknown repo id. On onyx-1 the charter was set at
