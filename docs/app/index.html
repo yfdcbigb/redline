@@ -3,22 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://rpc.onyx.testnets.gno.land; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://rpc.onyx.testnets.gno.land https://rpc.gno.land; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Redline · charterdao v1 on onyx-1</title>
+<title>Redline · charterdao v1</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header>
-  <h1>Redline · charterdao v1 on onyx-1</h1>
+  <h1>Redline · charterdao v1<span id="net-h1"></span></h1>
   <p class="lede">
     A DAO that owns its charter: the charter text lives in a Redline repo whose owner is the DAO realm itself.<br>
     Members propose amendments (branches), add or remove members, and vote; only a passed proposal changes main.<br>
-    This page reads the live state from the onyx-1 testnet. Without a wallet it is read-only; with the Adena
+    This page reads the live state from the selected network (<span class="net-name">choosing…</span>). Without a wallet it is read-only; with the Adena
     wallet extension, members can sign, propose and vote, and anyone can execute a finished proposal.
   </p>
+  <p class="netswitch">Network: <span id="net-switch">choosing…</span> <span id="net-why" class="muted"></span></p>
   <nav aria-label="Links">
     <a href="https://github.com/yfdcbigb/redline" rel="noopener">Source repo</a> ·
     <a href="https://github.com/yfdcbigb/redline#readme" rel="noopener">README</a> ·
@@ -27,7 +28,7 @@
     <a id="lnk-redline" href="https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0" rel="noopener">Redline v0 realm</a>
   </nav>
   <div class="status" role="status" aria-live="polite">
-    <span>RPC <code id="st-endpoint">rpc.onyx.testnets.gno.land</code>: <span id="st-rpc">connecting…</span></span>
+    <span>RPC <code id="st-endpoint">…</code>: <span id="st-rpc">connecting…</span></span>
     <span>chain <span id="st-chain">…</span></span>
     <span>height <span id="st-height">…</span></span>
     <span class="muted">updated <span id="st-time">—</span></span>
@@ -39,7 +40,7 @@
 <main id="main">
   <section id="wallet" aria-labelledby="wallet-h">
     <h2 id="wallet-h">Wallet (Adena)</h2>
-    <p class="note"><strong>Demo only: this page talks to the Onyx testnet. Signing is done in your Adena popup; the page never sees your keys.</strong>
+    <p class="note"><strong>Hackathon demo: this page talks to <span class="net-name">the selected network</span>. Signing is done in your Adena popup; the page never sees your keys.</strong>
       The DAO's members are listed in the Members panel below (read live from the chain); founding members are the project's demo accounts in
       <a href="https://github.com/yfdcbigb/redline/blob/main/r/charterdao/v1/members.gno" rel="noopener">members.gno</a>,
       and more are added only by passed proposals. Any other account can connect, view and Execute, but not propose or vote.</p>
@@ -121,8 +122,8 @@
 </main>
 
 <footer>
-  <p class="muted">Static page, no backend: reads go straight from your browser to the public onyx-1 RPC.
-    onyx-1 is a testnet and may be reset.</p>
+  <p class="muted">Static page, no backend: reads go straight from your browser to the public RPC of
+    <span class="net-name">the selected network</span>. <span id="net-foot"></span></p>
 </footer>
 </body>
 </html>

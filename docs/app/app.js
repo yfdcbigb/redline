@@ -1,4 +1,5 @@
-// app.js: read-only web page for Redline / charterdao v1 on onyx-1.
+// app.js: web page for Redline / charterdao v1 on Gno.land mainnet
+// (gnoland-1) or the onyx-1 testnet.
 //
 // Notes (kept here instead of a README: docs/ is the GitHub Pages source).
 // - Static files only: index.html, style.css, app.js (this, DOM), lib.js
@@ -6,7 +7,12 @@
 //   scripts/web-check.mjs), wallet.js (thin Adena adapter, no DOM).
 // - Served from main /docs at https://yfdcbigb.github.io/redline/app/ ; no
 //   build step, no external scripts, fonts or analytics. The CSP in
-//   index.html allows connections only to the onyx-1 RPC.
+//   index.html allows connections only to the gnoland-1 and onyx-1 RPCs.
+// - Network: ?chain=gnoland-1|onyx-1 (or ?net=mainnet|testnet); without
+//   one, mainnet if its charterdao/v1 is live (one vm/qfile read, 4 s),
+//   else onyx-1. Package paths are the same on both. If charterdao/v1 is
+//   missing on the selected network the panels say so (re-checked on the
+//   normal panel refresh) instead of loading.
 // - Reads: /status (chain id, height) every 15 s while the tab is visible;
 //   DAO and charter state via abci_query vm/qeval ("<pkg>.<expr>") on
 //   charterdao/v1 and redline/v0, refreshed when the height moved and at
@@ -44,6 +50,8 @@ const state = {
   numProposals: 0,
   proposalsLoaded: false,
   timer: null,
+  choice: null, // L.chooseNetwork result
+  pkg: null, // charterdao/v1 on this network: "live" / "missing" / null (not known yet)
   w: {
     adena: false,
     account: null, // {address, chainId, coins}
@@ -426,7 +434,48 @@ async function loadPanels() {
 async function tick(force = false) {
   await refreshStatus();
   const due = Date.now() - state.lastPanels >= PANEL_MIN_MS && state.height !== state.heightAtPanels;
-  if (force || due) await loadPanels();
+  if (!(force || due)) return;
+  if (state.pkg !== "live" && !(await checkDeployed())) return;
+  await loadPanels();
+}
+
+// checkDeployed reads whether charterdao/v1 exists on this network (one
+// vm/qfile). Returns false only when the node says it is missing; then the
+// panels show a notice instead of loading (and stop "loading…"). When the
+// RPC is unreachable it returns true so the panel reads report the error
+// as usual.
+async function checkDeployed() {
+  const p = await L.packageStatus(L.DAO_PKG);
+  if (p.status === "missing") {
+    state.pkg = "missing";
+    state.lastPanels = Date.now(); // re-check at the normal panel pace
+    state.heightAtPanels = state.height;
+    showNotDeployed();
+    renderWallet();
+    return false;
+  }
+  if (p.status === "live") {
+    const was = state.pkg;
+    state.pkg = "live";
+    if (was === "missing") {
+      for (const id of ["charter-msg", "members-msg", "proposals-msg"]) clearMsg(id);
+      refreshWallet(); // membership can be read now
+    }
+  }
+  return true;
+}
+
+function showNotDeployed() {
+  const other = L.otherNetwork();
+  for (const [panel, slot] of [["charter", "charter-msg"], ["members", "members-msg"], ["proposals", "proposals-msg"]]) {
+    const box = $(slot);
+    clear(box);
+    box.append(el("div", { class: "notice", role: "status" },
+      el("strong", { text: "Not deployed: " }), L.notDeployedText(), " ",
+      link("Open the page on " + other.label, L.chainQuery(other.id)), "."));
+    setBusy(panel, false);
+  }
+  for (const id of ["mb-count", "pr-count", "ch-version", "ch-head", "ch-repo", "ch-links"]) $(id).textContent = "—";
 }
 
 function schedule() {
@@ -435,7 +484,28 @@ function schedule() {
   if (document.visibilityState === "visible") state.timer = setInterval(() => tick(false), POLL_MS);
 }
 
+// initNetwork fills the network-dependent copy and the network switch.
+function initNetwork() {
+  const net = L.NETWORK;
+  document.title = "Redline · charterdao v1 on " + net.name;
+  $("net-h1").textContent = " on " + net.name;
+  for (const s of document.querySelectorAll(".net-name")) s.textContent = net.name + " (" + net.id + ")";
+  const sw = $("net-switch");
+  clear(sw);
+  L.NETWORKS.forEach((n, i) => {
+    if (i) sw.append(" · ");
+    sw.append(n.id === net.id
+      ? el("strong", { "aria-current": "page", text: n.label + " (in use)" })
+      : link("switch to " + n.label, L.chainQuery(n.id)));
+  });
+  $("net-why").textContent = state.choice ? "— " + L.networkNote(state.choice) : "";
+  $("net-foot").textContent = net.testnet
+    ? net.id + " is a testnet and may be reset."
+    : "On " + net.id + " every transaction you approve in Adena spends real GNOT.";
+}
+
 function initStatic() {
+  initNetwork();
   $("st-endpoint").textContent = L.RPC_URL.replace(/^https:\/\//, "");
   $("lnk-dao").href = L.gnowebURL(L.DAO_PKG);
   $("lnk-redline").href = L.gnowebURL(L.REDLINE_PKG);
@@ -480,7 +550,8 @@ async function initWallet() {
   await refreshWallet();
 }
 
-// refreshWallet re-reads the Adena account (no popup) and, on onyx-1, the
+// refreshWallet re-reads the Adena account (no popup) and, on the page's
+// network (when charterdao/v1 is not known to be missing there), the
 // membership and charter signature of that address. Overlapping calls
 // (Adena change events, post-tx timers, the button) are fine: only the
 // latest one writes state. Reads are retried (L.retry: 3 tries, 2 s / 4 s
@@ -501,10 +572,10 @@ async function refreshWallet() {
   const same = w.account && account && w.account.address === account.address && w.account.chainId === account.chainId;
   w.account = account; w.error = error; w.memberError = null;
   if (!same) { w.isMember = null; w.signedHead = null; w.signedFor = null; } // keep known values while re-checking
-  const onyx = !!account && account.chainId === L.CHAIN_ID;
-  w.checking = onyx;
+  const onNet = !!account && account.chainId === L.CHAIN_ID && state.pkg !== "missing";
+  w.checking = onNet;
   renderWallet();
-  if (onyx) {
+  if (onNet) {
     const who = account.address;
     syncSigned(true);
     let isMember = null, memberError = null;
@@ -518,7 +589,8 @@ async function refreshWallet() {
   loadMine();
 }
 
-// syncSigned (re)reads HasSignedHead for the connected onyx-1 account once
+// syncSigned (re)reads HasSignedHead for the account connected on the
+// page's network once
 // the charter head is known: when forced, when still unknown, or when the
 // head changed since the last read. Only the latest read writes.
 let signedSeq = 0;
@@ -560,12 +632,13 @@ async function onConnect() {
 function renderWallet() {
   const w = state.w, s = ws();
   const unknown = s === L.WS.NOT_MEMBER && w.isMember === null;
-  const t = L.bannerText(s, w.account, { checking: unknown && w.checking, memberUnknown: unknown && !w.checking });
+  const notDeployed = s === L.WS.NOT_MEMBER && state.pkg === "missing";
+  const t = L.bannerText(s, w.account, { checking: unknown && w.checking, memberUnknown: unknown && !w.checking, notDeployed });
   const banner = $("w-banner");
   banner.className = "banner b-" + s;
   $("w-title").textContent = t.title;
   $("w-body").textContent = w.error ? "Adena: " + w.error
-    : unknown && w.memberError && !w.checking ? t.body + " (" + w.memberError + ")" : t.body;
+    : unknown && w.memberError && !w.checking && !notDeployed ? t.body + " (" + w.memberError + ")" : t.body;
   $("w-install").hidden = s !== L.WS.ABSENT;
   $("w-connect").hidden = s !== L.WS.DISCONNECTED;
   $("w-refresh").hidden = s === L.WS.ABSENT;
@@ -645,5 +718,15 @@ async function sendTx(label, build) {
   }
 }
 
-initStatic();
-tick(true).then(schedule);
+// start: pick the network first (query string, else the mainnet probe), then
+// run the page exactly as before on that network.
+async function start() {
+  state.choice = await L.chooseNetwork(location.search);
+  L.setNetwork(state.choice.net.id);
+  if (state.choice.how === "default") state.pkg = "live"; // the probe just found it
+  initStatic();
+  await tick(true);
+  schedule();
+}
+
+start();

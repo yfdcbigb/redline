@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // web-check.mjs: checks the pure helpers of the web page (docs/app/lib.js)
-// and does a few live, read-only queries against onyx-1.
+// (both networks: gnoland-1 and onyx-1) and does a few live, read-only
+// queries against onyx-1.
 //
 // usage: node scripts/web-check.mjs [--offline]
 // No dependencies, no keys, no transactions.
@@ -219,6 +220,140 @@ ok("txRequest: memo and networkInfo", () => {
   });
 });
 
+// --- networks: gnoland-1 (mainnet) and onyx-1 -------------------------------------------
+ok("network config table", () => {
+  assert.deepEqual(L.NETWORKS.map((n) => [n.id, n.label, n.rpc, n.gnoweb]), [
+    ["gnoland-1", "Mainnet", "https://rpc.gno.land:443", "https://gno.land"],
+    ["onyx-1", "Testnet (onyx-1)", "https://rpc.onyx.testnets.gno.land", "https://onyx.testnets.gno.land"],
+  ]);
+  // before setNetwork the bindings are the old onyx-1 values
+  assert.deepEqual([L.CHAIN_ID, L.RPC_URL, L.GNOWEB, L.ADENA_RPC_URL],
+    ["onyx-1", "https://rpc.onyx.testnets.gno.land", "https://onyx.testnets.gno.land", "https://rpc.onyx.testnets.gno.land:443"]);
+  assert.equal(L.otherNetwork("onyx-1").id, "gnoland-1");
+  assert.equal(L.otherNetwork("gnoland-1").id, "onyx-1");
+  assert.equal(L.chainQuery("gnoland-1"), "?chain=gnoland-1");
+  assert.throws(() => L.setNetwork("nope-1"), /unknown network/);
+});
+
+ok("chain selection from the query string", () => {
+  const q = (s) => L.networkFromQuery(s);
+  assert.deepEqual(q("?chain=gnoland-1"), { id: "gnoland-1", ignored: null });
+  assert.deepEqual(q("?chain=onyx-1"), { id: "onyx-1", ignored: null });
+  assert.deepEqual(q("?net=mainnet"), { id: "gnoland-1", ignored: null });
+  assert.deepEqual(q("?net=testnet"), { id: "onyx-1", ignored: null });
+  assert.deepEqual(q("?net=TESTNET&x=1"), { id: "onyx-1", ignored: null });
+  assert.deepEqual(q("?chain=onyx-1&net=mainnet"), { id: "onyx-1", ignored: null }); // chain wins
+  assert.deepEqual(q("?chain=test5&net=mainnet"), { id: "gnoland-1", ignored: "chain=test5" });
+  assert.deepEqual(q("?chain=test5"), { id: null, ignored: "chain=test5" });
+  assert.deepEqual(q(""), { id: null, ignored: null });
+  assert.deepEqual(q("?foo=bar"), { id: null, ignored: null });
+});
+
+{ // chooseNetwork: query wins (no probe); else mainnet only if the probe says live
+  const probeWith = (r) => { const calls = []; return { calls, fn: async (net) => { calls.push(net.id); if (r instanceof Error) throw r; return r; } }; };
+  let p = probeWith({ status: "live", error: null });
+  let c = await L.chooseNetwork("?chain=onyx-1", p.fn);
+  assert.deepEqual([c.net.id, c.how, p.calls], ["onyx-1", "query", []]);
+  c = await L.chooseNetwork("?net=mainnet", p.fn);
+  assert.deepEqual([c.net.id, c.how, p.calls], ["gnoland-1", "query", []]); // explicit mainnet even if not deployed
+  c = await L.chooseNetwork("", p.fn);
+  assert.deepEqual([c.net.id, c.how, p.calls], ["gnoland-1", "default", ["gnoland-1"]]);
+  assert.match(L.networkNote(c), /charterdao\/v1 is deployed on Gno.land mainnet/);
+  p = probeWith({ status: "missing", error: "package not found" });
+  c = await L.chooseNetwork("", p.fn);
+  assert.deepEqual([c.net.id, c.how], ["onyx-1", "fallback"]);
+  assert.equal(L.networkNote(c), "charterdao/v1 is not deployed on Gno.land mainnet yet, so the page uses the onyx-1 testnet");
+  p = probeWith({ status: "unreachable", error: "RPC timed out after 4 s" });
+  c = await L.chooseNetwork("?chain=bogus", p.fn);
+  assert.deepEqual([c.net.id, c.how], ["onyx-1", "fallback"]);
+  assert.match(L.networkNote(c), /RPC did not answer.*\(ignored unknown chain=bogus\)$/);
+  p = probeWith(new Error("boom"));
+  c = await L.chooseNetwork("", p.fn);
+  assert.deepEqual([c.net.id, c.how, c.probe.status], ["onyx-1", "fallback", "unreachable"]);
+  n++; console.log("ok   chooseNetwork: query, mainnet default, onyx-1 fallback when the probe fails");
+}
+
+{ // packageStatus with a stubbed fetch: live / missing / unreachable, short timeout, no retry
+  const realFetch = globalThis.fetch;
+  const seen = [];
+  const reply = (status, body) => async (url, init) => { seen.push({ url, body: JSON.parse(init.body) }); return { ok: status < 400, status, json: async () => body }; };
+  try {
+    globalThis.fetch = reply(200, { result: { response: { ResponseBase: { Error: null, Data: L.b64encodeUtf8("dao.gno\ngnomod.toml\n") } } } });
+    assert.deepEqual(await L.packageStatus(L.DAO_PKG, { url: "https://rpc.gno.land:443" }), { status: "live", error: null });
+    assert.equal(seen[0].url, "https://rpc.gno.land:443");
+    assert.equal(seen[0].body.params.path, "vm/qfile");
+    assert.equal(L.b64decodeUtf8(seen[0].body.params.data), L.DAO_PKG);
+    globalThis.fetch = reply(200, { result: { response: { ResponseBase: { Error: { "@type": "/vm.InvalidPkgPathError" }, Log: "package not found" } } } });
+    assert.equal((await L.packageStatus(L.DAO_PKG)).status, "missing");
+    seen.length = 0;
+    globalThis.fetch = reply(502, {});
+    assert.equal((await L.packageStatus(L.DAO_PKG)).status, "unreachable");
+    assert.equal(seen.length, 1); // no retry
+    globalThis.fetch = async () => { throw new TypeError("Failed to fetch"); };
+    assert.equal((await L.packageStatus(L.DAO_PKG)).status, "unreachable");
+    globalThis.fetch = reply(200, { error: { message: "Internal error" } });
+    assert.equal((await L.packageStatus(L.DAO_PKG)).status, "unreachable");
+    globalThis.fetch = (url, init) => new Promise((_, rej) => init.signal.addEventListener("abort", () => rej(Object.assign(new Error("aborted"), { name: "AbortError" }))));
+    const t0 = Date.now();
+    const slow = await L.packageStatus(L.DAO_PKG, { timeoutMs: 50 });
+    assert.deepEqual([slow.status, Date.now() - t0 < 1000], ["unreachable", true]);
+    assert.equal(L.PROBE_TIMEOUT_MS, 4000);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+  n++; console.log("ok   packageStatus: live / missing / unreachable (stubbed fetch)");
+}
+
+ok("per-chain networkInfo, links and wallet wording", () => {
+  const m = L.executeMsg(ALICE, 1);
+  try {
+    for (const [id, rpcUrl, web] of [
+      ["gnoland-1", "https://rpc.gno.land:443", "https://gno.land"],
+      ["onyx-1", "https://rpc.onyx.testnets.gno.land:443", "https://onyx.testnets.gno.land"],
+    ]) {
+      L.setNetwork(id);
+      assert.deepEqual(L.txRequest([m]).networkInfo, { chainId: id, rpcUrl });
+      assert.equal(L.gnowebURL(L.DAO_PKG, "p/1"), web + "/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1:p/1");
+      assert.equal(L.walletState({ adena: true, account: { address: ALICE, chainId: id }, isMember: true }), L.WS.MEMBER);
+      const other = L.otherNetwork().id;
+      assert.equal(L.walletState({ adena: true, account: { address: ALICE, chainId: other }, isMember: true }), L.WS.WRONG_NETWORK);
+      const b = L.bannerText(L.WS.WRONG_NETWORK, { address: ALICE, chainId: other });
+      assert.equal(b.title, "Wrong network: Adena is on " + other);
+      assert.match(b.body, new RegExp("^Switch Adena to " + L.NETWORK.adenaHint.replace(/[()]/g, "\\$&") + "\\. Read-only until then\\. Or view this page on " + L.otherNetwork().label.replace(/[()]/g, "\\$&") + " with the network switch at the top\\.$"));
+      assert.doesNotMatch(L.bannerText(L.WS.WRONG_NETWORK, { address: ALICE, chainId: "test5" }).body, /network switch/);
+      assert.match(L.proposalActions({ ws: L.WS.WRONG_NETWORK, height: 1, info: { kind: "amend", status: "open", end: 9 }, mine: null, signedHead: null }).yes.why, new RegExp("Switch Adena to " + id));
+      const nd = L.bannerText(L.WS.NOT_MEMBER, { address: OTHER, chainId: id }, { notDeployed: true });
+      assert.match(nd.title, /charterdao\/v1 is not deployed on .* yet$/);
+      assert.match(L.notDeployedText(), new RegExp("not deployed on .*\\(" + id + "\\) yet"));
+    }
+    L.setNetwork("gnoland-1");
+    assert.match(L.bannerText(L.WS.WRONG_NETWORK, { address: ALICE, chainId: "onyx-1" }).body, /^Switch Adena to Gno.land mainnet \(gnoland-1\)\./);
+    assert.match(L.describeAdena({ code: 4001, status: "failure", type: "UNADDED_NETWORK", data: {} }).text, /gnoland-1/);
+    assert.equal(L.describeAdena({ code: 4001, status: "failure", type: "TRANSACTION_FAILED", data: { log: "insufficient funds" } }).text, "Not enough GNOT for the fee. Get GNOT for this account first.");
+    L.setNetwork("onyx-1");
+    assert.equal(L.describeAdena({ code: 4001, status: "failure", type: "NOT_INITIALIZED_NETWORK", data: {} }).text,
+      "Adena's network is not ready. Switch Adena to the Onyx testnet (Testnet Mode → Onyx).");
+  } finally {
+    L.setNetwork("onyx-1");
+  }
+});
+
+ok("CSP allows both RPCs; copy is network-neutral", () => {
+  const html = readFileSync(path.join(here, "..", "docs", "app", "index.html"), "utf8");
+  const csp = /http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(html)[1];
+  const connect = csp.split(";").map((d) => d.trim().split(/\s+/)).find((d) => d[0] === "connect-src").slice(1);
+  assert.deepEqual(connect.sort(), ["https://rpc.gno.land", "https://rpc.onyx.testnets.gno.land"]);
+  for (const net of L.NETWORKS) {
+    const u = new URL(net.rpc);
+    assert.ok(connect.includes(u.protocol + "//" + u.hostname), net.id + " RPC not in connect-src");
+    assert.equal(u.port, ""); // ":443" is the https default, so the port-less CSP source matches
+  }
+  assert.match(html, /<title>Redline · charterdao v1<\/title>/);
+  for (const id of ["net-switch", "net-why", "net-h1", "net-foot"]) assert.match(html, new RegExp('id="' + id + '"'));
+  assert.doesNotMatch(html, /mainnet is live|live on mainnet/i);
+  assert.doesNotMatch(html, /talks to the Onyx testnet|on onyx-1<\/h1>/);
+});
+
 // --- wallet: allowed actions -----------------------------------------------------------
 ok("signAction / proposeAction", () => {
   assert.equal(L.signAction({ ws: L.WS.MEMBER, head: HEAD, version: 2, signedHead: false }).ok, true);
@@ -305,7 +440,12 @@ ok("describeAdena maps codes to plain English", () => {
 console.log(n + " offline checks passed");
 
 // --- live, read-only ------------------------------------------------------------
+// Live checks run against onyx-1 only (charterdao/v1 is not on gnoland-1 yet).
 if (!process.argv.includes("--offline")) {
+  L.setNetwork("onyx-1");
+  assert.equal((await L.packageStatus(L.DAO_PKG)).status, "live");
+  assert.equal((await L.packageStatus(L.DAO_PKG.replace(/\/v1$/, "/v0-not-deployed"))).status, "missing");
+  console.log("live packageStatus: charterdao/v1 live, unknown path missing");
   const st = await L.status();
   assert.equal(st.chainId, L.CHAIN_ID);
   const members = await L.dao.members();

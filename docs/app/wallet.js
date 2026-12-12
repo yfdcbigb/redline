@@ -7,7 +7,9 @@
 //   On("changedAccount" | "changedNetwork", cb)
 // No DOM here and no chain reads (those are in lib.js). Keys never reach the
 // page: Adena signs in its own popup and broadcasts through its own RPC
-// connection, so the page's CSP (connect-src = the onyx-1 RPC) is unchanged.
+// connection, so the page's CSP (connect-src = the gnoland-1 and onyx-1
+// RPCs) is unchanged. The chain is whatever lib.js selected (L.CHAIN_ID,
+// pinned in DoContract's networkInfo by L.txRequest).
 
 import * as L from "./lib.js";
 

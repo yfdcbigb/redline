@@ -3,9 +3,107 @@
 // Everything is a read (ABCI query or /status); nothing here signs or sends a
 // transaction.
 
-export const CHAIN_ID = "onyx-1";
-export const RPC_URL = "https://rpc.onyx.testnets.gno.land";
-export const GNOWEB = "https://onyx.testnets.gno.land";
+// ---------------------------------------------------------------------------
+// networks
+//
+// Package paths are the same on every network; only the endpoints differ.
+// The page picks one network at load (chooseNetwork + setNetwork) and the
+// exported bindings below (NETWORK, CHAIN_ID, RPC_URL, GNOWEB,
+// ADENA_RPC_URL) follow it: ES module exports are live bindings, so the rest
+// of the code keeps reading L.CHAIN_ID etc. Until setNetwork is called they
+// describe onyx-1 (what the page used before mainnet support).
+
+export const NETWORKS = [
+  {
+    id: "gnoland-1", label: "Mainnet", name: "Gno.land mainnet", testnet: false,
+    rpc: "https://rpc.gno.land:443", gnoweb: "https://gno.land",
+    adenaRpc: "https://rpc.gno.land:443", // DoContract networkInfo (with the port)
+    adenaHint: "Gno.land mainnet (gnoland-1)", adenaNet: "the gnoland-1 network",
+  },
+  {
+    id: "onyx-1", label: "Testnet (onyx-1)", name: "onyx-1 testnet", testnet: true,
+    rpc: "https://rpc.onyx.testnets.gno.land", gnoweb: "https://onyx.testnets.gno.land",
+    adenaRpc: "https://rpc.onyx.testnets.gno.land:443",
+    adenaHint: "the Onyx testnet (Testnet Mode → Onyx)", adenaNet: "the Onyx network",
+  },
+];
+export const MAINNET_ID = "gnoland-1";
+export const TESTNET_ID = "onyx-1";
+const NET_ALIASES = { mainnet: MAINNET_ID, testnet: TESTNET_ID };
+export const PROBE_TIMEOUT_MS = 4000;
+
+export const networkById = (id) => NETWORKS.find((n) => n.id === id) || null;
+// otherNetwork: the network the switch offers (the one not in use).
+export const otherNetwork = (id = CHAIN_ID) => NETWORKS.find((n) => n.id !== id);
+// chainQuery: the query string that reloads the page on network `id`.
+export const chainQuery = (id) => "?chain=" + encodeURIComponent(id);
+
+export let NETWORK = networkById(TESTNET_ID);
+export let CHAIN_ID = NETWORK.id;
+export let RPC_URL = NETWORK.rpc;
+export let GNOWEB = NETWORK.gnoweb;
+// networkInfo for DoContract (Adena wants the RPC URL with the port).
+export let ADENA_RPC_URL = NETWORK.adenaRpc;
+
+// setNetwork switches every network-dependent binding above.
+export function setNetwork(id) {
+  const n = networkById(id);
+  if (!n) throw new Error("unknown network " + id);
+  NETWORK = n; CHAIN_ID = n.id; RPC_URL = n.rpc; GNOWEB = n.gnoweb; ADENA_RPC_URL = n.adenaRpc;
+  return n;
+}
+
+// networkFromQuery reads ?chain=gnoland-1|onyx-1 (wins) or
+// ?net=mainnet|testnet. Returns {id, ignored}: id null when neither names a
+// known network; ignored lists unknown values (shown on the page).
+export function networkFromQuery(search) {
+  const q = new URLSearchParams(search || "");
+  const ignored = [];
+  const chain = q.get("chain");
+  if (chain !== null) {
+    const id = chain.trim().toLowerCase();
+    if (networkById(id)) return { id, ignored: null };
+    ignored.push("chain=" + chain);
+  }
+  const net = q.get("net");
+  if (net !== null) {
+    const id = NET_ALIASES[net.trim().toLowerCase()];
+    if (id) return { id, ignored: ignored.length ? ignored.join(", ") : null };
+    ignored.push("net=" + net);
+  }
+  return { id: null, ignored: ignored.length ? ignored.join(", ") : null };
+}
+
+// chooseNetwork picks the page's network: the query string if it names one,
+// else mainnet when its charterdao/v1 package is live (one vm/qfile read,
+// short timeout, no retry), else onyx-1. `probe(net)` is injectable for
+// tests and resolves to a packageStatus result. Does not call setNetwork.
+// Returns {net, how: "query" | "default" | "fallback", probe, ignored}.
+export async function chooseNetwork(search, probe = (net) => packageStatus(DAO_PKG, { url: net.rpc })) {
+  const q = networkFromQuery(search);
+  if (q.id) return { net: networkById(q.id), how: "query", probe: null, ignored: q.ignored };
+  let p;
+  try { p = await probe(networkById(MAINNET_ID)); } catch (e) { p = { status: "unreachable", error: e && e.message ? e.message : String(e) }; }
+  if (p && p.status === "live") return { net: networkById(MAINNET_ID), how: "default", probe: p, ignored: q.ignored };
+  return { net: networkById(TESTNET_ID), how: "fallback", probe: p, ignored: q.ignored };
+}
+
+// networkNote explains a chooseNetwork result in one line (plain text).
+export function networkNote(choice) {
+  const main = networkById(MAINNET_ID);
+  let s;
+  if (choice.how === "query") s = "chosen by the page address (?chain=" + choice.net.id + ")";
+  else if (choice.how === "default") s = "default: charterdao/v1 is deployed on " + main.name;
+  else if (choice.probe && choice.probe.status === "missing") s = "charterdao/v1 is not deployed on " + main.name + " yet, so the page uses the " + choice.net.name;
+  else s = "the " + main.name + " RPC did not answer, so the page uses the " + choice.net.name;
+  return choice.ignored ? s + " (ignored unknown " + choice.ignored + ")" : s;
+}
+
+// notDeployedText: the message shown when charterdao/v1 is missing on the
+// selected network.
+export const notDeployedText = (net = NETWORK) =>
+  "charterdao/v1 is not deployed on " + net.name + " (" + net.id + ") yet, so there is nothing to show or sign here.";
+
 export const NS = "g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt";
 export const DAO_PKG = "gno.land/r/" + NS + "/charterdao/v1";
 export const REDLINE_PKG = "gno.land/r/" + NS + "/redline/v0";
@@ -250,6 +348,26 @@ export const qeval = async (pkg, expr, opts) => parseQeval(await abciQuery("vm/q
 // or chain-provided values (addresses, repo ids).
 export const goString = (s) => JSON.stringify(String(s));
 
+// packageStatus checks whether a package exists on the selected (or given)
+// network with one vm/qfile read: short timeout, no retry, never throws.
+// Returns {status: "live" | "missing" | "unreachable", error}. "missing" is
+// an ABCI error from the node (the package path is unknown there);
+// "unreachable" is a network / HTTP / JSON-RPC failure.
+export async function packageStatus(pkg, opts = {}) {
+  let json;
+  try {
+    json = await rpcFetch(abciBody("vm/qfile", pkg), { timeoutMs: PROBE_TIMEOUT_MS, retries: 0, ...opts });
+  } catch (e) {
+    return { status: "unreachable", error: e && e.message ? e.message : String(e) };
+  }
+  if (!json || typeof json !== "object" || json.error || !json.result) {
+    return { status: "unreachable", error: decodeAbci(json).error };
+  }
+  const { data, error } = decodeAbci(json);
+  if (error) return { status: "missing", error };
+  return data && data.trim() ? { status: "live", error: null } : { status: "missing", error: "empty package" };
+}
+
 // status returns {chainId, height} from the node's /status.
 export async function status(opts) {
   const j = await rpcFetch(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "status", params: {} }), opts);
@@ -350,8 +468,6 @@ export async function retry(fn, delays = [2000, 4000], wait = sleep) {
 
 export const ADENA_INSTALL_URL = "https://adena.app";
 export const SITE_NAME = "Redline";
-// networkInfo for DoContract (Adena wants the RPC URL with the port).
-export const ADENA_RPC_URL = "https://rpc.onyx.testnets.gno.land:443";
 export const TX_MEMO = "redline web";
 export const MAX_TITLE_BYTES = 120; // charterdao/v1 MaxTitleBytes
 export const MAX_BRANCH_BYTES = 40; // redline/v0 Branch: validName(name, 40, true)
@@ -360,9 +476,9 @@ export const MAX_BRANCH_BYTES = 40; // redline/v0 Branch: validName(name, 40, tr
 export const WS = {
   ABSENT: "absent", // no window.adena
   DISCONNECTED: "disconnected", // Adena present, this site not connected
-  WRONG_NETWORK: "wrong-network", // connected, account chainId != onyx-1
-  NOT_MEMBER: "not-member", // connected on onyx-1, IsMember false (or unknown)
-  MEMBER: "member", // connected on onyx-1 and a DAO member
+  WRONG_NETWORK: "wrong-network", // connected, account chainId != the page's CHAIN_ID
+  NOT_MEMBER: "not-member", // connected on the page's chain, IsMember false (or unknown)
+  MEMBER: "member", // connected on the page's chain and a DAO member
 };
 
 // walletState maps what we know to one banner state.
@@ -377,21 +493,28 @@ export function walletState({ adena, account, isMember }) {
 
 // bannerText returns {title, body} for a state (plain text, set with
 // textContent). checking: the IsMember read is still running;
-// memberUnknown: it failed (after retries).
-export function bannerText(ws, account, { checking = false, memberUnknown = false } = {}) {
+// memberUnknown: it failed (after retries); notDeployed: charterdao/v1
+// does not exist on the page's network.
+export function bannerText(ws, account, { checking = false, memberUnknown = false, notDeployed = false } = {}) {
   const who = account && account.address ? shortAddr(account.address) : "";
   switch (ws) {
     case WS.ABSENT:
       return { title: "Adena not detected — read-only", body: "Install the Adena wallet extension to sign from this page; everything else works without it." };
     case WS.DISCONNECTED:
       return { title: "Adena detected but not connected", body: "Connect to see your account. Connecting only shares your address; every transaction still needs your approval in Adena." };
-    case WS.WRONG_NETWORK:
-      return { title: "Wrong network: Adena is on " + (account.chainId || "an unknown chain"), body: "Switch Adena to the Onyx testnet (Testnet Mode → Onyx). Read-only until then." };
+    case WS.WRONG_NETWORK: {
+      const other = otherNetwork();
+      const hint = other && account.chainId === other.id
+        ? " Or view this page on " + other.label + " with the network switch at the top."
+        : "";
+      return { title: "Wrong network: Adena is on " + (account.chainId || "an unknown chain"), body: "Switch Adena to " + NETWORK.adenaHint + ". Read-only until then." + hint };
+    }
     case WS.NOT_MEMBER:
-      if (checking) return { title: "Connected as " + who + ": checking membership…", body: "Reading IsMember from onyx-1." };
+      if (notDeployed) return { title: "Connected as " + who + ": charterdao/v1 is not deployed on " + NETWORK.name + " yet", body: "Nothing to sign or vote on here. Use the network switch at the top for " + otherNetwork().label + "." };
+      if (checking) return { title: "Connected as " + who + ": checking membership…", body: "Reading IsMember from " + CHAIN_ID + "." };
       return memberUnknown
         ? { title: "Connected as " + who + ": membership could not be checked (RPC error)", body: "Writes stay disabled until the membership check succeeds; click Refresh wallet to try again. Execute works for anyone." }
-        : { title: "Connected as " + who + ": you can view and Execute, but only members can propose or vote", body: "Members are listed in the Members panel below; anyone connected on onyx-1 may Execute a proposal whose voting has ended." };
+        : { title: "Connected as " + who + ": you can view and Execute, but only members can propose or vote", body: "Members are listed in the Members panel below; anyone connected on " + CHAIN_ID + " may Execute a proposal whose voting has ended." };
     case WS.MEMBER:
       return { title: "Connected as " + who + " (" + (DEMO_LABELS[account.address] || "member") + "): member actions enabled", body: "Each button opens an Adena approval popup; nothing is sent until you approve it there." };
   }
@@ -493,8 +616,8 @@ export function executeMsg(caller, id) {
   return msgCall(caller, DAO_PKG, "Execute", [idArg(id)]);
 }
 
-// txRequest wraps messages for DoContract. networkInfo pins onyx-1 (the
-// page only offers writes when Adena already reports onyx-1).
+// txRequest wraps messages for DoContract. networkInfo pins the page's
+// network (the page only offers writes when Adena already reports it).
 export function txRequest(messages) {
   return { messages, memo: TX_MEMO, networkInfo: { chainId: CHAIN_ID, rpcUrl: ADENA_RPC_URL } };
 }
@@ -528,7 +651,7 @@ export function proposalActions({ ws, height, info, mine, signedHead }) {
   const onChain = ws === WS.MEMBER || ws === WS.NOT_MEMBER;
   const notReady = ws === WS.ABSENT ? "Read-only: Adena not detected."
     : ws === WS.DISCONNECTED ? "Connect Adena first."
-      : ws === WS.WRONG_NETWORK ? "Switch Adena to onyx-1 first." : "";
+      : ws === WS.WRONG_NETWORK ? "Switch Adena to " + CHAIN_ID + " first." : "";
 
   let execute;
   if (phase === "closed") execute = off("Closed.", false);
@@ -587,8 +710,8 @@ const ADENA_ERRORS = {
   UNRESOLVED_TRANSACTION_EXISTS: "Another Adena request is still open. Finish or close it in the Adena popup first.",
   INVALID_FORMAT: "Adena rejected the request format (a bug in this page; please report it).",
   UNSUPPORTED_TYPE: "Adena does not allow this request from the selected account (session accounts cannot sign contract calls).",
-  UNADDED_NETWORK: "Adena does not have the Onyx network. Switch Adena to the Onyx testnet (Testnet Mode → Onyx).",
-  NOT_INITIALIZED_NETWORK: "Adena's network is not ready. Switch Adena to the Onyx testnet (Testnet Mode → Onyx).",
+  UNADDED_NETWORK: () => "Adena does not have " + NETWORK.adenaNet + ". Switch Adena to " + NETWORK.adenaHint + ".",
+  NOT_INITIALIZED_NETWORK: () => "Adena's network is not ready. Switch Adena to " + NETWORK.adenaHint + ".",
   NETWORK_TIMEOUT: "Adena timed out talking to the network. The transaction may or may not have landed; check the page after a refresh before retrying.",
   UNEXPECTED_ERROR: "Adena reported an unexpected error.",
 };
@@ -608,12 +731,13 @@ export function describeAdena(res) {
   if (res.type === "TRANSACTION_FAILED" || res.type === "SIGN_FAILED") {
     const log = String(data.log || data.error || res.message || "");
     let why;
-    if (/insufficient (funds|fee|coins)|insufficientfunds|insufficientfee/i.test(log)) why = "Not enough GNOT for the fee. Get testnet GNOT for this account first.";
+    if (/insufficient (funds|fee|coins)|insufficientfunds|insufficientfee/i.test(log)) why = "Not enough GNOT for the fee. Get " + (NETWORK.testnet ? "testnet " : "") + "GNOT for this account first.";
     else if (/out of gas/i.test(log)) why = "The transaction ran out of gas. Raise the gas in the Adena popup and try again.";
     else why = "The chain rejected the transaction: " + errorSummary(log || "no log");
     return { ok: false, text: why, hash, hashHex };
   }
-  return { ok: false, text: ADENA_ERRORS[res.type] || (res.message || res.type || "Adena request failed") + (res.code != null ? " (code " + res.code + ")" : ""), hash, hashHex };
+  const known = ADENA_ERRORS[res.type];
+  return { ok: false, text: (typeof known === "function" ? known() : known) || (res.message || res.type || "Adena request failed") + (res.code != null ? " (code " + res.code + ")" : ""), hash, hashHex };
 }
 
 // isAlreadyConnected: AddEstablish's "already connected" answer counts as

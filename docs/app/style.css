@@ -77,6 +77,13 @@ section[aria-busy="true"] h2::after { content: " · loading…"; color: var(--mu
   color: var(--fg); overflow-wrap: anywhere;
 }
 .error strong { color: var(--bad); }
+.notice {
+  border: 1px solid var(--warn); border-radius: 6px; padding: 0.5rem 0.75rem; margin: 0.5rem 0;
+  overflow-wrap: anywhere;
+}
+.notice strong { color: var(--warn); }
+.netswitch { margin: 0 0 0.75rem; font-size: 0.92rem; }
+.netswitch strong { font-weight: 600; }
 
 button {
   font: inherit; padding: 0.2rem 0.75rem; border-radius: 5px; cursor: pointer;

@@ -88,6 +88,7 @@ and carol, and a 4th member (the author's own Adena account) was added on chain 
 (see [docs/onyx-charterdao-v1-log.md](docs/onyx-charterdao-v1-log.md)). For other visitors the page stays a viewer
 plus Execute. Status: wallet flow implemented and checked against a
 mock Adena in a headless browser, and tested with the real extension on 2026-12-12 16:18 UTC: the 4th member signed charter v2 from Adena (`HasSignedHead` is true for that account).
+The page picks its network from `?chain=gnoland-1` (Gno.land mainnet) or `?chain=onyx-1` (also `?net=mainnet|testnet`); without one it uses mainnet only if `charterdao/v1` is deployed there, else onyx-1, and it has a switch at the top.
 
 ### Deployed v0 vs source HEAD
 
