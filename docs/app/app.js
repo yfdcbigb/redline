@@ -49,7 +49,10 @@ const state = {
     account: null, // {address, chainId, coins}
     isMember: null, // true / false / null (unknown)
     memberError: null,
+    checking: false, // IsMember read (with retries) in flight
     signedHead: null, // true / false / null (unknown)
+    signedFor: null, // charter head that signedHead was read for
+    signedBusy: null, // charter head a HasSignedHead read is running for
     error: null, // last wallet read error (plain text)
     pending: null, // label of the request waiting in Adena
     subscribed: false,
@@ -175,6 +178,7 @@ async function loadCharter(repo, head) {
     clearMsg("charter-msg");
     $("w-repo-link").href = repoPage(repo);
     renderWallet();
+    syncSigned(); // fill / refresh "charter signature" now that the head is known
   } catch (e) {
     showError("charter-msg", "Could not read the charter", e, loadCharterAndMembers);
   } finally {
@@ -477,31 +481,63 @@ async function initWallet() {
 }
 
 // refreshWallet re-reads the Adena account (no popup) and, on onyx-1, the
-// membership and charter signature of that address.
+// membership and charter signature of that address. Overlapping calls
+// (Adena change events, post-tx timers, the button) are fine: only the
+// latest one writes state. Reads are retried (L.retry: 3 tries, 2 s / 4 s
+// apart) and always settle: member, not member, or "could not be checked".
+let walletSeq = 0;
 async function refreshWallet() {
+  const seq = ++walletSeq, latest = () => seq === walletSeq;
   const w = state.w;
   w.adena = wallet.present();
-  w.error = null;
   if (w.adena && !w.subscribed) w.subscribed = wallet.onChange(() => refreshWallet());
+  let account = null, error = null;
   try {
-    w.account = w.adena ? await wallet.account() : null;
+    account = w.adena ? await wallet.account() : null;
   } catch (e) {
-    w.account = null;
-    w.error = e.message || String(e);
+    error = e.message || String(e);
   }
-  w.isMember = null; w.memberError = null; w.signedHead = null;
+  if (!latest()) return;
+  const same = w.account && account && w.account.address === account.address && w.account.chainId === account.chainId;
+  w.account = account; w.error = error; w.memberError = null;
+  if (!same) { w.isMember = null; w.signedHead = null; w.signedFor = null; } // keep known values while re-checking
+  const onyx = !!account && account.chainId === L.CHAIN_ID;
+  w.checking = onyx;
   renderWallet();
-  if (w.account && w.account.chainId === L.CHAIN_ID) {
-    const who = w.account.address;
-    try { w.isMember = await L.dao.isMember(who); } catch (e) { w.memberError = e.message || String(e); }
-    if (state.repo) {
-      try { w.signedHead = await L.redline.hasSignedHead(state.repo, L.MAIN_BRANCH, who); } catch { /* unknown */ }
-    }
-    if (!state.w.account || state.w.account.address !== who) return; // changed meanwhile
+  if (onyx) {
+    const who = account.address;
+    syncSigned(true);
+    let isMember = null, memberError = null;
+    try { isMember = await L.retry(() => L.dao.isMember(who)); } catch (e) { memberError = e.message || String(e); }
+    if (!latest()) return; // a newer refresh owns the state
+    w.isMember = isMember; w.memberError = memberError;
   }
+  w.checking = false;
   renderWallet();
   rerenderProposals();
   loadMine();
+}
+
+// syncSigned (re)reads HasSignedHead for the connected onyx-1 account once
+// the charter head is known: when forced, when still unknown, or when the
+// head changed since the last read. Only the latest read writes.
+let signedSeq = 0;
+async function syncSigned(force = false) {
+  const w = state.w, a = w.account, repo = state.repo, head = state.head;
+  if (!a || a.chainId !== L.CHAIN_ID || !repo || !head) return;
+  if (!force && w.signedFor === head) return;
+  if (!force && w.signedBusy === head) return; // already reading for this head
+  const seq = ++signedSeq, who = a.address;
+  w.signedBusy = head;
+  if (w.signedFor !== head) { w.signedHead = null; renderWallet(); }
+  let v = null;
+  try { v = await L.retry(() => L.redline.hasSignedHead(repo, L.MAIN_BRANCH, who)); } catch { /* stays unknown */ }
+  if (seq !== signedSeq) return;
+  w.signedBusy = null;
+  if (!w.account || w.account.address !== who || state.head !== head) return; // stale
+  w.signedHead = v; w.signedFor = v === null ? null : head;
+  renderWallet();
+  rerenderProposals();
 }
 
 async function onConnect() {
@@ -523,12 +559,13 @@ async function onConnect() {
 // the global actions. Text only (textContent).
 function renderWallet() {
   const w = state.w, s = ws();
-  const t = L.bannerText(s, w.account, { memberUnknown: s === L.WS.NOT_MEMBER && w.isMember === null });
+  const unknown = s === L.WS.NOT_MEMBER && w.isMember === null;
+  const t = L.bannerText(s, w.account, { checking: unknown && w.checking, memberUnknown: unknown && !w.checking });
   const banner = $("w-banner");
   banner.className = "banner b-" + s;
-  $("w-title").textContent = w.account && w.account.chainId === L.CHAIN_ID && w.isMember === null && !w.memberError
-    ? "Connected as " + L.shortAddr(w.account.address) + ": checking membership…" : t.title;
-  $("w-body").textContent = w.error ? "Adena: " + w.error : t.body;
+  $("w-title").textContent = t.title;
+  $("w-body").textContent = w.error ? "Adena: " + w.error
+    : unknown && w.memberError && !w.checking ? t.body + " (" + w.memberError + ")" : t.body;
   $("w-install").hidden = s !== L.WS.ABSENT;
   $("w-connect").hidden = s !== L.WS.DISCONNECTED;
   $("w-refresh").hidden = s === L.WS.ABSENT;

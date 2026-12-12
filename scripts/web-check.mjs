@@ -8,6 +8,7 @@
 import assert from "node:assert/strict";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
+import { readFileSync } from "node:fs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const L = await import(pathToFileURL(path.join(here, "..", "docs", "app", "lib.js")).href);
@@ -113,9 +114,35 @@ ok("bannerText wording per state", () => {
   assert.equal(L.bannerText(L.WS.DISCONNECTED, null).title, "Adena detected but not connected");
   assert.match(L.bannerText(L.WS.WRONG_NETWORK, { address: OTHER, chainId: "gnoland-1" }).body, /Switch Adena to the Onyx testnet \(Testnet Mode → Onyx\)/);
   assert.equal(L.bannerText(L.WS.NOT_MEMBER, on).title,
-    "Connected as g1jg8m…sqf5: you can view, but only members (the demo accounts alice, bob, carol) can propose or vote");
-  assert.match(L.bannerText(L.WS.NOT_MEMBER, on, { memberUnknown: true }).title, /could not be read/);
+    "Connected as g1jg8m…sqf5: you can view and Execute, but only members can propose or vote");
+  assert.doesNotMatch(JSON.stringify(L.bannerText(L.WS.NOT_MEMBER, on)), /alice|bob|carol/);
+  assert.equal(L.bannerText(L.WS.NOT_MEMBER, on, { checking: true }).title, "Connected as g1jg8m…sqf5: checking membership…");
+  const unk = L.bannerText(L.WS.NOT_MEMBER, on, { memberUnknown: true });
+  assert.equal(unk.title, "Connected as g1jg8m…sqf5: membership could not be checked (RPC error)");
+  assert.match(unk.body, /Refresh wallet/);
   assert.match(L.bannerText(L.WS.MEMBER, { address: ALICE, chainId: "onyx-1" }).title, /\(alice\): member actions enabled/);
+});
+
+{ // retry: the settle logic behind the wallet's IsMember / HasSignedHead reads
+  const waits = [];
+  const wait = async (ms) => { waits.push(ms); };
+  let calls = 0;
+  const flaky = async () => { if (++calls < 3) throw new Error("RPC timed out after 10 s"); return true; };
+  assert.equal(await L.retry(flaky, [2000, 4000], wait), true);
+  assert.deepEqual([calls, waits], [3, [2000, 4000]]);
+  calls = 0; waits.length = 0;
+  await assert.rejects(L.retry(async () => { calls++; throw new Error("down"); }, [2000, 4000], wait), /down/);
+  assert.deepEqual([calls, waits], [3, [2000, 4000]]); // 3 tries, then settles with the error
+  calls = 0; waits.length = 0;
+  assert.equal(await L.retry(async () => { calls++; return false; }, [2000, 4000], wait), false);
+  assert.deepEqual([calls, waits], [1, []]); // no wait on success
+  n++; console.log("ok   retry: 3 tries with 2 s / 4 s backoff, then settles");
+}
+
+ok("page copy does not hard-code the member list", () => {
+  const html = readFileSync(path.join(here, "..", "docs", "app", "index.html"), "utf8");
+  assert.doesNotMatch(html, /alice|bob|carol/);
+  assert.match(html, /Members panel below \(read live from the chain\)/);
 });
 
 // --- wallet: validation -------------------------------------------------------------

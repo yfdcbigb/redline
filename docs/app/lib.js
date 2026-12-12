@@ -326,6 +326,19 @@ export async function mapLimit(items, limit, fn) {
   return out;
 }
 
+// retry calls fn until it resolves: one try, then one more after each delay
+// (default 3 tries, waiting 2 s then 4 s). Throws the last error. `sleep` is
+// injectable for tests.
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+export async function retry(fn, delays = [2000, 4000], wait = sleep) {
+  for (let i = 0; ; i++) {
+    try { return await fn(i); } catch (e) {
+      if (i >= delays.length) throw e;
+      await wait(delays[i]);
+    }
+  }
+}
+
 // ---------------------------------------------------------------------------
 // wallet logic (pure; the Adena calls themselves are in wallet.js)
 //
@@ -363,8 +376,9 @@ export function walletState({ adena, account, isMember }) {
 }
 
 // bannerText returns {title, body} for a state (plain text, set with
-// textContent). memberUnknown: the IsMember read failed.
-export function bannerText(ws, account, { memberUnknown = false } = {}) {
+// textContent). checking: the IsMember read is still running;
+// memberUnknown: it failed (after retries).
+export function bannerText(ws, account, { checking = false, memberUnknown = false } = {}) {
   const who = account && account.address ? shortAddr(account.address) : "";
   switch (ws) {
     case WS.ABSENT:
@@ -374,9 +388,10 @@ export function bannerText(ws, account, { memberUnknown = false } = {}) {
     case WS.WRONG_NETWORK:
       return { title: "Wrong network: Adena is on " + (account.chainId || "an unknown chain"), body: "Switch Adena to the Onyx testnet (Testnet Mode → Onyx). Read-only until then." };
     case WS.NOT_MEMBER:
+      if (checking) return { title: "Connected as " + who + ": checking membership…", body: "Reading IsMember from onyx-1." };
       return memberUnknown
-        ? { title: "Connected as " + who + ": membership could not be read", body: "Writes stay disabled until the membership check succeeds (Refresh). Execute works for anyone." }
-        : { title: "Connected as " + who + ": you can view, but only members (the demo accounts alice, bob, carol) can propose or vote", body: "Anyone connected on onyx-1 may still Execute a proposal whose voting has ended." };
+        ? { title: "Connected as " + who + ": membership could not be checked (RPC error)", body: "Writes stay disabled until the membership check succeeds; click Refresh wallet to try again. Execute works for anyone." }
+        : { title: "Connected as " + who + ": you can view and Execute, but only members can propose or vote", body: "Members are listed in the Members panel below; anyone connected on onyx-1 may Execute a proposal whose voting has ended." };
     case WS.MEMBER:
       return { title: "Connected as " + who + " (" + (DEMO_LABELS[account.address] || "member") + "): member actions enabled", body: "Each button opens an Adena approval popup; nothing is sent until you approve it there." };
   }
