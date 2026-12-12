@@ -161,3 +161,26 @@ Totals for this run: 3 txs broadcast, 34123895 gas used, fees 44662 ugnot, stora
 Spent per signer (fees + deposits, GNOT): redline 0.0000; alice 0.0749; bob 0.0000; carol 0.0000; dave 0.1264;
 
 Balances after (GNOT): redline 231.4133, alice 1.4162, bob 0.5523, carol 1.0437, dave 0.3736. Finished 2026-12-12 04:07:18 UTC, height 1797658.
+
+## Run 2026-12-12 16:04:10 UTC on onyx-1, steps: fund propose vote execute
+
+- remote `https://rpc.onyx.testnets.gno.land:443`, start height 1809745; deployer `redline` = `g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt`
+- members alice `g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j`, bob `g10v3zrlm8fr6zlfccue5fkydk3gv6t9nfz3l39s`, carol `g1hfhfm0znqpjaj2cqxx3ksmnkwn3vtr7hx8726z`; non-member dave `g160fxg4wfhxfxesw3jzhcq8qspg62ynu3n6kduv`
+- new member proposed: `g1nv4pwas6xd76u9sdxvkrw2mlhjdce77zs6cpg7` (Jun's own Adena account; never signed by this script)
+- balances before (GNOT): redline 231.4133, alice 1.4162, bob 0.5523, carol 1.0437, dave 0.3736, new member g1nv4pwas6… 0.0000
+
+| time (UTC) | step | signer | call | result | tx hash | height | gas used | gas wanted | fee (ugnot) | storage (B) | deposit (ugnot) |
+|---|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| 2026-12-12 16:04:24 | fund | redline | `send 3.0000 GNOT to new member` | OK  | `D/QhogNIsVFz4Ay5I5vcN8p6ceSkyzjgvEQiRAkyyf8=` | 1809749 | 1238052 | 1709519 | 1710 | 0 | 0 |
+| 2026-12-12 16:04:34 | fund | redline | `send 1.4477 GNOT to bob` | OK  | `w7IFo+sASAJHAwnYWAIOKogIM2b5seQZJWzd0Gqgqm4=` | 1809752 | 934573 | 1314996 | 1315 | 0 | 0 |
+| 2026-12-12 16:04:47 | propose | alice | `ProposeAddMember new member` | OK 2 int | `Cyc7WbVi1/R1rMxChlGHlonbW34+sKbC8mq4MMLL8fI=` | 1809756 | 3697249 | 4906280 | 4907 | 2502 | 250200 |
+| 2026-12-12 16:05:00 | vote | alice | `Vote 2 yes` | OK  | `1yJ0PFefWIgMaGjlu+C6+Yhe+fCENGUX9OY+h83IZj8=` | 1809760 | 3575381 | 4747821 | 4748 | 902 | 90200 |
+| 2026-12-12 16:05:11 | vote | bob | `Vote 2 yes` | OK  | `hUTxVBGZNjnopvGw/7C9Y/AAGCt2UdLTtUirwy4cYlc=` | 1809763 | 3797164 | 5036157 | 5037 | 577 | 57700 |
+| 2026-12-12 16:05:18 | vote | carol | `Vote 2 yes` | OK  | `R0tHHAItEdg8fjInYnMUR9LPqNeBOENGJAWp/JlqFbM=` | 1809765 | 3929649 | 5208387 | 5209 | 577 | 57700 |
+| 2026-12-12 16:07:27 | execute | dave | `Execute 2` | OK "executed" string | `BZqbA2GTXjwC/nruoz/Fhgwy1g9NrFwjYW+6t+QLfdo=` | 1809801 | 3950118 | 5235010 | 5236 | 220 | 22000 |
+| 2026-12-12 16:07:37 | check | - | query | IsMember(`g1nv4pwas6xd76u9sdxvkrw2mlhjdce77zs6cpg7`) = true, MemberCount = 4 | | | | | | | |
+
+Totals for this run: 7 txs broadcast, 21122186 gas used, fees 28162 ugnot, storage deposits 477800 ugnot: **0.5060 GNOT**; sent from redline: 4.4477 GNOT.
+Spent per signer (fees + deposits, GNOT): redline 0.0030; alice 0.3501; bob 0.0627; carol 0.0629; dave 0.0272;
+
+Balances after (GNOT): redline 226.9626, alice 1.0661, bob 1.9373, carol 0.9808, dave 0.3463, new member g1nv4pwas6… 3.0000. Finished 2026-12-12 16:07:44 UTC, height 1809804.
