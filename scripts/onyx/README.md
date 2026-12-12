@@ -8,11 +8,12 @@ Run both from the repo root or from anywhere: they `cd` to the repo themselves.
 |---|---|---|
 | `deploy.sh` | `gno lint` of every package (deps first), then for `p/redline/{pack,diff,merge3,chunk,policy}`, `r/redline/v0`, `r/charterdao` in that order: skip if live (`vm/qfile`), check the gpas review status, simulate the addpkg, broadcast it with gas sized from the simulation (+30%), the fee at 1 ugnot / 1000 gas and `-max-deposit` = max(bytes × 100 × 3, 2 × simulated deposit), then poll until it is live (10 min max). Stops at the first failure. | `docs/onyx-deploy-log.md` |
 | `demo.sh` | Creates throwaway keys alice, bob, carol, dave in `DEMOHOME`, funds them from `KEY`, points charterdao at `alice/charter`, then runs the `scripts/demo-full.sh` story: v1 by `redline push`, signatures, DAO votes, an amendment as Patch, stale-signature rejections, branches, a clean MR and a conflicting MR, a 40-block timelock that **refuses** a fully approved merge, waiting by block height, Refresh, ResolveRegion, two merges, one open MR. | `docs/onyx-demo-log.md` |
-| `charterdao-v1.sh` | Tops up the demo members if needed, lints, deploys `r/charterdao/v1` and `r/signgate` (waits until live), then runs one governance cycle: sign v1, amend, vote, early-Execute refusal, wait 40 blocks, Execute by a non-member, backdoor refusals, signgate before/after re-signing. Signs with `KEY` and the demo keys in `DEMOHOME` (password file `DEMOPWFILE`). Refuses onyx-1 without `CONFIRM=onyx-1`. Rehearsed on gnodev: [docs/charterdao-v1-rehearsal.md](../../docs/charterdao-v1-rehearsal.md). | `docs/charterdao-v1-log.md` |
+| `charterdao-v1.sh` | Tops up the demo members if needed, lints, deploys `r/charterdao/v1` and `r/signgate` (waits until live), then runs one governance cycle: sign v1, amend, vote, early-Execute refusal, wait 40 blocks, Execute by a non-member, signgate before/after re-signing, and one backdoor probe (the deployer's `Patch` of `main`, simulated). The steps (`STEPS="fund deploy sign amend vote execute gate backdoor"`) can be run one at a time and skip work already on-chain. A failed tx is never retried. Signs with `KEY` and the demo keys in `DEMOHOME` (password file `DEMOPWFILE`). Refuses onyx-1 without `CONFIRM=onyx-1`. Rehearsed on gnodev ([docs/charterdao-v1-rehearsal.md](../../docs/charterdao-v1-rehearsal.md)), run on onyx-1 on 2026-12-12. | `docs/onyx-charterdao-v1-log.md` (UTC) |
 
 Each tx is simulated first. Expected rejections fail in the simulation, so nothing is broadcast and nothing is
 paid. They are logged as "expected reject" with the realm's error, and the script goes on (9 of them). Any other
-failure stops the script. A non-realm failure, such as an RPC hiccup, is retried once.
+failure stops the script. In `deploy.sh` and `demo.sh`, a non-realm failure, such as an RPC hiccup, is retried once. `charterdao-v1.sh` stops
+instead, because a broadcast that timed out may still be committed.
 
 ## Commands (onyx-1)
 

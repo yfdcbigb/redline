@@ -1,6 +1,7 @@
 # charterdao/v1: a DAO that owns its charter
 
-> **Status: source only, not yet deployed.** The realm lives in [`r/charterdao/v1`](../r/charterdao/v1). Its
+> **Status: deployed on onyx-1 on 2026-12-12** (block 1797402, [live page](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1)). One amendment
+> cycle ran there live; see [onyx-charterdao-v1-log.md](onyx-charterdao-v1-log.md). The realm lives in [`r/charterdao/v1`](../r/charterdao/v1). Its
 > founding members are the project's demo accounts alice, bob and carol. The deployed [`r/charterdao`](../r/charterdao) (v0) and
 > [`r/redline/v0`](../r/redline/v0) are unchanged. v1 uses only the API of the deployed `redline/v0`.
 
