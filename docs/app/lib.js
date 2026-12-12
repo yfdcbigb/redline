@@ -277,6 +277,29 @@ export const dao = {
   // The title has no exported getter; qeval can read the package variable
   // directly. Callers treat a failure here as "title unavailable".
   proposalTitle: async (id, o) => asStr((await qeval(DAO_PKG, "proposals[" + (Number(id) - 1) + "].Title", o))[0]),
+  isMember: async (who, o) => {
+    if (!isAddress(who)) throw new Error("not an address");
+    return asBool((await qeval(DAO_PKG, "IsMember(address(" + goString(who) + "))", o))[0]);
+  },
+  // myBallot reads proposal id's ballots and eligible list (package
+  // variables, like the title) and returns {eligible, vote} for `who`:
+  // vote is true / false, or null without a ballot.
+  myBallot: async (id, who, o) => {
+    const p = "proposals[" + (Number(id) - 1) + "]";
+    const nb = asInt((await qeval(DAO_PKG, "len(" + p + ".Ballots)", o))[0]);
+    let vote = null;
+    for (let i = 0; i < nb && vote === null; i++) {
+      if (asStr((await qeval(DAO_PKG, p + ".Ballots[" + i + "].Voter.String()", o))[0]) === who) {
+        vote = asBool((await qeval(DAO_PKG, p + ".Ballots[" + i + "].Yes", o))[0]);
+      }
+    }
+    const ne = asInt((await qeval(DAO_PKG, "len(" + p + ".Eligible)", o))[0]);
+    let eligible = vote !== null; // a ballot implies eligibility
+    for (let i = 0; i < ne && !eligible; i++) {
+      eligible = asStr((await qeval(DAO_PKG, p + ".Eligible[" + i + "].String()", o))[0]) === who;
+    }
+    return { eligible, vote };
+  },
 };
 
 export const redline = {
@@ -302,3 +325,283 @@ export async function mapLimit(items, limit, fn) {
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
   return out;
 }
+
+// ---------------------------------------------------------------------------
+// wallet logic (pure; the Adena calls themselves are in wallet.js)
+//
+// Adena API used (docs.adena.app, read 2026-12-12): AddEstablish(name),
+// GetAccount() -> data {address, coins "<n>ugnot", chainId, ...},
+// DoContract({messages, memo, networkInfo:{chainId, rpcUrl}}) -> data.hash
+// (base64), On("changedAccount" | "changedNetwork", cb). Responses are
+// {code, status, type, message, data}; match on `type`, codes are shared.
+
+export const ADENA_INSTALL_URL = "https://adena.app";
+export const SITE_NAME = "Redline";
+// networkInfo for DoContract (Adena wants the RPC URL with the port).
+export const ADENA_RPC_URL = "https://rpc.onyx.testnets.gno.land:443";
+export const TX_MEMO = "redline web";
+export const MAX_TITLE_BYTES = 120; // charterdao/v1 MaxTitleBytes
+export const MAX_BRANCH_BYTES = 40; // redline/v0 Branch: validName(name, 40, true)
+
+// Wallet banner states, in the order a visitor moves through them.
+export const WS = {
+  ABSENT: "absent", // no window.adena
+  DISCONNECTED: "disconnected", // Adena present, this site not connected
+  WRONG_NETWORK: "wrong-network", // connected, account chainId != onyx-1
+  NOT_MEMBER: "not-member", // connected on onyx-1, IsMember false (or unknown)
+  MEMBER: "member", // connected on onyx-1 and a DAO member
+};
+
+// walletState maps what we know to one banner state.
+//   adena: window.adena exists; account: {address, chainId} or null;
+//   isMember: true / false / null (not read yet or the read failed).
+export function walletState({ adena, account, isMember }) {
+  if (!adena) return WS.ABSENT;
+  if (!account || !account.address) return WS.DISCONNECTED;
+  if (account.chainId !== CHAIN_ID) return WS.WRONG_NETWORK;
+  return isMember === true ? WS.MEMBER : WS.NOT_MEMBER;
+}
+
+// bannerText returns {title, body} for a state (plain text, set with
+// textContent). memberUnknown: the IsMember read failed.
+export function bannerText(ws, account, { memberUnknown = false } = {}) {
+  const who = account && account.address ? shortAddr(account.address) : "";
+  switch (ws) {
+    case WS.ABSENT:
+      return { title: "Adena not detected — read-only", body: "Install the Adena wallet extension to sign from this page; everything else works without it." };
+    case WS.DISCONNECTED:
+      return { title: "Adena detected but not connected", body: "Connect to see your account. Connecting only shares your address; every transaction still needs your approval in Adena." };
+    case WS.WRONG_NETWORK:
+      return { title: "Wrong network: Adena is on " + (account.chainId || "an unknown chain"), body: "Switch Adena to the Onyx testnet (Testnet Mode → Onyx). Read-only until then." };
+    case WS.NOT_MEMBER:
+      return memberUnknown
+        ? { title: "Connected as " + who + ": membership could not be read", body: "Writes stay disabled until the membership check succeeds (Refresh). Execute works for anyone." }
+        : { title: "Connected as " + who + ": you can view, but only members (the demo accounts alice, bob, carol) can propose or vote", body: "Anyone connected on onyx-1 may still Execute a proposal whose voting has ended." };
+    case WS.MEMBER:
+      return { title: "Connected as " + who + " (" + (DEMO_LABELS[account.address] || "member") + "): member actions enabled", body: "Each button opens an Adena approval popup; nothing is sent until you approve it there." };
+  }
+  return { title: "", body: "" };
+}
+
+// ---- validation (mirrors the realms; the chain re-checks everything) ----
+
+const utf8Len = (s) => new TextEncoder().encode(s).length;
+
+// titleError mirrors charterdao/v1 mustTitle: 1..120 bytes, no control
+// characters (bytes < 0x20 or 0x7f; UTF-8 continuation bytes are >= 0x80,
+// so checking UTF-16 code units is equivalent). Returns "" when valid.
+export function titleError(t) {
+  t = String(t);
+  const n = utf8Len(t);
+  if (n === 0) return "Enter a title.";
+  if (n > MAX_TITLE_BYTES) return "Title is " + n + " bytes; at most " + MAX_TITLE_BYTES + " bytes.";
+  for (let i = 0; i < t.length; i++) {
+    const c = t.charCodeAt(i);
+    if (c < 0x20 || c === 0x7f) return "Title must not contain control characters (line breaks, tabs).";
+  }
+  return "";
+}
+
+// branchError mirrors redline/v0 validName(name, 40, slash=true) and
+// ProposeAmend's "not main" rule.
+export function branchError(b) {
+  b = String(b);
+  if (!b) return "Enter the source branch name.";
+  if (b === MAIN_BRANCH) return "The source branch must not be main.";
+  if (b.length > MAX_BRANCH_BYTES) return "Branch names are at most " + MAX_BRANCH_BYTES + " characters.";
+  if (!/^[a-z0-9][a-z0-9\-/]*$/.test(b)) return "Branch names use a-z, 0-9, '-' and '/' (not first).";
+  return "";
+}
+
+// addressError accepts a bech32 gno address (g1 + 38 data characters).
+export function addressError(a) {
+  return /^g1[02-9ac-hj-np-z]{38}$/.test(String(a)) ? "" : "Enter a g1… address (40 characters, lower case).";
+}
+
+export const isAddress = (a) => addressError(a) === "";
+
+export function commitIdError(id) {
+  return /^[0-9a-f]{64}$/.test(String(id)) ? "" : "not a full commit id";
+}
+
+// ---- message builders ----
+
+// msgCall builds one /vm.m_call message as Adena's DoContract expects it.
+// Every arg is a string (gnokey -args encoding: ints in decimal, bools as
+// "true"/"false", addresses as g1…).
+export function msgCall(caller, pkgPath, func, args) {
+  if (!isAddress(caller)) throw new Error("caller is not an address");
+  return {
+    type: "/vm.m_call",
+    value: { caller, send: "", pkg_path: pkgPath, func, args: args.map((a) => String(a)) },
+  };
+}
+
+function idArg(id) {
+  const n = Number(id);
+  if (!Number.isInteger(n) || n < 1) throw new Error("bad proposal id " + id);
+  return String(n);
+}
+
+function must(err) { if (err) throw new Error(err); }
+
+// redline/v0 Sign(repo, ref): ref is the full head commit id the page
+// showed, so the wallet signs exactly that version even if main moves
+// before the tx lands (redline resolves a 64-hex ref to that commit).
+export function signMsg(caller, repo, commitId) {
+  must(commitIdError(commitId));
+  if (!repo) throw new Error("charter repo unknown");
+  return msgCall(caller, REDLINE_PKG, "Sign", [repo, commitId]);
+}
+
+export function proposeAmendMsg(caller, src, title) {
+  must(branchError(src)); must(titleError(title));
+  return msgCall(caller, DAO_PKG, "ProposeAmend", [src, title]);
+}
+
+export function proposeAddMemberMsg(caller, member, title) {
+  must(addressError(member)); must(titleError(title));
+  return msgCall(caller, DAO_PKG, "ProposeAddMember", [member, title]);
+}
+
+export function proposeRemoveMemberMsg(caller, member, title) {
+  must(addressError(member)); must(titleError(title));
+  return msgCall(caller, DAO_PKG, "ProposeRemoveMember", [member, title]);
+}
+
+export function voteMsg(caller, id, yes) {
+  if (typeof yes !== "boolean") throw new Error("vote must be a boolean");
+  return msgCall(caller, DAO_PKG, "Vote", [idArg(id), yes ? "true" : "false"]);
+}
+
+export function executeMsg(caller, id) {
+  return msgCall(caller, DAO_PKG, "Execute", [idArg(id)]);
+}
+
+// txRequest wraps messages for DoContract. networkInfo pins onyx-1 (the
+// page only offers writes when Adena already reports onyx-1).
+export function txRequest(messages) {
+  return { messages, memo: TX_MEMO, networkInfo: { chainId: CHAIN_ID, rpcUrl: ADENA_RPC_URL } };
+}
+
+// ---- allowed actions ----
+
+// signAction: may the connected account sign the current head?
+//   ctx: {ws, head, version, signedHead (true/false/null)}
+export function signAction({ ws, head, version, signedHead }) {
+  if (ws !== WS.MEMBER) return { ok: false, why: "Only members sign the charter for voting." };
+  if (!head) return { ok: false, why: "Charter head not loaded yet." };
+  if (signedHead === true) return { ok: false, why: "You already signed v" + version + " (the current head)." };
+  return { ok: true, why: signedHead === null ? "Signature status unknown; signing again is harmless." : "Needed before you can vote on an amendment." };
+}
+
+export function proposeAction({ ws }) {
+  if (ws === WS.MEMBER) return { ok: true, why: "" };
+  return { ok: false, why: "Only members can propose." };
+}
+
+// proposalActions: buttons for one proposal card.
+//   ctx: {ws, height, info:{kind, status, end}, mine:{eligible, vote} | null,
+//         signedHead (true/false/null)}
+//   mine.vote: true (voted yes), false (voted no), null (no ballot);
+//   mine === null when the ballot could not be read.
+// Returns {yes, no, execute}: each {ok, why}; show == false hides it.
+export function proposalActions({ ws, height, info, mine, signedHead }) {
+  const off = (why, show = true) => ({ ok: false, why, show });
+  const on = (why = "") => ({ ok: true, why, show: true });
+  const phase = votingWindow(info.status, info.end, height).phase;
+  const onChain = ws === WS.MEMBER || ws === WS.NOT_MEMBER;
+  const notReady = ws === WS.ABSENT ? "Read-only: Adena not detected."
+    : ws === WS.DISCONNECTED ? "Connect Adena first."
+      : ws === WS.WRONG_NETWORK ? "Switch Adena to onyx-1 first." : "";
+
+  let execute;
+  if (phase === "closed") execute = off("Closed.", false);
+  else if (phase === "voting") execute = off("Voting is still open; Execute from block " + (info.end + 1) + ".");
+  else if (!onChain) execute = off(notReady);
+  else execute = on("Voting ended; anyone connected may execute.");
+
+  let yes, no;
+  if (phase !== "voting") {
+    const why = phase === "closed" ? "Closed." : "Voting has ended.";
+    yes = off(why, false); no = off(why, false);
+  } else if (!onChain) {
+    yes = off(notReady); no = off(notReady);
+  } else if (ws !== WS.MEMBER) {
+    yes = off("Only members can vote."); no = off("Only members can vote.");
+  } else if (mine && mine.eligible === false) {
+    yes = off("You joined after this proposal; you cannot vote on it."); no = yes;
+  } else if (info.kind === "amend" && signedHead === false) {
+    yes = off("Sign the current charter head first (Sign button above); only signers vote on amendments."); no = yes;
+  } else {
+    const v = mine ? mine.vote : null;
+    yes = v === true ? off("You already voted yes.") : on(v === false ? "Change your vote to yes." : "");
+    no = v === false ? off("You already voted no.") : on(v === true ? "Change your vote to no." : "");
+  }
+  return { yes, no, execute };
+}
+
+// ---- wallet responses ----
+
+// ugnotToGnot("3618115104ugnot") -> "3,618.115104 GNOT" (exact, no floats).
+export function ugnotToGnot(coins) {
+  const m = /(\d+)ugnot/.exec(String(coins || ""));
+  if (!m) return "0 GNOT";
+  const digits = m[1].replace(/^0+(?=\d)/, "").padStart(7, "0");
+  const whole = digits.slice(0, -6).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const frac = digits.slice(-6).replace(/0+$/, "");
+  return whole + (frac ? "." + frac : "") + " GNOT";
+}
+
+// b64ToHex turns Adena's base64 tx hash into the usual hex form.
+export function b64ToHex(b64) {
+  const bin = atob(String(b64 || ""));
+  let out = "";
+  for (let i = 0; i < bin.length; i++) out += bin.charCodeAt(i).toString(16).padStart(2, "0");
+  return out.toUpperCase();
+}
+
+const ADENA_ERRORS = {
+  TRANSACTION_REJECTED: "You rejected the request in Adena.",
+  CONNECTION_REJECTED: "You rejected the connection in Adena.",
+  SIGN_REJECTED: "You rejected the request in Adena.",
+  NOT_CONNECTED: "This site is not connected to Adena. Click Connect.",
+  WALLET_LOCKED: "Adena is locked. Unlock it and try again.",
+  NO_ACCOUNT: "Adena has no account (or no network) selected.",
+  ACCOUNT_MISMATCH: "The account selected in Adena is not the one this page shows. Click Refresh wallet, then try again.",
+  UNRESOLVED_TRANSACTION_EXISTS: "Another Adena request is still open. Finish or close it in the Adena popup first.",
+  INVALID_FORMAT: "Adena rejected the request format (a bug in this page; please report it).",
+  UNSUPPORTED_TYPE: "Adena does not allow this request from the selected account (session accounts cannot sign contract calls).",
+  UNADDED_NETWORK: "Adena does not have the Onyx network. Switch Adena to the Onyx testnet (Testnet Mode → Onyx).",
+  NOT_INITIALIZED_NETWORK: "Adena's network is not ready. Switch Adena to the Onyx testnet (Testnet Mode → Onyx).",
+  NETWORK_TIMEOUT: "Adena timed out talking to the network. The transaction may or may not have landed; check the page after a refresh before retrying.",
+  UNEXPECTED_ERROR: "Adena reported an unexpected error.",
+};
+
+// describeAdena turns an Adena response (or a thrown error) into
+// {ok, text, hash, hashHex}. Plain text only.
+export function describeAdena(res) {
+  if (res instanceof Error) return { ok: false, text: res.message, hash: null, hashHex: null };
+  if (!res || typeof res !== "object") return { ok: false, text: "No response from Adena.", hash: null, hashHex: null };
+  const data = res.data || {};
+  const hash = typeof data.hash === "string" && data.hash ? data.hash : null;
+  let hashHex = null;
+  if (hash) { try { hashHex = b64ToHex(hash); } catch { /* keep base64 */ } }
+  if (res.status === "success" || (res.code === 0 && res.status !== "failure")) {
+    return { ok: true, text: res.message || "Done.", hash, hashHex };
+  }
+  if (res.type === "TRANSACTION_FAILED" || res.type === "SIGN_FAILED") {
+    const log = String(data.log || data.error || res.message || "");
+    let why;
+    if (/insufficient (funds|fee|coins)|insufficientfunds|insufficientfee/i.test(log)) why = "Not enough GNOT for the fee. Get testnet GNOT for this account first.";
+    else if (/out of gas/i.test(log)) why = "The transaction ran out of gas. Raise the gas in the Adena popup and try again.";
+    else why = "The chain rejected the transaction: " + errorSummary(log || "no log");
+    return { ok: false, text: why, hash, hashHex };
+  }
+  return { ok: false, text: ADENA_ERRORS[res.type] || (res.message || res.type || "Adena request failed") + (res.code != null ? " (code " + res.code + ")" : ""), hash, hashHex };
+}
+
+// isAlreadyConnected: AddEstablish's "already connected" answer counts as
+// success (code 4001 is shared, so match the type).
+export const isAlreadyConnected = (res) => !!res && (res.type === "ALREADY_CONNECTED" || (res.code === 4001 && !res.type));
+export const isSuccess = (res) => !!res && (res.status === "success" || res.code === 0);
