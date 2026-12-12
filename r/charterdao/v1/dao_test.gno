@@ -19,9 +19,11 @@ import (
 
 var (
 	// founding members (members.gno): the demo accounts alice, bob, carol
-	alice = address("g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j")
-	bob   = address("g10v3zrlm8fr6zlfccue5fkydk3gv6t9nfz3l39s")
-	carol = address("g1hfhfm0znqpjaj2cqxx3ksmnkwn3vtr7hx8726z")
+	// and the project author's Adena account
+	alice  = address("g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j")
+	bob    = address("g10v3zrlm8fr6zlfccue5fkydk3gv6t9nfz3l39s")
+	carol  = address("g1hfhfm0znqpjaj2cqxx3ksmnkwn3vtr7hx8726z")
+	author = address("g1nv4pwas6xd76u9sdxvkrw2mlhjdce77zs6cpg7")
 	// the demo account dave: not a member until added
 	dave = address("g160fxg4wfhxfxesw3jzhcq8qspg62ynu3n6kduv")
 	// the key that deploys the realm (owner of the namespace)
@@ -43,10 +45,10 @@ func TestSetupOwnedByRealm(t *testing.T) {
 	uassert.Equal(t, 1, strings.Count(log, "\n"), log)
 	uassert.True(t, strings.Contains(log, " "+daoAddr.String()+" Charter v1"), log)
 	uassert.Equal(t, 1, redline.Version(repo, "main", "main"))
-	uassert.Equal(t, 3, dao.MemberCount())
-	uassert.True(t, dao.IsMember(alice) && dao.IsMember(bob) && dao.IsMember(carol))
+	uassert.Equal(t, 4, dao.MemberCount())
+	uassert.True(t, dao.IsMember(alice) && dao.IsMember(bob) && dao.IsMember(carol) && dao.IsMember(author))
 	uassert.False(t, dao.IsMember(deployer) || dao.IsMember(dave))
-	uassert.Equal(t, alice.String()+"\n"+bob.String()+"\n"+carol.String()+"\n", dao.Members())
+	uassert.Equal(t, alice.String()+"\n"+bob.String()+"\n"+carol.String()+"\n"+author.String()+"\n", dao.Members())
 }
 
 // TestPolicyParses: the repo policy is "timelock:40:owner", which redline's
@@ -172,9 +174,10 @@ func TestRenderBeforeProposals(t *testing.T) {
 		"# Charter DAO v1",
 		"](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:" + repo + ")",
 		"Current version **v1** · head [`" + head[:8] + "`](/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:" + repo + "/-/commit/" + head + ")",
-		"## Members (3)",
+		"## Members (4)",
 		"| `" + alice.String() + "` | ❌ | never signed |",
 		"| `" + carol.String() + "` | ❌ | never signed |",
+		"| `" + author.String() + "` | ❌ | never signed |",
 		"_No proposals yet._",
 		"<gno-form exec=\"ProposeAmend\">",
 		"<gno-form exec=\"ProposeAddMember\">",
@@ -249,7 +252,7 @@ func TestAmendPasses(cur realm, t *testing.T) {
 	uassert.Equal(t, 2, yes)
 	uassert.Equal(t, 0, no)
 	uassert.Equal(t, 2, cast)
-	uassert.Equal(t, 3, eligible)
+	uassert.Equal(t, 4, eligible) // quorum: 2 counted votes of 4 members
 	uassert.True(t, passed)
 
 	testing.SetRealm(testing.NewUserRealm(dave))
@@ -288,7 +291,7 @@ func TestAmendPasses(cur realm, t *testing.T) {
 	uassert.Equal(t, dao.StatusExecuted, dao.Execute(cross(cur), id))
 	_, status, reason, _, _, _ := dao.ProposalInfo(id)
 	uassert.Equal(t, dao.StatusExecuted, status)
-	uassert.True(t, strings.Contains(reason, "passed: 2 yes, 0 no of 3 members; merged as "), reason)
+	uassert.True(t, strings.Contains(reason, "passed: 2 yes, 0 no of 4 members; merged as "), reason)
 	v2 := redline.Head(repo, "main")
 	uassert.NotEqual(t, v1, v2)
 	uassert.Equal(t, 2, redline.Version(repo, "main", v2))
@@ -376,7 +379,7 @@ func TestMainMovedAfterProposeRefused(cur realm, t *testing.T) {
 // TestUnsignedVoteDoesNotCount: a member who has not signed the current
 // head cannot vote on an amendment, and a vote stops counting when its
 // member's signature moves off the head before Execute. Here that leaves
-// one counted vote of three members: quorum not met.
+// one counted vote of four members: quorum not met.
 func TestUnsignedVoteDoesNotCount(cur realm, t *testing.T) {
 	v3 := redline.Head(repo, "main")
 	text := redline.Read(repo, "main", dao.CharterPath)
@@ -405,14 +408,14 @@ func TestUnsignedVoteDoesNotCount(cur realm, t *testing.T) {
 	uassert.Equal(t, 1, yes)
 	uassert.Equal(t, 2, cast)
 	uassert.False(t, passed)
-	uassert.Equal(t, "quorum not met: 1 yes, 0 no of 3 members, 2 counted votes needed", why)
+	uassert.Equal(t, "quorum not met: 1 yes, 0 no of 4 members, 2 counted votes needed", why)
 
 	testing.SkipHeights(41)
 	uassert.Equal(t, dao.StatusRejected, dao.Execute(cross(cur), id))
 	uassert.Equal(t, v3, redline.Head(repo, "main"))
 }
 
-// TestQuorumNotMet: one vote of three members is not enough.
+// TestQuorumNotMet: one vote of four members is not enough.
 func TestQuorumNotMet(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
 	id := dao.ProposeAddMember(cross(cur), dave, "Add dave")
@@ -420,7 +423,7 @@ func TestQuorumNotMet(cur realm, t *testing.T) {
 	testing.SkipHeights(41)
 	uassert.Equal(t, dao.StatusRejected, dao.Execute(cross(cur), id))
 	_, _, reason, _, _, _ := dao.ProposalInfo(id)
-	uassert.Equal(t, "quorum not met: 1 yes, 0 no of 3 members, 2 counted votes needed", reason)
+	uassert.Equal(t, "quorum not met: 1 yes, 0 no of 4 members, 2 counted votes needed", reason)
 	uassert.False(t, dao.IsMember(dave))
 }
 
@@ -434,7 +437,7 @@ func TestMajorityNotMet(cur realm, t *testing.T) {
 	testing.SkipHeights(41)
 	uassert.Equal(t, dao.StatusRejected, dao.Execute(cross(cur), id))
 	_, _, reason, _, _, _ := dao.ProposalInfo(id)
-	uassert.Equal(t, "majority not met: 1 yes, 1 no of 3 members, more than 50% yes needed", reason)
+	uassert.Equal(t, "majority not met: 1 yes, 1 no of 4 members, more than 50% yes needed", reason)
 	uassert.False(t, dao.IsMember(dave))
 }
 
@@ -454,7 +457,7 @@ func TestAddAndRemoveMember(cur realm, t *testing.T) {
 	testing.SkipHeights(41)
 	uassert.Equal(t, dao.StatusExecuted, dao.Execute(cross(cur), add))
 	uassert.True(t, dao.IsMember(dave))
-	uassert.Equal(t, 4, dao.MemberCount())
+	uassert.Equal(t, 5, dao.MemberCount())
 
 	// a new member votes only on proposals made after joining
 	testing.SetRealm(testing.NewUserRealm(dave))
@@ -471,7 +474,7 @@ func TestAddAndRemoveMember(cur realm, t *testing.T) {
 
 	uassert.Equal(t, dao.StatusExecuted, dao.Execute(cross(cur), rm))
 	uassert.False(t, dao.IsMember(carol))
-	uassert.Equal(t, alice.String()+"\n"+bob.String()+"\n"+dave.String()+"\n", dao.Members())
+	uassert.Equal(t, alice.String()+"\n"+bob.String()+"\n"+author.String()+"\n"+dave.String()+"\n", dao.Members())
 	testing.SetRealm(testing.NewUserRealm(carol))
 	uassert.AbortsContains(t, cur, carol.String()+" is not a member", func() {
 		dao.ProposeAddMember(cross(cur), carol, "Let me back in")
@@ -484,20 +487,29 @@ func TestAddAndRemoveMember(cur realm, t *testing.T) {
 		dao.ProposeRemoveMember(cross(cur), carol, "Remove carol twice")
 	})
 
-	// carol's vote on `late` (no) no longer counts: dave and alice decide
+	// carol's vote on `late` (no) no longer counts: with 5 eligible members
+	// (quorum 3), dave and alice alone fall short; author's vote decides
 	testing.SetRealm(testing.NewUserRealm(dave))
 	dao.Vote(cross(cur), late, true)
 	testing.SetRealm(testing.NewUserRealm(alice))
 	dao.Vote(cross(cur), late, true)
-	yes, no, cast, eligible, passed, _ := dao.Tally(late)
+	yes, no, cast, eligible, passed, why := dao.Tally(late)
 	uassert.Equal(t, 2, yes)
-	uassert.Equal(t, 0, no)
 	uassert.Equal(t, 3, cast)
-	uassert.Equal(t, 4, eligible)
+	uassert.Equal(t, 5, eligible)
+	uassert.False(t, passed)
+	uassert.Equal(t, "quorum not met: 2 yes, 0 no of 5 members, 3 counted votes needed", why)
+	testing.SetRealm(testing.NewUserRealm(author))
+	dao.Vote(cross(cur), late, true)
+	yes, no, cast, eligible, passed, _ = dao.Tally(late)
+	uassert.Equal(t, 3, yes)
+	uassert.Equal(t, 0, no)
+	uassert.Equal(t, 4, cast)
+	uassert.Equal(t, 5, eligible)
 	uassert.True(t, passed)
 	testing.SkipHeights(41)
 	uassert.Equal(t, dao.StatusExecuted, dao.Execute(cross(cur), late))
-	uassert.Equal(t, 4, dao.MemberCount())
+	uassert.Equal(t, 5, dao.MemberCount())
 }
 
 // TestCannotRemoveLastMember: removals that pass one by one cannot empty
@@ -509,14 +521,19 @@ func TestCannotRemoveLastMember(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
 	r1 := dao.ProposeRemoveMember(cross(cur), dave, "Remove dave")
 	r2 := dao.ProposeRemoveMember(cross(cur), erin, "Remove erin")
-	for _, who := range []address{alice, bob, dave} {
+	r3 := dao.ProposeRemoveMember(cross(cur), author, "Remove author")
+	for _, who := range []address{alice, bob, dave, author} {
 		testing.SetRealm(testing.NewUserRealm(who))
 		dao.Vote(cross(cur), r1, true)
 		dao.Vote(cross(cur), r2, true)
+		dao.Vote(cross(cur), r3, true)
 	}
 	testing.SkipHeights(41)
+	// 5 eligible, quorum 3: once dave is removed, alice, bob and author
+	// still make 3 counted votes for r2 and r3
 	uassert.Equal(t, dao.StatusExecuted, dao.Execute(cross(cur), r1))
 	uassert.Equal(t, dao.StatusExecuted, dao.Execute(cross(cur), r2))
+	uassert.Equal(t, dao.StatusExecuted, dao.Execute(cross(cur), r3))
 	uassert.Equal(t, 2, dao.MemberCount())
 
 	// both remaining members vote to remove each other

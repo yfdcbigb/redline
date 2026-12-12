@@ -68,7 +68,7 @@ func TestRenderHomeAfterStory(t *testing.T) {
 		"closed at block ",
 	)
 	mustNotContain(t, home, "⏳ open", "exec=\"Vote\"", "exec=\"Execute\"")
-	uassert.True(t, strings.Index(home, ":p/15)") < strings.Index(home, ":p/1)"), "newest first")
+	uassert.True(t, strings.Index(home, ":p/16)") < strings.Index(home, ":p/1)"), "newest first")
 }
 
 // TestRenderClosedProposals: final status, reason, merge link and ballots;
@@ -84,18 +84,18 @@ func TestRenderClosedProposals(t *testing.T) {
 		"merge request [!1]("+rlURL+":"+repo+"/-/mr/1): branch `bob/art5` → `main`",
 		"merged as v2 [`",
 		"Closed at block ",
-		"passed: 2 yes, 0 no of 3 members; merged as ",
+		"passed: 2 yes, 0 no of 4 members; merged as ",
 		"| `"+alice.String()+"` | yes |",
 		"| `"+carol.String()+"` | — |  |",
 	)
 	mustNotContain(t, p1, "<gno-form", "## Act", "counts now", "unchanged")
 
 	mustContain(t, dao.Render("p/2"), "⚠️ failed", "source branch bob/art6 moved after the proposal")
-	mustContain(t, dao.Render("p/5"), "❌ rejected", "quorum not met: 1 yes, 0 no of 3 members")
-	p14 := dao.Render("p/14")
-	mustContain(t, p14, "**remove member** · ⚠️ failed", "member `"+bob.String()+"` (currently a member)",
+	mustContain(t, dao.Render("p/5"), "❌ rejected", "quorum not met: 1 yes, 0 no of 4 members")
+	p15 := dao.Render("p/15")
+	mustContain(t, p15, "**remove member** · ⚠️ failed", "member `"+bob.String()+"` (currently a member)",
 		"cannot remove the last member")
-	mustNotContain(t, p14, "<gno-form")
+	mustNotContain(t, p15, "<gno-form")
 }
 
 // TestRenderOpenProposal follows one proposal through its window: the
