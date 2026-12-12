@@ -83,9 +83,11 @@ RPC, so without a wallet it is read-only. With the [Adena](https://adena.app) ex
 transactions, each one approved in Adena's own popup; the page never sees keys. A connected member can sign the
 current charter head on `redline/v0`, propose an amendment (from a branch that already exists in the charter repo),
 propose adding or removing a member, and vote; anyone connected on onyx-1 can execute a proposal after its voting
-period. Only the DAO's members can propose or vote, and those are the project's demo accounts alice, bob and carol,
-so for other visitors the page stays a viewer plus Execute. Status: wallet flow implemented and checked against a
-mock Adena in a headless browser; first in-browser test with the real extension pending.
+period. Only the DAO's members can propose or vote: the founding members are the project's demo accounts alice, bob
+and carol, and a 4th member (the author's own Adena account) was added on chain by the passed add-member proposal #2
+(see [docs/onyx-charterdao-v1-log.md](docs/onyx-charterdao-v1-log.md)). For other visitors the page stays a viewer
+plus Execute. Status: wallet flow implemented and checked against a
+mock Adena in a headless browser, and tested with the real extension on 2026-12-12 16:18 UTC: the 4th member signed charter v2 from Adena (`HasSignedHead` is true for that account).
 
 ### Deployed v0 vs source HEAD
 
