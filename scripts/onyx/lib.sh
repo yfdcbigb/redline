@@ -3,6 +3,7 @@
 # Config (environment):
 #   CHAINID   chain id                      default onyx-1
 #   REMOTE    node RPC                      default https://rpc.onyx.testnets.gno.land:443
+#             (https://rpc.gno.land:443 when CHAINID=gnoland-1)
 #   KEY       signing key (deployer)        default redline
 #   GNOHOME   keybase dir holding KEY       default gnokey's own default (%APPDATA%\gno)
 #   PWFILE    file whose first line is KEY's password (required; read only through `<`)
@@ -10,7 +11,7 @@
 #   STORAGE_PRICE ugnot per byte            default 100 (onyx)
 #   GAS_MARGIN percent of simulated gas to request   default 130
 #   GPAS      package status page base URL  default https://gpas.latest.testnets.gno.land on onyx-1,
-#             empty (skip) elsewhere
+#             https://gpas.gno.land on gnoland-1, empty (skip) elsewhere
 # The password is never printed, logged or put on a command line: gnokey reads
 # it from stdin with -insecure-password-stdin, fed by `< "$PWFILE"` (KEY) or a
 # here-string of $DEMOPW (throwaway demo keys, see demo.sh).
@@ -19,12 +20,20 @@ NS=g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt
 RL=gno.land/r/$NS/redline/v0
 DAO=gno.land/r/$NS/charterdao
 CHAINID=${CHAINID:-onyx-1}
-REMOTE=${REMOTE:-https://rpc.onyx.testnets.gno.land:443}
+# mainnet only through scripts/mainnet/* (they set MAINNET_SCRIPT and gate every
+# tx on CONFIRM=gnoland-1); the onyx scripts have no such gate
+if [ "$CHAINID" = gnoland-1 ] && [ -z "${MAINNET_SCRIPT:-}" ]; then
+  echo "scripts/onyx/* do not run on gnoland-1: use scripts/mainnet/deploy.sh and scripts/mainnet/demo.sh" >&2; exit 2
+fi
+if [ "$CHAINID" = gnoland-1 ]; then REMOTE=${REMOTE:-https://rpc.gno.land:443}
+else REMOTE=${REMOTE:-https://rpc.onyx.testnets.gno.land:443}; fi
 KEY=${KEY:-redline}
 GAS_PRICE=${GAS_PRICE:-1}
 STORAGE_PRICE=${STORAGE_PRICE:-100}
 GAS_MARGIN=${GAS_MARGIN:-130}
-if [ "$CHAINID" = onyx-1 ]; then GPAS=${GPAS-https://gpas.latest.testnets.gno.land}; else GPAS=${GPAS-}; fi
+if [ "$CHAINID" = onyx-1 ]; then GPAS=${GPAS-https://gpas.latest.testnets.gno.land}
+elif [ "$CHAINID" = gnoland-1 ]; then GPAS=${GPAS-https://gpas.gno.land}
+else GPAS=${GPAS-}; fi
 case "$CHAINID" in onyx-1) LOGSUFFIX="" ;; dev) LOGSUFFIX="-gnodev" ;; *) LOGSUFFIX="-$CHAINID" ;; esac
 RPC="python scripts/onyx/rpc.py"
 

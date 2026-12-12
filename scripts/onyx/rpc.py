@@ -11,6 +11,13 @@ usage:
   rpc.py balance <remote> <addr>       ugnot balance (0 for an unknown account)
   rpc.py gpas    <base url> <pkgpath>  "<status>\t<verdict at>\t<detail>" from the onyx package
                                        status page, or "unknown"
+  rpc.py pkgmeta <remote> <pkgpath> [gpas url]
+                                       "<live|inert|absent>\t<creator>\t<submit height>\t<max deposit>\t<reason>"
+                                       from vm/qpkgmeta_json (v1.8.1); a node without that query
+                                       falls back to vm/qfile (live) and the gpas page (inert).
+                                       Exits non-zero when the node cannot be reached.
+  rpc.py sequence <remote> <addr>      "<sequence>\t<account number>" (0\t- for an unknown account)
+  rpc.py storage <remote> <pkgpath>    "<bytes>\t<deposit ugnot>" from vm/qstorage
 <remote> is host:port or an http(s) URL.
 """
 import base64
@@ -136,6 +143,39 @@ def main(argv):
         print(m.group(1) if m else 0)
     elif cmd == "gpas":
         print(gpas(remote, argv[3]))
+    elif cmd == "pkgmeta":
+        out, err = abci(remote, "vm/qpkgmeta_json", argv[3])
+        if err is None:
+            m = json.loads(out)
+            print("\t".join([m.get("status", ""), m.get("creator", ""), str(m.get("height", "")),
+                             m.get("max_deposit", ""), m.get("reason", "")]))
+        else:
+            # no qpkgmeta_json on this node: live via qfile, parked via gpas
+            out, err2 = abci(remote, "vm/qfile", argv[3])
+            if err2 is None and out.strip():
+                print("live\t\t\t\t(qfile; no qpkgmeta_json)")
+            elif not re.search(r"not available|not found|unknown|invalid", err2 or "empty"):
+                sys.stderr.write((err2 or "") + "\n")
+                return 3
+            elif len(argv) > 4 and argv[4] and gpas(argv[4], argv[3]) != "unknown":
+                print("inert\t\t\t\t(gpas; no qpkgmeta_json)")
+            else:
+                print("absent\t\t\t\t(qfile and gpas; no qpkgmeta_json)")
+    elif cmd == "sequence":
+        out, err = abci(remote, "auth/accounts/" + argv[3], "")
+        if err is not None:
+            sys.stderr.write(err.strip() + "\n")
+            return 1
+        acc = (json.loads(out) or {}) if out and out.strip() not in ("", "null") else {}
+        base = acc.get("BaseAccount", acc) if isinstance(acc, dict) else {}
+        print("%s\t%s" % (base.get("sequence", "0"), base.get("account_number", "-")))
+    elif cmd == "storage":
+        out, err = abci(remote, "vm/qstorage", argv[3])
+        if err is not None:
+            sys.stderr.write(err.strip() + "\n")
+            return 1
+        m = re.search(r"storage: (\d+), deposit: (\d+)", out)
+        print("%s\t%s" % (m.group(1), m.group(2)) if m else "0\t0")
     else:
         raise SystemExit(__doc__)
     return 0
