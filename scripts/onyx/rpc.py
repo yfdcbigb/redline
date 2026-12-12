@@ -58,6 +58,10 @@ def plain(v):
                     return str(val[k])
         if "value" in v:
             return str(v["value"])
+        if isinstance(v.get("N"), str):  # integers: 8 bytes, little-endian, base64
+            return str(int.from_bytes(base64.b64decode(v["N"]), "little", signed=True))
+        if (v.get("T") or {}).get("@type") == "/gno.PrimitiveType" and "N" not in v:
+            return "0"  # zero values carry no N
     return json.dumps(v)
 
 
