@@ -1,34 +1,82 @@
-// wallet.js: STUB. Wallet (Adena) writes arrive in the next step (G4b).
+// wallet.js: thin adapter over the Adena extension (window.adena).
 //
-// Only the signatures are fixed here so app.js can be wired up without
-// changes to its read-only panels. Every function rejects until G4b
-// implements it; nothing in this file talks to a wallet or the chain yet.
-// Adena injects window.adena from its extension and broadcasts through its
-// own connection, so the page's CSP (connect-src = the RPC only) should not
-// need to change for G4b; verify that when implementing.
+// Only the calls documented on docs.adena.app (read 2026-12-12) are used:
+//   AddEstablish(name)              connect this site (4001 ALREADY_CONNECTED = ok)
+//   GetAccount()                    {address, coins, chainId, ...}; NOT_CONNECTED if not
+//   DoContract({messages, memo, networkInfo})   sign + broadcast; data.hash
+//   On("changedAccount" | "changedNetwork", cb)
+// No DOM here and no chain reads (those are in lib.js). Keys never reach the
+// page: Adena signs in its own popup and broadcasts through its own RPC
+// connection, so the page's CSP (connect-src = the onyx-1 RPC) is unchanged.
 
-const NOT_YET = "Wallet actions arrive in the next step";
+import * as L from "./lib.js";
 
-const notYet = async () => { throw new Error(NOT_YET); };
+const LATE_INJECT_MS = 1500;
 
-// walletAvailable reports whether wallet actions are enabled in this build.
-export function walletAvailable() { return false; }
+const adena = () => (typeof window !== "undefined" && window.adena && typeof window.adena === "object" ? window.adena : null);
 
-// detectAdena resolves to true when the Adena extension is present.
-export async function detectAdena() { return notYet(); }
+// present reports whether the extension is injected right now.
+export const present = () => !!adena();
 
-// connect asks Adena for access; resolves to {address, chainId}.
-export async function connect() { return notYet(); }
+// detect resolves to true when Adena is present now or within ~1.5 s
+// (the content script can inject after our module ran).
+export function detect(waitMs = LATE_INJECT_MS) {
+  if (present()) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const done = () => resolve(present());
+    if (document.readyState === "complete") setTimeout(done, waitMs);
+    else window.addEventListener("load", () => setTimeout(done, waitMs), { once: true });
+  });
+}
 
-// account resolves to the connected {address, chainId}, or null.
-export async function account() { return notYet(); }
+function need() {
+  const a = adena();
+  if (!a) throw new Error("Adena not detected. Install it from " + L.ADENA_INSTALL_URL + " and reload.");
+  return a;
+}
 
-// The DAO write calls (charterdao/v1). Each resolves to {hash, result}.
-export async function proposeAmend(_src, _title) { return notYet(); }
-export async function proposeAddMember(_member, _title) { return notYet(); }
-export async function proposeRemoveMember(_member, _title) { return notYet(); }
-export async function vote(_id, _yes) { return notYet(); }
-export async function execute(_id) { return notYet(); }
+// account resolves to {address, chainId, coins} when this site is
+// connected, or null when it is not (no popup: GetAccount answers
+// NOT_CONNECTED). Other failures (locked wallet, …) throw with plain text.
+export async function account() {
+  const a = adena();
+  if (!a) return null;
+  const res = await a.GetAccount();
+  if (L.isSuccess(res) && res.data && res.data.address) {
+    return { address: String(res.data.address), chainId: String(res.data.chainId || ""), coins: String(res.data.coins || "") };
+  }
+  if (res && (res.type === "NOT_CONNECTED" || res.code === 1000)) return null;
+  throw new Error(L.describeAdena(res).text);
+}
 
-// Signing the charter head happens on redline/v0 (Sign(repo, ref)).
-export async function signCharter(_repo, _ref) { return notYet(); }
+// connect asks Adena to connect this site (popup), then reads the account.
+export async function connect() {
+  const res = await need().AddEstablish(L.SITE_NAME);
+  if (!L.isSuccess(res) && !L.isAlreadyConnected(res)) throw new Error(L.describeAdena(res).text);
+  return account();
+}
+
+// send signs and broadcasts one message through Adena. Resolves to the
+// describeAdena summary {ok, text, hash, hashHex}; never retries.
+export async function send(message) {
+  const a = need();
+  try {
+    return L.describeAdena(await a.DoContract(L.txRequest([message])));
+  } catch (e) {
+    return L.describeAdena(e instanceof Error ? e : new Error(String(e)));
+  }
+}
+
+// onChange registers cb for Adena's account and network change events,
+// if the extension supports On(). Returns whether it could subscribe.
+export function onChange(cb) {
+  const a = adena();
+  if (!a || typeof a.On !== "function") return false;
+  try {
+    a.On("changedAccount", () => cb("account"));
+    a.On("changedNetwork", () => cb("network"));
+    return true;
+  } catch {
+    return false;
+  }
+}

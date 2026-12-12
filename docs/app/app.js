@@ -2,8 +2,8 @@
 //
 // Notes (kept here instead of a README: docs/ is the GitHub Pages source).
 // - Static files only: index.html, style.css, app.js (this, DOM), lib.js
-//   (pure helpers + RPC client, no DOM; imported by scripts/web-check.mjs),
-//   wallet.js (stub; G4b adds Adena writes there and fills #wallet).
+//   (pure helpers + RPC client + wallet logic, no DOM; imported by
+//   scripts/web-check.mjs), wallet.js (thin Adena adapter, no DOM).
 // - Served from main /docs at https://yfdcbigb.github.io/redline/app/ ; no
 //   build step, no external scripts, fonts or analytics. The CSP in
 //   index.html allows connections only to the onyx-1 RPC.
@@ -16,7 +16,12 @@
 //   textContent / createElement, never innerHTML.
 // - Proposal titles have no exported getter; they are read with
 //   vm/qeval "proposals[i].Title" (package variable). If that ever fails
-//   the row shows "(title unavailable)".
+//   the row shows "(title unavailable)". The connected member's ballot and
+//   eligibility are read the same way (proposals[i].Ballots / .Eligible).
+// - Wallet: read-only unless Adena is injected (checked at load and again
+//   ~1.5 s later). Writes go through Adena DoContract (its popup signs and
+//   broadcasts); one request at a time, never resent automatically. After a
+//   tx the page re-reads the chain after 5 s and 10 s.
 
 import * as L from "./lib.js";
 import * as wallet from "./wallet.js";
@@ -34,8 +39,24 @@ const state = {
   proposals: [], // [{id, info, tally, title, error}]
   repo: null, // charter repo id, read from the DAO
   charterText: "",
+  head: null, // head commit of main (full id)
+  version: null,
+  numProposals: 0,
+  proposalsLoaded: false,
   timer: null,
+  w: {
+    adena: false,
+    account: null, // {address, chainId, coins}
+    isMember: null, // true / false / null (unknown)
+    memberError: null,
+    signedHead: null, // true / false / null (unknown)
+    error: null, // last wallet read error (plain text)
+    pending: null, // label of the request waiting in Adena
+    subscribed: false,
+  },
 };
+
+const ws = () => L.walletState({ adena: state.w.adena, account: state.w.account, isMember: state.w.isMember });
 
 // ---------------------------------------------------------------------------
 // DOM helpers (textContent only)
@@ -132,6 +153,8 @@ async function loadCharter(repo, head) {
       head ? L.redline.version(repo, L.MAIN_BRANCH, head) : 0,
       head ? L.redline.read(repo, L.MAIN_BRANCH, L.CHARTER_PATH) : "",
     ]);
+    state.head = head || null;
+    state.version = head ? version : null;
     $("ch-version").textContent = head ? "v" + version : "(no commits)";
     const h = $("ch-head");
     clear(h);
@@ -150,6 +173,8 @@ async function loadCharter(repo, head) {
     state.charterText = text;
     renderCharterText(text);
     clearMsg("charter-msg");
+    $("w-repo-link").href = repoPage(repo);
+    renderWallet();
   } catch (e) {
     showError("charter-msg", "Could not read the charter", e, loadCharterAndMembers);
   } finally {
@@ -246,7 +271,10 @@ async function loadProposals() {
       return { id, info, tally, title };
     });
     state.proposals.forEach((p, i) => { p.id = ids[i]; });
+    state.numProposals = n;
+    state.proposalsLoaded = true;
     renderProposals(n);
+    loadMine();
     clearMsg("proposals-msg");
   } catch (e) {
     showError("proposals-msg", "Could not read proposals", e, loadProposals);
@@ -256,6 +284,12 @@ async function loadProposals() {
 }
 
 const KIND = { amend: "Amend charter", "add-member": "Add member", "remove-member": "Remove member" };
+
+// rerenderProposals redraws the cards (wallet or height changed) once the
+// first load finished.
+function rerenderProposals() {
+  if (state.proposalsLoaded) renderProposals(state.numProposals);
+}
 
 function renderProposals(total) {
   const list = $("pr-list");
@@ -290,7 +324,9 @@ function proposalCard(p) {
     ? tally.yes + " yes · " + tally.no + " no counted of " + tally.eligible + " eligible (" + tally.cast + " cast)"
     : tally.cast + " of " + tally.eligible + " eligible voted";
   const win = el("span", { class: "window", "data-end": String(info.end), "data-status": info.status });
-  win.textContent = L.votingWindow(info.status, info.end, state.height).text;
+  const vw = L.votingWindow(info.status, info.end, state.height);
+  win.textContent = vw.text;
+  win.dataset.phase = vw.phase;
 
   const dl = el("dl", { class: "facts" },
     el("dt", { text: "kind" }), el("dd", { text: KIND[info.kind] || info.kind }),
@@ -313,7 +349,44 @@ function proposalCard(p) {
       "Recount now (as Execute would see it today; signatures on older charter versions no longer count): " + tally.why));
   }
   card.append(det);
+  card.append(proposalButtons(p));
   return card;
+}
+
+// proposalButtons: Vote yes / Vote no / Execute with the reason when off.
+function proposalButtons(p) {
+  const box = el("div", { class: "pactions" });
+  const a = L.proposalActions({ ws: ws(), height: state.height, info: p.info, mine: p.mine || null, signedHead: state.w.signedHead });
+  let lastWhy = "";
+  const mk = (key, label, build) => {
+    const r = a[key];
+    if (!r.show) return;
+    const b = el("button", { type: "button", class: "act", disabled: !r.ok || !!state.w.pending }, label);
+    b.addEventListener("click", () => sendTx(label + " on #" + p.id, build));
+    box.append(b);
+    if (r.why && r.why !== lastWhy) box.append(el("span", { class: "why", text: r.why }));
+    lastWhy = r.why;
+  };
+  mk("yes", "Vote yes", (c) => L.voteMsg(c, p.id, true));
+  mk("no", "Vote no", (c) => L.voteMsg(c, p.id, false));
+  mk("execute", "Execute", (c) => L.executeMsg(c, p.id));
+  if (p.mine && p.mine.vote !== null && ws() === L.WS.MEMBER) {
+    box.append(el("span", { class: "muted", text: "Your ballot: " + (p.mine.vote ? "yes" : "no") }));
+  }
+  return box.childNodes.length ? box : el("span");
+}
+
+// loadMine reads the connected member's ballot and eligibility for the
+// proposals that are still in their voting window.
+async function loadMine() {
+  const who = state.w.account && state.w.account.address;
+  const open = state.proposals.filter((p) => !p.error && p.info &&
+    L.votingWindow(p.info.status, p.info.end, state.height).phase === "voting");
+  if (ws() !== L.WS.MEMBER || !open.length) return;
+  await L.mapLimit(open, 2, async (p) => {
+    try { p.mine = await L.dao.myBallot(p.id, who); } catch { p.mine = null; }
+  });
+  if (state.w.account && state.w.account.address === who) rerenderProposals();
 }
 
 function mrLink(mr) {
@@ -321,9 +394,13 @@ function mrLink(mr) {
 }
 
 function updateCountdowns() {
+  let phaseChanged = false;
   for (const w of document.querySelectorAll("#pr-list .window")) {
-    w.textContent = L.votingWindow(w.dataset.status, Number(w.dataset.end), state.height).text;
+    const vw = L.votingWindow(w.dataset.status, Number(w.dataset.end), state.height);
+    w.textContent = vw.text;
+    if (w.dataset.phase !== vw.phase) phaseChanged = true;
   }
+  if (phaseChanged) rerenderProposals(); // e.g. voting ended: swap Vote for Execute
 }
 
 // ---------------------------------------------------------------------------
@@ -364,9 +441,171 @@ function initStatic() {
     schedule();
     if (document.visibilityState === "visible") tick(false);
   });
-  // Wallet placeholder: G4b replaces this section's contents.
-  const w = $("wallet-body");
-  w.textContent = wallet.walletAvailable() ? "" : "Wallet actions arrive in the next step.";
+  initWallet();
+}
+
+// ---------------------------------------------------------------------------
+// wallet (Adena)
+
+async function initWallet() {
+  $("w-install").href = L.ADENA_INSTALL_URL;
+  $("w-connect").addEventListener("click", onConnect);
+  $("w-refresh").addEventListener("click", () => refreshWallet());
+  $("w-sign").addEventListener("click", () =>
+    sendTx("Sign v" + state.version, (c) => L.signMsg(c, state.repo, state.head)));
+  $("f-amend").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const src = $("f-amend-src").value.trim(), title = $("f-amend-title").value;
+    sendTx("Propose amendment from " + src, (c) => L.proposeAmendMsg(c, src, title));
+  });
+  $("f-member").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const add = $("f-member-kind").value === "add";
+    const who = $("f-member-addr").value.trim(), title = $("f-member-title").value;
+    sendTx((add ? "Propose adding " : "Propose removing ") + L.shortAddr(who),
+      (c) => (add ? L.proposeAddMemberMsg : L.proposeRemoveMemberMsg)(c, who, title));
+  });
+  for (const id of ["f-amend-src", "f-amend-title", "f-member-addr", "f-member-title", "f-member-kind"]) {
+    $(id).addEventListener("input", renderWallet);
+  }
+  state.w.adena = wallet.present();
+  if (!state.w.adena) {
+    renderWallet(); // "not detected" until the late check says otherwise
+    state.w.adena = await wallet.detect();
+  }
+  await refreshWallet();
+}
+
+// refreshWallet re-reads the Adena account (no popup) and, on onyx-1, the
+// membership and charter signature of that address.
+async function refreshWallet() {
+  const w = state.w;
+  w.adena = wallet.present();
+  w.error = null;
+  if (w.adena && !w.subscribed) w.subscribed = wallet.onChange(() => refreshWallet());
+  try {
+    w.account = w.adena ? await wallet.account() : null;
+  } catch (e) {
+    w.account = null;
+    w.error = e.message || String(e);
+  }
+  w.isMember = null; w.memberError = null; w.signedHead = null;
+  renderWallet();
+  if (w.account && w.account.chainId === L.CHAIN_ID) {
+    const who = w.account.address;
+    try { w.isMember = await L.dao.isMember(who); } catch (e) { w.memberError = e.message || String(e); }
+    if (state.repo) {
+      try { w.signedHead = await L.redline.hasSignedHead(state.repo, L.MAIN_BRANCH, who); } catch { /* unknown */ }
+    }
+    if (!state.w.account || state.w.account.address !== who) return; // changed meanwhile
+  }
+  renderWallet();
+  rerenderProposals();
+  loadMine();
+}
+
+async function onConnect() {
+  const b = $("w-connect");
+  b.disabled = true;
+  showResult(null);
+  try {
+    state.w.account = await wallet.connect();
+    if (!state.w.account) showResult({ ok: false, text: "Connected, but Adena returned no account. Unlock Adena and click Refresh wallet." });
+  } catch (e) {
+    showResult({ ok: false, text: e.message || String(e) });
+  } finally {
+    b.disabled = false;
+  }
+  await refreshWallet();
+}
+
+// renderWallet draws the banner, account facts and the enabled state of
+// the global actions. Text only (textContent).
+function renderWallet() {
+  const w = state.w, s = ws();
+  const t = L.bannerText(s, w.account, { memberUnknown: s === L.WS.NOT_MEMBER && w.isMember === null });
+  const banner = $("w-banner");
+  banner.className = "banner b-" + s;
+  $("w-title").textContent = w.account && w.account.chainId === L.CHAIN_ID && w.isMember === null && !w.memberError
+    ? "Connected as " + L.shortAddr(w.account.address) + ": checking membership…" : t.title;
+  $("w-body").textContent = w.error ? "Adena: " + w.error : t.body;
+  $("w-install").hidden = s !== L.WS.ABSENT;
+  $("w-connect").hidden = s !== L.WS.DISCONNECTED;
+  $("w-refresh").hidden = s === L.WS.ABSENT;
+
+  const acct = $("w-account");
+  acct.hidden = !w.account;
+  if (w.account) {
+    $("w-address").textContent = w.account.address;
+    $("w-address").title = w.account.address;
+    $("w-balance").textContent = L.ugnotToGnot(w.account.coins);
+    $("w-chain").textContent = w.account.chainId === L.CHAIN_ID ? w.account.chainId + " ✓" : w.account.chainId + " ≠ " + L.CHAIN_ID;
+    $("w-chain").className = w.account.chainId === L.CHAIN_ID ? "ok" : "bad";
+    $("w-signed").textContent = w.signedHead === true ? "signed the current head (v" + state.version + ")"
+      : w.signedHead === false ? "has not signed the current head" : "—";
+  }
+
+  const busy = !!w.pending;
+  const sign = L.signAction({ ws: s, head: state.head, version: state.version, signedHead: w.signedHead });
+  $("w-sign").textContent = "Sign current version" + (state.version ? " (v" + state.version + ")" : "");
+  $("w-sign").disabled = !sign.ok || busy;
+  $("w-sign-why").textContent = sign.why;
+
+  const prop = L.proposeAction({ ws: s });
+  const amendErr = prop.ok ? (L.branchError($("f-amend-src").value.trim()) || L.titleError($("f-amend-title").value)) : prop.why;
+  $("f-amend-go").disabled = !!amendErr || busy;
+  $("f-amend-why").textContent = prop.ok && !$("f-amend-src").value && !$("f-amend-title").value ? "" : amendErr;
+  const memberErr = prop.ok ? (L.addressError($("f-member-addr").value.trim()) || L.titleError($("f-member-title").value)) : prop.why;
+  $("f-member-go").disabled = !!memberErr || busy;
+  $("f-member-why").textContent = prop.ok && !$("f-member-addr").value && !$("f-member-title").value ? "" : memberErr;
+  $("w-actions").setAttribute("aria-disabled", s === L.WS.MEMBER ? "false" : "true");
+}
+
+// showResult shows the outcome of the last request (or clears it).
+function showResult(r, label = "") {
+  const slot = $("w-result");
+  clear(slot);
+  if (!r) return;
+  const box = el("div", { class: r.pending ? "result pending" : r.ok ? "result okbox" : "error", role: r.ok || r.pending ? "status" : "alert" },
+    el("strong", { text: r.pending ? "Waiting for Adena: " : r.ok ? "Success: " : "Failed: " }),
+    label ? label + " — " : "", r.text);
+  if (r.hashHex || r.hash) {
+    box.append(el("br"), "tx hash ", el("code", { title: r.hash || "", text: r.hashHex || r.hash }));
+  }
+  if (r.ok) box.append(el("br"), el("span", { class: "muted", text: "Re-reading the chain in 5 s and 10 s." }));
+  slot.append(box);
+}
+
+// sendTx builds the message, sends it through Adena once, shows the result
+// and re-reads the chain after 5 s and 10 s.
+async function sendTx(label, build) {
+  if (state.w.pending) return;
+  const caller = state.w.account && state.w.account.address;
+  let msg;
+  try {
+    if (!caller) throw new Error("Connect Adena first.");
+    msg = build(caller);
+  } catch (e) {
+    showResult({ ok: false, text: e.message || String(e) }, label);
+    return;
+  }
+  state.w.pending = label;
+  showResult({ pending: true, text: "approve or reject the request in the Adena popup." }, label);
+  renderWallet();
+  rerenderProposals();
+  let r;
+  try {
+    r = await wallet.send(msg);
+  } finally {
+    state.w.pending = null;
+  }
+  showResult(r, label);
+  renderWallet();
+  rerenderProposals();
+  if (r.ok) {
+    if (msg.value.func.startsWith("Propose")) { $("f-amend-title").value = ""; $("f-member-title").value = ""; }
+    for (const ms of [5000, 10000]) setTimeout(async () => { await tick(true); await refreshWallet(); }, ms);
+  }
 }
 
 initStatic();

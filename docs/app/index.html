@@ -16,7 +16,8 @@
   <p class="lede">
     A DAO that owns its charter: the charter text lives in a Redline repo whose owner is the DAO realm itself.<br>
     Members propose amendments (branches), add or remove members, and vote; only a passed proposal changes main.<br>
-    This page reads the live state from the onyx-1 testnet; it sends no transactions.
+    This page reads the live state from the onyx-1 testnet. Without a wallet it is read-only; with the Adena
+    wallet extension, members can sign, propose and vote, and anyone can execute a finished proposal.
   </p>
   <nav aria-label="Links">
     <a href="https://github.com/yfdcbigb/redline" rel="noopener">Source repo</a> ·
@@ -36,6 +37,58 @@
 </header>
 
 <main id="main">
+  <section id="wallet" aria-labelledby="wallet-h">
+    <h2 id="wallet-h">Wallet (Adena)</h2>
+    <p class="note"><strong>Demo only: this page talks to the Onyx testnet. Signing is done in your Adena popup; the page never sees your keys.</strong>
+      The DAO's members are the project's three demo accounts alice, bob and carol (founding members in
+      <a href="https://github.com/yfdcbigb/redline/blob/main/r/charterdao/v1/members.gno" rel="noopener">members.gno</a>);
+      their keys stay with the project team. Any other account can connect, view and Execute, but not propose or vote.</p>
+    <div id="w-banner" class="banner b-checking" role="status" aria-live="polite">
+      <strong id="w-title">Checking for Adena…</strong>
+      <span id="w-body"></span>
+    </div>
+    <dl id="w-account" class="facts" hidden>
+      <dt>address</dt><dd><code id="w-address">…</code></dd>
+      <dt>balance</dt><dd id="w-balance">…</dd>
+      <dt>chain</dt><dd id="w-chain">…</dd>
+      <dt>charter signature</dt><dd id="w-signed">…</dd>
+    </dl>
+    <p class="w-buttons">
+      <a id="w-install" class="button" href="https://adena.app" rel="noopener" hidden>Install Adena</a>
+      <button type="button" id="w-connect" hidden>Connect Adena</button>
+      <button type="button" id="w-refresh" hidden>Refresh wallet</button>
+    </p>
+    <div id="w-result" aria-live="polite"></div>
+
+    <div id="w-actions">
+      <h3>Sign the charter</h3>
+      <p class="note">Redline <code>Sign(repo, commit)</code> on the exact head of main shown in the Charter panel. Only members who signed the current head can vote on amendments, and a merge makes every signature stale.</p>
+      <p><button type="button" id="w-sign" disabled>Sign current version</button> <span id="w-sign-why" class="why"></span></p>
+
+      <h3>Propose an amendment</h3>
+      <p class="note">The source branch must already exist in the <a id="w-repo-link" href="#" rel="noopener">charter repo</a>
+        with the amended <code>CHARTER.md</code> committed on it (made with gnokey, the <code>redline</code> CLI, or the Branch and Patch forms on gnoweb).
+        <code>ProposeAmend</code> then opens the merge request into main. Titles: 1–120 bytes, no line breaks or tabs.</p>
+      <form id="f-amend" class="wform" novalidate>
+        <label>Source branch <input id="f-amend-src" name="src" autocomplete="off" spellcheck="false" maxlength="40" placeholder="e.g. quorum-60"></label>
+        <label>Title <input id="f-amend-title" name="title" autocomplete="off" maxlength="120" placeholder="Raise quorum to 60%"></label>
+        <button type="submit" id="f-amend-go" disabled>Propose amendment</button>
+        <span id="f-amend-why" class="why"></span>
+      </form>
+
+      <details>
+        <summary>Propose adding or removing a member</summary>
+        <form id="f-member" class="wform" novalidate>
+          <label>Kind <select id="f-member-kind"><option value="add">Add member</option><option value="remove">Remove member</option></select></label>
+          <label>Address <input id="f-member-addr" autocomplete="off" spellcheck="false" maxlength="40" placeholder="g1…"></label>
+          <label>Title <input id="f-member-title" autocomplete="off" maxlength="120"></label>
+          <button type="submit" id="f-member-go" disabled>Propose</button>
+          <span id="f-member-why" class="why"></span>
+        </form>
+      </details>
+      <p class="note">Vote and Execute buttons are on each proposal below.</p>
+    </div>
+  </section>
   <section id="charter" aria-labelledby="charter-h" aria-busy="true">
     <h2 id="charter-h">Charter</h2>
     <div id="charter-msg"></div>
@@ -65,11 +118,6 @@
     <div id="pr-list"></div>
   </section>
 
-  <!-- WALLET PLACEHOLDER: G4b replaces the contents of this section (see wallet.js). -->
-  <section id="wallet" class="placeholder" aria-labelledby="wallet-h" aria-disabled="true">
-    <h2 id="wallet-h">Wallet</h2>
-    <p id="wallet-body">Wallet actions arrive in the next step.</p>
-  </section>
 </main>
 
 <footer>
