@@ -18,10 +18,12 @@ import (
 )
 
 var (
-	alice = testutils.TestAddress("alice") // founding members (members.gno)
-	bob   = testutils.TestAddress("bob")
-	carol = testutils.TestAddress("carol")
-	dave  = testutils.TestAddress("dave") // not a member until added
+	// founding members (members.gno): the demo accounts alice, bob, carol
+	alice = address("g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j")
+	bob   = address("g10v3zrlm8fr6zlfccue5fkydk3gv6t9nfz3l39s")
+	carol = address("g1hfhfm0znqpjaj2cqxx3ksmnkwn3vtr7hx8726z")
+	// the demo account dave: not a member until added
+	dave = address("g160fxg4wfhxfxesw3jzhcq8qspg62ynu3n6kduv")
 	// the key that deploys the realm (owner of the namespace)
 	deployer = address("g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt")
 	daoAddr  = chain.PackageAddress(dao.PkgPath)
@@ -43,7 +45,7 @@ func TestSetupOwnedByRealm(t *testing.T) {
 	uassert.Equal(t, 1, redline.Version(repo, "main", "main"))
 	uassert.Equal(t, 3, dao.MemberCount())
 	uassert.True(t, dao.IsMember(alice) && dao.IsMember(bob) && dao.IsMember(carol))
-	uassert.False(t, dao.IsMember(deployer))
+	uassert.False(t, dao.IsMember(deployer) || dao.IsMember(dave))
 	uassert.Equal(t, alice.String()+"\n"+bob.String()+"\n"+carol.String()+"\n", dao.Members())
 }
 

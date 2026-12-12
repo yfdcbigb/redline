@@ -1,7 +1,7 @@
 # charterdao/v1: a DAO that owns its charter
 
-> **Status: source only, not yet deployed.** The realm lives in [`r/charterdao/v1`](../r/charterdao/v1) with
-> placeholder founding members. The deployed [`r/charterdao`](../r/charterdao) (v0) and
+> **Status: source only, not yet deployed.** The realm lives in [`r/charterdao/v1`](../r/charterdao/v1). Its
+> founding members are the project's demo accounts alice, bob and carol. The deployed [`r/charterdao`](../r/charterdao) (v0) and
 > [`r/redline/v0`](../r/redline/v0) are unchanged. v1 uses only the API of the deployed `redline/v0`.
 
 Package path: `gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1`
@@ -101,9 +101,10 @@ tracking, escaping, odd paths).
 
 ## Deploying (G2), not done yet
 
-- Replace the three `PLACEHOLDER` addresses in `members.gno` with the real founding members. The tests use these
-  `testutils` addresses by name, so keep the test version in the repo and swap the file only in the deploy
-  staging copy, or update the tests to match.
+- Founding members (`members.gno`): the demo accounts alice `g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j`,
+  bob `g10v3zrlm8fr6zlfccue5fkydk3gv6t9nfz3l39s` and carol `g1hfhfm0znqpjaj2cqxx3ksmnkwn3vtr7hx8726z`. The
+  tests use the same addresses under the same names; dave `g160fxg4wfhxfxesw3jzhcq8qspg62ynu3n6kduv` is the
+  non-member.
 - Deploy with the key that owns the `g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt` namespace, at exactly
   `…/charterdao/v1`. `init` panics if `PkgPath` differs.
 - The `addpkg` tx runs `init`. That is `CreateRepo` plus a ~45-line `Commit` of the charter: by the costs in

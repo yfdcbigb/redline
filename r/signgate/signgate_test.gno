@@ -7,7 +7,6 @@ import (
 	"strings"
 	"testing"
 
-	"gno.land/p/nt/testutils/v0"
 	"gno.land/p/nt/uassert/v0"
 	dao "gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1"
 	redline "gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0"
@@ -15,9 +14,11 @@ import (
 )
 
 var (
-	alice = testutils.TestAddress("alice") // charterdao/v1 founding members
-	bob   = testutils.TestAddress("bob")
-	dave  = testutils.TestAddress("dave") // not a member; anyone may sign
+	// charterdao/v1 founding members (demo accounts alice, bob)
+	alice = address("g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j")
+	bob   = address("g10v3zrlm8fr6zlfccue5fkydk3gv6t9nfz3l39s")
+	// the demo account dave: not a member; anyone may sign
+	dave = address("g160fxg4wfhxfxesw3jzhcq8qspg62ynu3n6kduv")
 )
 
 func TestRenderBeforePosts(t *testing.T) {
