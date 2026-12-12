@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://rpc.onyx.testnets.gno.land; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Redline · charterdao v1 on onyx-1</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <h1>Redline · charterdao v1 on onyx-1</h1>
+  <p class="lede">
+    A DAO that owns its charter: the charter text lives in a Redline repo whose owner is the DAO realm itself.<br>
+    Members propose amendments (branches), add or remove members, and vote; only a passed proposal changes main.<br>
+    This page reads the live state from the onyx-1 testnet; it sends no transactions.
+  </p>
+  <nav aria-label="Links">
+    <a href="https://github.com/yfdcbigb/redline" rel="noopener">Source repo</a> ·
+    <a href="https://github.com/yfdcbigb/redline#readme" rel="noopener">README</a> ·
+    <a href="https://github.com/yfdcbigb/redline/blob/main/docs/charterdao-v1.md" rel="noopener">charterdao v1 notes</a> ·
+    <a id="lnk-dao" href="https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1" rel="noopener">DAO on gnoweb</a> ·
+    <a id="lnk-redline" href="https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0" rel="noopener">Redline v0 realm</a>
+  </nav>
+  <div class="status" role="status" aria-live="polite">
+    <span>RPC <code id="st-endpoint">rpc.onyx.testnets.gno.land</code>: <span id="st-rpc">connecting…</span></span>
+    <span>chain <span id="st-chain">…</span></span>
+    <span>height <span id="st-height">…</span></span>
+    <span class="muted">updated <span id="st-time">—</span></span>
+    <button type="button" id="refresh">Refresh</button>
+  </div>
+  <div id="status-msg"></div>
+</header>
+
+<main id="main">
+  <section id="charter" aria-labelledby="charter-h" aria-busy="true">
+    <h2 id="charter-h">Charter</h2>
+    <div id="charter-msg"></div>
+    <dl class="facts">
+      <dt>version</dt><dd id="ch-version">…</dd>
+      <dt>head of main</dt><dd><code id="ch-head">…</code></dd>
+      <dt>repo</dt><dd><code id="ch-repo">…</code></dd>
+      <dt>owner</dt><dd>owned by the DAO realm; no admin</dd>
+      <dt>on gnoweb</dt><dd id="ch-links">…</dd>
+    </dl>
+    <label class="toggle"><input type="checkbox" id="ch-formatted" checked> formatted (headings and paragraphs)</label>
+    <div id="ch-text" class="charter"></div>
+  </section>
+
+  <section id="members" aria-labelledby="members-h" aria-busy="true">
+    <h2 id="members-h">Members (<span id="mb-count">…</span>)</h2>
+    <div id="members-msg"></div>
+    <p class="note">Only members can vote; the demo members are the three demo accounts alice, bob, carol.
+      On amendments, only members who signed the current head of main can vote, and their votes count only while that signature is on the current head.</p>
+    <ul id="mb-list" class="members"></ul>
+  </section>
+
+  <section id="proposals" aria-labelledby="proposals-h" aria-busy="true">
+    <h2 id="proposals-h">Proposals (<span id="pr-count">…</span>)</h2>
+    <div id="proposals-msg"></div>
+    <p class="note">Newest first. Voting lasts 40 blocks; after that anyone may execute. Quorum ≥ 50% of the members at proposal time, majority &gt; 50% yes.</p>
+    <div id="pr-list"></div>
+  </section>
+
+  <!-- WALLET PLACEHOLDER: G4b replaces the contents of this section (see wallet.js). -->
+  <section id="wallet" class="placeholder" aria-labelledby="wallet-h" aria-disabled="true">
+    <h2 id="wallet-h">Wallet</h2>
+    <p id="wallet-body">Wallet actions arrive in the next step.</p>
+  </section>
+</main>
+
+<footer>
+  <p class="muted">Static page, no backend: reads go straight from your browser to the public onyx-1 RPC.
+    onyx-1 is a testnet and may be reset.</p>
+</footer>
+</body>
+</html>
