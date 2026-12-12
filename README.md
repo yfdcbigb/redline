@@ -3,10 +3,10 @@
 **Version control, review and signatures for DAO charters, inside a gno.land contract.**
 
 - **What:** a DAO charter kept as a repository in a realm: commits, branches, merge requests under a review policy with a timelock, and signatures on an exact commit.
-- **Live on onyx-1:** the [redline/v0 realm](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0) with a demo charter repo, and [charterdao](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao), where only members who signed the current charter may vote.
+- **Live on onyx-1:** the [redline/v0 realm](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0) with a demo charter repo, and [charterdao](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao), where only members who signed the current charter may vote. Since 2026-12-12 also [charterdao/v1](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1), a DAO realm that owns its charter repo (one amendment proposed, voted and executed live), and [signgate](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/signgate).
 - **Gno-native:** diff, three-way merge and blame run inside the contract, and `HasSignedHead(repo, branch, who)` is a plain read that any realm can import to gate an action on "signed the exact current text".
 - **Verify in 2 minutes:** click through the [60-second tour](#60-second-tour-for-judges) (no wallet), or run [Try it](#try-it-on-onyx-1) (copy-paste gnokey block, 9 txs; it took about a minute on onyx-1).
-- **Caveat:** in the deployed v0 the repo owner can commit to `main` and change the policy directly, so the timelock and 2-of-3 bind only non-owners ([Known limitations](#known-limitations)). Fixes are in source, not deployed: a DAO realm as owner (`r/charterdao/v1`) and a protected-`main` option ([deployed vs source](#deployed-v0-vs-source-head)).
+- **Caveat:** in the deployed v0 the owner of a repo can commit to `main` and change the policy directly, so for repos owned by a person (like the demo repo) the timelock and 2-of-3 bind only non-owners ([Known limitations](#known-limitations)). The DAO-owned charter of `charterdao/v1` on onyx-1 has no such backdoor: its owner is the realm, which has no function that writes `main` or the policy, and a direct `Patch` of `main` by the deployer is refused. The protected-`main` option for person-owned repos is still in source only ([deployed vs source](#deployed-v0-vs-source-head)).
 
 A DAO's charter, bylaws or a contract between members is usually an opaque blob: a PDF on a website, or a hash
 of one stored on chain. Nobody can see on chain what changed between two versions, who wrote which clause, who
@@ -50,10 +50,16 @@ repo id from the page.
 | !2 conflicting MR, refreshed, region resolved, merged | [/-/mr/2](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/mr/2) |
 | !3 open MR (merge checks, review forms) | [/-/mr/3](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/mr/3) |
 | charterdao: who signed which version, votes | [charterdao](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao) |
+| charterdao/v1: DAO-owned charter, members, signatures, proposals | [charterdao/v1](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1) |
+| charterdao/v1 proposal #1 (amendment, executed by a non-member after the vote) | [charterdao/v1:p/1](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1:p/1) |
+| The DAO-owned charter repo (owner = the charterdao/v1 realm) | [:…/charterdao/v1/charter](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1/charter) |
+| signgate: posts only from addresses that signed the current charter | [signgate](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/signgate) |
 | Realm source, function forms | [v0$source](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0$source), [v0$help](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0$help) |
 | p/ packages | [pack](https://onyx.testnets.gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/pack), [diff](https://onyx.testnets.gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/diff), [merge3](https://onyx.testnets.gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/merge3), [chunk](https://onyx.testnets.gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/chunk), [policy](https://onyx.testnets.gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/policy) |
 
-All of these URLs returned HTTP 200 with rendered content on 2026-12-06.
+All of these URLs returned HTTP 200 with rendered content on 2026-12-06; the four charterdao/v1 and signgate rows
+were added and checked (HTTP 200) on 2026-12-12. Their deploy and amendment cycle (15 txs, UTC times) is logged in
+[docs/onyx-charterdao-v1-log.md](docs/onyx-charterdao-v1-log.md).
 
 **Demo video (3:28):** https://youtu.be/xQELrWjdFbU
 
@@ -70,14 +76,15 @@ proposal; the merged text says three tenths.
 
 ### Deployed v0 vs source HEAD
 
-Deployed packages are immutable. Everything above runs the code deployed on 2026-12-06. This repo's source has
-moved on since; these items are **in source only** (tested, not on onyx-1):
+Deployed packages are immutable. The redline packages above run the code deployed on 2026-12-06. This repo's
+source has moved on since. `charterdao/v1` and `signgate` were deployed on 2026-12-12 on top of that same
+`redline/v0`; the other items are **in source only** (tested, not on onyx-1):
 
 | Item | Where | Status |
 |---|---|---|
 | Protected `main` (`ProtectMain`, `MainProtected`): `main` moves only by `Merge`, owner included | `r/redline/v0` | source only; ships only with a new realm version |
-| `charterdao/v1`: a DAO realm owns the charter repo, no admin, amendments merged only by vote ([design](docs/charterdao-v1.md)) | `r/charterdao/v1` | source only, deploy planned (works with the deployed `redline/v0`) |
-| `signgate`: ~40-line example realm, `Post` only after signing the current charter head | `r/signgate` | source only (uses only deployed `redline/v0` reads) |
+| `charterdao/v1`: a DAO realm owns the charter repo, no admin, amendments merged only by vote ([design](docs/charterdao-v1.md)) | `r/charterdao/v1` | **deployed on onyx-1** 2026-12-12, block 1797402 ([live](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1), [log](docs/onyx-charterdao-v1-log.md)); runs on the deployed `redline/v0` |
+| `signgate`: ~40-line example realm, `Post` only after signing the current charter head | `r/signgate` | **deployed on onyx-1** 2026-12-12, block 1797432 ([live](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/signgate)); uses only deployed `redline/v0` reads |
 | charterdao no-charter fix: Render explains a missing charter instead of panicking | `r/charterdao` | source only; the live page is unaffected (charter set) |
 
 ## 60-second tour for judges
@@ -120,8 +127,8 @@ Intended users; outside the demo, nobody uses Redline yet.
 
 Gating a realm on a signed document takes a few lines (a sketch; `HasSignedHead` is the deployed v0 read function
 `HasSignedHead(repo, branch string, who address) bool`). A complete, tested example is
-[`r/signgate`](r/signgate/signgate.gno) (source only): a message board where `Post` works only for addresses that
-signed the current head of the `charterdao/v1` charter.
+[`r/signgate`](r/signgate/signgate.gno) ([live](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/signgate)): a message board where `Post` works only for
+addresses that signed the current head of the `charterdao/v1` charter.
 
 ```go
 package licensegate
@@ -171,9 +178,9 @@ func Use(cur realm) {
   repo, graph, blob, blame, log, commit, diff, MR list and MR pages. Routes and storage layout: [docs/design.md](docs/design.md).
 - **`r/charterdao`**, a minimal consumer: `Propose` and `Vote` require `redline.HasSignedHead(charter, "main",
   caller)`, so after every amendment each member must read the redline and sign again.
-- **`r/charterdao/v1`** (source only): a DAO realm that creates and owns its charter repo, with no admin; members
+- **`r/charterdao/v1`** (deployed on onyx-1): a DAO realm that creates and owns its charter repo, with no admin; members
   propose and vote, and `main` changes only when `Execute` merges a passed amendment ([docs/charterdao-v1.md](docs/charterdao-v1.md)).
-- **`r/signgate`** (source only): the smallest import example, a board whose `Post` requires `HasSignedHead` on the
+- **`r/signgate`** (deployed on onyx-1): the smallest import example, a board whose `Post` requires `HasSignedHead` on the
   `charterdao/v1` charter.
 - **`cmd/redline`**, the off-chain CLI (below).
 
@@ -204,7 +211,8 @@ shows each rule with its state, including the block at which the lock opens. The
 `allof:timelock:40:nofm:2:<alice>,<bob>,<carol>`.
 
 **These rules bind everyone except the repo owner** in the deployed v0: the owner can commit to `main` directly and
-can change the policy with `SetPolicy`. See [Known limitations](#known-limitations) for details and the planned fixes.
+can change the policy with `SetPolicy`. When the owner is a realm with no such calls, as for the `charterdao/v1`
+charter, nobody can use that bypass. See [Known limitations](#known-limitations) for details and the fixes.
 
 **What is signed.** `Sign(repo, ref)` resolves `ref` (a branch or commit id) to one commit at that moment and
 stores, for the caller, that commit id and the block height. The caller is `cur.Previous()`: the account that
@@ -339,8 +347,8 @@ minutes on onyx-1, after the MR's last change), `allof:<spec>|<spec>`. See [the 
 | `p/redline/policy` | 7 |
 | `r/redline/v0` (including 4 protected-`main` tests, source only) | 38 |
 | `r/charterdao` | 4 |
-| `r/charterdao/v1` (source only) | 20 |
-| `r/signgate` (source only) | 3 |
+| `r/charterdao/v1` | 20 |
+| `r/signgate` | 3 |
 | `cmd/redline` (Go) | 23 |
 
 ```sh
@@ -418,14 +426,18 @@ Found while building Redline on Windows and filed against gnolang/gno (state che
   timelock and the N-of-M review bind only non-owners. The demo shows this: v2 ("add the repair café", demo-log
   step 15) and v3 ("quorum two fifths", step 26) are direct owner Patches to `main` with no merge request, and v3 is
   the change that made !2 conflict. Article 8.2 of the sample charter ("an amendment is proposed as a branch and a
-  merge request") is therefore not enforced against the owner. Two fixes exist in source, neither deployed (see
-  [Deployed v0 vs source HEAD](#deployed-v0-vs-source-head)):
+  merge request") is therefore not enforced against the owner. There are two fixes. (a) is deployed for the
+  `charterdao/v1` charter; (b) is in source only (see [Deployed v0 vs source HEAD](#deployed-v0-vs-source-head)):
   - (a) Let a realm with no write entry point own the repo. `CreateRepo` called from a realm makes that realm the
     owner ([redline.gno:82-88](r/redline/v0/redline.gno#L82-L88)). If the realm has no function that calls `Commit`,
     `Patch` or `SetPolicy`, nobody can use the owner rights, and `main` changes only through merge requests under
-    the policy. A DAO realm built this way, [`r/charterdao/v1`](docs/charterdao-v1.md), is written and tested (source
-    only, deploy planned). It runs on the deployed `redline/v0` as is, so this fix needs no new redline version;
-    [`r/signgate`](r/signgate/signgate.gno) (source only) shows another realm gating on its charter.
+    the policy. A DAO realm built this way, [`r/charterdao/v1`](docs/charterdao-v1.md), runs on the deployed
+    `redline/v0` as is, so this fix needs no new redline version. It was deployed on onyx-1 on 2026-12-12 and ran one
+    amendment cycle there. bob proposed, the three members voted yes, dave (not a member) executed it after the
+    40-block window, and `main` moved from v1 to v2. A `Patch` of `main` by the deployer was refused
+    ([log](docs/onyx-charterdao-v1-log.md)). This covers only repos owned by such a realm: a repo owned by a person,
+    like the demo repo, keeps the owner bypass. [`r/signgate`](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/signgate) shows another realm gating on that
+    charter.
   - (b) Protected `main` (source HEAD, not deployed). `ProtectMain(repo)` is a one-way owner call: there is no
     function that turns it off. Afterwards `Commit` and `Patch` to `main` fail for everyone, owner included
     (`main of <id> is protected: it changes only by Merge`), except the first commit on an empty `main`; `main`
