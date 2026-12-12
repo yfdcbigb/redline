@@ -113,3 +113,12 @@ tracking, escaping, odd paths).
   the package's own. This is an estimate, not measured. Use generous `-gas-wanted` and dry-run on gnodev first.
 - After deploy: each member signs v1 on redline before any amendment can be voted. Then update README links and
   record the deploy in a log, as for v0.
+
+## Web page
+
+[https://yfdcbigb.github.io/redline/app/](https://yfdcbigb.github.io/redline/app/) (source in [`docs/app/`](app/)) shows this realm's charter, members, signatures and proposals,
+read from the onyx-1 RPC, and needs no wallet to view. With the Adena extension a member can sign the current head
+(`redline.Sign(repo, <full head id>)`), call `ProposeAmend`, `ProposeAddMember`, `ProposeRemoveMember` and `Vote`;
+anyone connected on onyx-1 can call `Execute` after the voting window. Buttons explain why they are disabled (not a
+member, voting over, already voted that way, not signed the current head). Wallet flow implemented; first in-browser
+test with the real extension pending.

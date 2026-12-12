@@ -5,7 +5,7 @@
 - **What:** a DAO charter kept as a repository in a realm: commits, branches, merge requests under a review policy with a timelock, and signatures on an exact commit.
 - **Live on onyx-1:** the [redline/v0 realm](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0) with a demo charter repo, and [charterdao](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao), where only members who signed the current charter may vote. Since 2026-12-12 also [charterdao/v1](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1), a DAO realm that owns its charter repo (one amendment proposed, voted and executed live), and [signgate](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/signgate).
 - **Gno-native:** diff, three-way merge and blame run inside the contract, and `HasSignedHead(repo, branch, who)` is a plain read that any realm can import to gate an action on "signed the exact current text".
-- **Verify in 2 minutes:** click through the [60-second tour](#60-second-tour-for-judges) (no wallet), or run [Try it](#try-it-on-onyx-1) (copy-paste gnokey block, 9 txs; it took about a minute on onyx-1).
+- **Verify in 2 minutes:** open the [web page](https://yfdcbigb.github.io/redline/app/) (live charterdao/v1 state from onyx-1, read-only without a wallet; [details](#web-page-adena)), click through the [60-second tour](#60-second-tour-for-judges) (no wallet), or run [Try it](#try-it-on-onyx-1) (copy-paste gnokey block, 9 txs; it took about a minute on onyx-1).
 - **Caveat:** in the deployed v0 the owner of a repo can commit to `main` and change the policy directly, so for repos owned by a person (like the demo repo) the timelock and 2-of-3 bind only non-owners ([Known limitations](#known-limitations)). The DAO-owned charter of `charterdao/v1` on onyx-1 has no such backdoor: its owner is the realm, which has no function that writes `main` or the policy, and a direct `Patch` of `main` by the deployer is refused. The protected-`main` option for person-owned repos is still in source only ([deployed vs source](#deployed-v0-vs-source-head)).
 
 A DAO's charter, bylaws or a contract between members is usually an opaque blob: a PDF on a website, or a hash
@@ -53,13 +53,14 @@ repo id from the page.
 | charterdao/v1: DAO-owned charter, members, signatures, proposals | [charterdao/v1](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1) |
 | charterdao/v1 proposal #1 (amendment, executed by a non-member after the vote) | [charterdao/v1:p/1](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1:p/1) |
 | The DAO-owned charter repo (owner = the charterdao/v1 realm) | [:…/charterdao/v1/charter](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1/charter) |
+| Web page: charterdao/v1 charter, members, proposals; Adena actions (static, no backend) | [yfdcbigb.github.io/redline/app](https://yfdcbigb.github.io/redline/app/) |
 | signgate: posts only from addresses that signed the current charter | [signgate](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/signgate) |
 | Realm source, function forms | [v0$source](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0$source), [v0$help](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0$help) |
 | p/ packages | [pack](https://onyx.testnets.gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/pack), [diff](https://onyx.testnets.gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/diff), [merge3](https://onyx.testnets.gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/merge3), [chunk](https://onyx.testnets.gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/chunk), [policy](https://onyx.testnets.gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/policy) |
 
 All of these URLs returned HTTP 200 with rendered content on 2026-12-06; the four charterdao/v1 and signgate rows
-were added and checked (HTTP 200) on 2026-12-12. Their deploy and amendment cycle (15 txs, UTC times) is logged in
-[docs/onyx-charterdao-v1-log.md](docs/onyx-charterdao-v1-log.md).
+were added and checked (HTTP 200) on 2026-12-12, as was the web page row. Their deploy and amendment cycle (15 txs,
+UTC times) is logged in [docs/onyx-charterdao-v1-log.md](docs/onyx-charterdao-v1-log.md).
 
 **Demo video (3:28):** https://youtu.be/xQELrWjdFbU
 
@@ -74,6 +75,18 @@ resolved the region as "three tenths", the reviewers approved that ("three tenth
 merged. Redline has no call to rename a merge request, so the title and the merge commit message keep the original
 proposal; the merged text says three tenths.
 
+### Web page (Adena)
+
+[https://yfdcbigb.github.io/redline/app/](https://yfdcbigb.github.io/redline/app/) ([source](docs/app/)) is a static page on GitHub Pages: no backend, no build step, no external
+scripts. It reads the charter, members, signatures and proposals of `charterdao/v1` straight from the public onyx-1
+RPC, so without a wallet it is read-only. With the [Adena](https://adena.app) extension it can also send
+transactions, each one approved in Adena's own popup; the page never sees keys. A connected member can sign the
+current charter head on `redline/v0`, propose an amendment (from a branch that already exists in the charter repo),
+propose adding or removing a member, and vote; anyone connected on onyx-1 can execute a proposal after its voting
+period. Only the DAO's members can propose or vote, and those are the project's demo accounts alice, bob and carol,
+so for other visitors the page stays a viewer plus Execute. Status: wallet flow implemented and checked against a
+mock Adena in a headless browser; first in-browser test with the real extension pending.
+
 ### Deployed v0 vs source HEAD
 
 Deployed packages are immutable. The redline packages above run the code deployed on 2026-12-06. This repo's
@@ -85,6 +98,7 @@ source has moved on since. `charterdao/v1` and `signgate` were deployed on 2026-
 | Protected `main` (`ProtectMain`, `MainProtected`): `main` moves only by `Merge`, owner included | `r/redline/v0` | source only; ships only with a new realm version |
 | `charterdao/v1`: a DAO realm owns the charter repo, no admin, amendments merged only by vote ([design](docs/charterdao-v1.md)) | `r/charterdao/v1` | **deployed on onyx-1** 2026-12-12, block 1797402 ([live](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1), [log](docs/onyx-charterdao-v1-log.md)); runs on the deployed `redline/v0` |
 | `signgate`: ~40-line example realm, `Post` only after signing the current charter head | `r/signgate` | **deployed on onyx-1** 2026-12-12, block 1797432 ([live](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/signgate)); uses only deployed `redline/v0` reads |
+| Web page: read-only view of `charterdao/v1`, plus sign / propose / vote / execute through Adena | `docs/app` | **on GitHub Pages** ([page](https://yfdcbigb.github.io/redline/app/)); reads checked against onyx-1; wallet flow implemented, first in-browser test with Adena pending |
 | charterdao no-charter fix: Render explains a missing charter instead of panicking | `r/charterdao` | source only; the live page is unaffected (charter set) |
 
 ## 60-second tour for judges
