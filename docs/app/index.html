@@ -43,7 +43,7 @@
     <p class="note"><strong>Hackathon demo: this page talks to <span class="net-name">the selected network</span>. Signing is done in your Adena popup; the page never sees your keys.</strong>
       The DAO's members are listed in the Members panel below (read live from the chain); founding members are listed in
       <a href="https://github.com/yfdcbigb/redline/blob/main/r/charterdao/v1/members.gno" rel="noopener">members.gno</a>:
-      three project demo accounts and one real participant's own wallet (on onyx-1 that wallet joined by a passed proposal);
+      three project demo accounts and the project author's own wallet (on onyx-1 that wallet joined by a passed proposal);
       more are added only by passed proposals. Any other account can connect, view and Execute, but not propose or vote.</p>
     <div id="w-banner" class="banner b-checking" role="status" aria-live="polite">
       <strong id="w-title">Checking for Adena…</strong>
@@ -108,8 +108,8 @@
   <section id="members" aria-labelledby="members-h" aria-busy="true">
     <h2 id="members-h">Members (<span id="mb-count">…</span>)</h2>
     <div id="members-msg"></div>
-    <p class="note">Only members can propose or vote. This list is read live from the chain: members without a label are real participants' wallets,
-      not project demo accounts, and more are added only by passed proposals. On amendments, only members who signed the current head of main can vote, and their votes count only while that signature is on the current head.</p>
+    <p class="note">Only members can propose or vote. This list is read live from the chain: members without a label are not project demo accounts
+      (so far, the project author's own wallet), and more are added only by passed proposals. On amendments, only members who signed the current head of main can vote, and their votes count only while that signature is on the current head.</p>
     <ul id="mb-list" class="members"></ul>
   </section>
 
