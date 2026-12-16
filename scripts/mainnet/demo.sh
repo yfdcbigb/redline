@@ -335,11 +335,20 @@ if has gate; then
   signed_head "$DREPO" "$DAVE" || refuse "d. gate" dave "has not signed the current head" "$GATE" Post "hello"
 fi
 
+# ---- a2. topup: explicit extra GNOT for demo accounts (TOPUP_alice/bob/carol in ugnot; default 0) ----
+if has topup; then
+  for k in alice bob carol; do
+    v="TOPUP_$k"; amt=${!v:-0}; [ "$amt" -gt 0 ] || continue
+    send1 "a2. topup" "$KEY" "send $(gnot "$amt") GNOT to $k" send -send "${amt}ugnot" -to "${A[$k]}"
+    TOT_SENT=$((TOT_SENT + amt))
+  done
+fi
+
 # ---- e. video: the state for recording the mainnet video (demo accounts only, never the author) ----
 # bob and carol sign the current charter head (alice did in d), and bob prepares a branch the author
 # can propose live from the wallet page. Never signs or votes as the author.
 if has video; then
-  VB=bob/jun-live-proposal
+  VB=${VIDEO_BRANCH:-bob/live-amendment}
   VTITLE="State when voting ends"
   VTEXT='2.2 Voting on a proposal lasts 40 blocks from the block it was made in; the proposal page shows the last block.'
   for k in alice bob carol; do
@@ -350,6 +359,46 @@ if has video; then
   else call "e. video" bob "$RL" Branch "$DREPO" main "$VB"; fi
   if [ "$(rhead "$DREPO" "$VB")" != "$(rhead "$DREPO" main)" ]; then say "  $VB already patched, skipped"
   else call "e. video" bob "$RL" Patch "$DREPO" "$VB" CHARTER.md 18 18 "$VTEXT" "$(rhead "$DREPO" main)" "$VTITLE"; fi
+fi
+
+# ---- f. livevote: for the video. Waits for a charterdao/v1 proposal sourced from LIVE_BRANCH, casts yes
+# votes from demo accounts (LIVE_VOTERS, default alice bob: 2 of 4 members already meet quorum and majority),
+# simulate first and send once each, never as the author. Then waits for Execute and shows (simulated only)
+# that a member whose signature went stale is refused by signgate. LIVEVOTE_DRY=1 sends nothing.
+if has livevote; then
+  LB=${LIVE_BRANCH:-bob/live-amendment}; LT=${LIVE_TIMEOUT:-1800}; LT0=$(date +%s); LID=""; LIVE_SKIP=""
+  say "livevote: waiting for a charterdao/v1 proposal from branch $LB (timeout ${LT}s)"
+  while :; do
+    n=$(qeval "$DAO1" 'NumProposals()' 2>/dev/null || echo 0)
+    for ((i = n; i >= 1; i--)); do qrender "$DAO1" "p/$i" | grep -qF "branch \`$LB\` →" && { LID=$i; break; }; done
+    [ -n "$LID" ] && break
+    [ $(( $(date +%s) - LT0 )) -lt "$LT" ] || die "livevote: no proposal from $LB within ${LT}s; nothing sent"
+    sleep 10
+  done
+  END=$(prop_field "$LID" 6); LST=$(prop_field "$LID" 2)
+  say "livevote: proposal #$LID ($LST), voting ends at block $END, height now $(height)"
+  [ "$LST" = open ] || { say "livevote: #$LID is $LST, nothing to vote"; LIVE_SKIP=1; }
+  if [ -z "$LIVE_SKIP" ]; then
+    for k in ${LIVE_VOTERS:-alice bob}; do
+      if voted "$LID" "${A[$k]}"; then say "  $k already voted yes on #$LID, skipped"; continue; fi
+      [ "$(safe_height)" -le "$END" ] || { say "  voting on #$LID ended before $k voted"; break; }
+      signed_head "$DREPO" "${A[$k]}" || die "livevote: $k has not signed the current charter head; not voting"
+      if [ -n "${LIVEVOTE_DRY:-}" ]; then say "  DRY: would vote yes on #$LID as $k (simulate, then send once)"
+      else call "f. livevote" "$k" "$DAO1" Vote "$LID" true; fi
+    done
+    say "livevote: tally #$LID now: $(qevalall "$DAO1" "Tally($LID)" | tr '\t' ' ')"
+  fi
+  if [ -z "${LIVEVOTE_DRY:-}" ]; then
+    say "livevote: waiting for #$LID to be executed (anyone may Execute after block $END)"
+    while [ "$(prop_field "$LID" 2)" = open ]; do
+      [ $(( $(date +%s) - LT0 )) -lt "$LT" ] || { say "livevote: #$LID not executed within the timeout; done"; break; }
+      sleep 10
+    done
+    say "livevote: #$LID is $(prop_field "$LID" 2): $(prop_field "$LID" 3)"
+    if [ "$(prop_field "$LID" 2)" = executed ] && ! signed_head "$DREPO" "$CAROL"; then
+      refuse "f. livevote after execute" carol "has not signed the current head" "$GATE" Post "hello after the amendment"
+    fi
+  fi
 fi
 
 {

@@ -124,3 +124,19 @@ This run: 8 addpkg txs, 252657355 gas, fees 329258 ugnot. Deposits now held by t
 This run: 5 txs broadcast, 48155865 gas, fees 63104 ugnot, deposits 242500 ugnot: **0.3056 GNOT**; sent from redline: 0.5000 GNOT.
 Spent per signer (fees + deposits, GNOT): redline 0.0013; alice 0.0000; bob 0.2921; carol 0.0122; dave 0.0000;
 Balances after (GNOT): redline 21.6180, alice 0.3791, bob 0.1260, carol 0.1157, dave 0.0907, author 1.5000. Finished 2026-12-16 13:48:52 (北京时间), height 2319615.
+
+## demo.sh run 2026-12-16 14:52:05 (北京时间) on gnoland-1, steps: topup video
+
+- remote `https://rpc.gno.land:443`, height 2320583; deployer `redline` = `g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt`
+- members alice `g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j`, bob `g10v3zrlm8fr6zlfccue5fkydk3gv6t9nfz3l39s`, carol `g1hfhfm0znqpjaj2cqxx3ksmnkwn3vtr7hx8726z`, author (Adena) `g1nv4pwas6xd76u9sdxvkrw2mlhjdce77zs6cpg7`; non-member dave `g160fxg4wfhxfxesw3jzhcq8qspg62ynu3n6kduv`
+- already done before this run: repo 1, dao 1, gate 1; balances (GNOT): redline 21.6180, alice 0.3791, bob 0.1260, carol 0.1157, dave 0.0907, author 1.5000
+
+| time | step | signer | call | result | tx hash | height | gas used | gas wanted | fee (ugnot) | storage (B) | deposit (ugnot) |
+|---|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| 2026-12-16 14:52:24 | a2. topup | redline | `send 0.3500 GNOT to bob` | OK  | `Y7BohDKUFtBXY4WfbwlETu/CQ0UnnrH6IW5sEI7Pxr4=` | 2320588 | 934704 | 1315167 | 1316 | 0 | 0 |
+| 2026-12-16 14:52:42 | e. video | bob | `v0.Branch` | OK  | `Nga6HyfX3yzg3GmZQ98CizywPFqIaqhaphTcfhh+ElE=` | 2320592 | 9754441 | 12780630 | 12781 | 224 | 22400 |
+| 2026-12-16 14:52:55 | e. video | bob | `v0.Patch` | OK "c56b2998815ce9c046443156b811ea1bec2a878 | `2HsId6N2V3TeHWXdBpqXHYKuvSPKzYRKQA6KQjHxi1I=` | 2320595 | 18239974 | 23811810 | 23812 | 765 | 76500 |
+
+This run: 3 txs broadcast, 28929119 gas, fees 37909 ugnot, deposits 98900 ugnot: **0.1368 GNOT**; sent from redline: 0.3500 GNOT.
+Spent per signer (fees + deposits, GNOT): redline 0.0013; alice 0.0000; bob 0.1355; carol 0.0000; dave 0.0000;
+Balances after (GNOT): redline 21.2667, alice 0.3791, bob 0.3405, carol 0.1157, dave 0.0907, author 1.5000. Finished 2026-12-16 14:53:02 (北京时间), height 2320597.
