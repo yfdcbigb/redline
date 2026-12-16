@@ -1,3 +1,28 @@
+## Summary
+
+All times in this summary are UTC; the raw log below records 北京时间 (UTC+8).
+
+- **Packages (8):** `gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/{pack,diff,policy,merge3,chunk}`,
+  `gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/{redline/v0,charterdao/v1,signgate}`, deployer
+  `g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt`, built from source HEAD (including `ProtectMain`).
+- **Submitted** 2026-12-12 18:44–18:46 UTC, heights 2236735–2236764 (8 addpkg txs). **Enabled** by the package
+  approvals oracle (`pack` 62 min after submit, the rest on 2026-12-14/15 UTC); all 8 are live.
+- **Demo** 2026-12-16 05:35–05:49 UTC, 32 txs broadcast (27 in the first run, 5 in the second): demo repo
+  `g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/handbook` with `ProtectMain` and policy
+  `allof(timelock 20 blocks, 2-of-3)`, MR !1 merged after the timelock; `charterdao/v1` proposal #1 executed
+  (3 yes of 4 members), charter now v2 at `982aa03b`; one `signgate` post; plus funding sends and the setup for
+  the video (signatures on charter v2 and a prepared branch).
+- **GNOT spent by the deployer:** balance 50.0000 → 21.6180 GNOT (fees, package deposits, and 5.6836 GNOT sent to
+  the four demo accounts and the 4th member's wallet).
+- **Refusals** marked "simulated only, not broadcast, no fee" were run with `gnokey -simulate only` and were
+  **not broadcast**; they cost nothing and left no tx on chain.
+- **"Stopped …", "WRONG ERROR" and the wait timeout below are raw script output from interrupted runs**: a
+  missing password file (`PWFILE`, before anything was sent), a 10 h wait for the oracle that timed out
+  (`not all live after 36045s`), and a simulation of dave's `Post` that failed for lack of funds instead of the
+  expected refusal (re-run correctly in the next run). Each re-run skipped what was already done; nothing was
+  sent twice.
+
+---
 
 **Stopped at 2026-12-13 02:43:28 (北京时间): set PWFILE to the path of a file holding the password of redline**
 
