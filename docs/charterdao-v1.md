@@ -117,7 +117,7 @@ tracking, escaping, odd paths).
 ## Web page
 
 [https://yfdcbigb.github.io/redline/app/](https://yfdcbigb.github.io/redline/app/) (source in [`docs/app/`](app/)) shows this realm's charter, members, signatures and proposals,
-read from the onyx-1 RPC, and needs no wallet to view. With the Adena extension a member can sign the current head
+read from the Gno.land mainnet RPC by default (`?chain=onyx-1` for the testnet), and needs no wallet to view. With the Adena extension a member can sign the current head
 (`redline.Sign(repo, <full head id>)`), call `ProposeAmend`, `ProposeAddMember`, `ProposeRemoveMember` and `Vote`;
 anyone connected on onyx-1 can call `Execute` after the voting window. Buttons explain why they are disabled (not a
 member, voting over, already voted that way, not signed the current head). Wallet flow implemented; first in-browser

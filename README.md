@@ -3,10 +3,10 @@
 **Version control, review and signatures for DAO charters, inside a gno.land contract.**
 
 - **What:** a DAO charter kept as a repository in a realm: commits, branches, merge requests under a review policy with a timelock, and signatures on an exact commit.
-- **Live on mainnet (gnoland-1):** see the [table below](#on-gnoland-mainnet-gnoland-1). **Also live on onyx-1 (testnet):** the [redline/v0 realm](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0) with a demo charter repo, and [charterdao](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao), where only members who signed the current charter may vote. Since 2026-12-12 also [charterdao/v1](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1), a DAO realm that owns its charter repo (one amendment proposed, voted and executed live), and [signgate](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/signgate).
+- **Live on Gno.land mainnet (gnoland-1):** all 8 packages, see the [table below](#on-gnoland-mainnet-gnoland-1): the `redline/v0` realm with a demo repo whose `main` is protected, [charterdao/v1](https://gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1), a DAO realm that owns its charter repo (amendment #1 proposed, voted and executed on mainnet), and [signgate](https://gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/signgate), where only signers of the current charter may post. The earlier onyx-1 testnet deployment stays up ([appendix](#appendix-onyx-1-testnet)).
 - **Gno-native:** diff, three-way merge and blame run inside the contract, and `HasSignedHead(repo, branch, who)` is a plain read that any realm can import to gate an action on "signed the exact current text".
-- **Verify in 2 minutes:** open the [web page](https://yfdcbigb.github.io/redline/app/) (live charterdao/v1 state from Gno.land mainnet by default, `?chain=onyx-1` for the testnet; read-only without a wallet; [details](#web-page-adena)), click through the [60-second tour](#60-second-tour-for-judges) (no wallet), or run [Try it](#try-it-on-onyx-1) (copy-paste gnokey block, 9 txs; it took about a minute on onyx-1).
-- **Caveat:** in the deployed v0 the owner of a repo can commit to `main` and change the policy directly, so for repos owned by a person (like the onyx-1 demo repo) the timelock and 2-of-3 bind only non-owners ([Known limitations](#known-limitations)). The DAO-owned charter of `charterdao/v1` on onyx-1 has no such backdoor: its owner is the realm, which has no function that writes `main` or the policy, and a direct `Patch` of `main` by the deployer is refused. The mainnet build is source HEAD and has `ProtectMain`: the mainnet demo repo `handbook` uses it, so even its owner can change `main` only by a merge request ([deployed vs source](#deployed-v0-vs-source-head)).
+- **Verify in 2 minutes:** click through the [60-second mainnet tour](#60-second-mainnet-tour) (no wallet), or open the [web page](https://yfdcbigb.github.io/redline/app/) (live charterdao/v1 state from Gno.land mainnet by default, `?chain=onyx-1` for the testnet; read-only without a wallet; [details](#web-page-adena)). To send transactions yourself, run [Try it on onyx-1](#try-it-on-onyx-1) (copy-paste gnokey block, 9 txs; it took about a minute on onyx-1).
+- **Caveat:** on mainnet the demo repo `handbook` uses `ProtectMain`, so even its owner can change `main` only by a merge request, and the charter of `charterdao/v1` is owned by the DAO realm, which has no function that writes `main` or the policy. A repo owned by a person that is *not* protected (and every repo on the older onyx-1 v0 build, which lacks `ProtectMain`) still lets its owner commit to `main` and change the policy, so there the timelock and n-of-m review bind only non-owners ([Known limitations](#known-limitations), [onyx-1 v0 vs mainnet build](#onyx-1-v0-vs-mainnet-build)).
 
 A DAO's charter, bylaws or a contract between members is usually an opaque blob: a PDF on a website, or a hash
 of one stored on chain. Nobody can see on chain what changed between two versions, who wrote which clause, who
@@ -31,8 +31,10 @@ and gas is cheap enough to run Myers diff, three-way merge and blame on chain (a
 
 ## On Gno.land mainnet (gnoland-1)
 
-Deployed 2026-12-12 (submitted; enabled by the package approvals oracle on 2026-12-14/15) from
-`g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt` (the same key as on onyx-1), source HEAD with `ProtectMain`. Demo data written 2026-12-16 13:35-13:49 (北京时间).
+All 8 packages were submitted on 2026-12-12 18:44–18:46 UTC (heights 2236735–2236764) from
+`g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt` (the same key as on onyx-1) and enabled by the package approvals oracle
+(all 8 live by 2026-12-14/15 UTC). They are built from this repo's source HEAD, `ProtectMain` included. The demo
+ran on 2026-12-16 05:35–05:49 UTC: 32 txs. Times in this README are UTC; the raw logs in `docs/` record UTC+8.
 
 | What | Link |
 |---|---|
@@ -42,116 +44,65 @@ Deployed 2026-12-12 (submitted; enabled by the package approvals oracle on 2026-
 | Amendment proposal #1 (executed, 3 of 4 yes) | https://gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1:p/1 |
 | signgate (sign-gated board) | https://gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/signgate |
 | Demo repo `handbook` (protected main, 20-block timelock + 2-of-3 review, MR !1 merged) | https://gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/handbook |
-| Wallet page (Adena), defaults to mainnet | https://yfdcbigb.github.io/redline/app/ (`?chain=gnoland-1` to force) |
+| Wallet page (Adena), defaults to mainnet | https://yfdcbigb.github.io/redline/app/ (`?chain=onyx-1` for the testnet) |
 | Library packages | `gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/{pack,diff,policy,merge3,chunk}` |
 | Every mainnet tx (heights, gas, deposits) | [docs/mainnet-log.md](docs/mainnet-log.md) |
 
-charterdao/v1's founding members on mainnet are three demo accounts and the author's Adena account
-(`g1nv4pwas6xd76u9sdxvkrw2mlhjdce77zs6cpg7`). The onyx-1 testnet deployment below stays up unchanged.
-How it was deployed and rehearsed: [docs/mainnet-plan.md](docs/mainnet-plan.md), [docs/mainnet-rehearsal.md](docs/mainnet-rehearsal.md).
+charterdao/v1's founding members on mainnet are three demo accounts (alice, bob, carol) and the project author's
+own wallet (`g1nv4pwas6xd76u9sdxvkrw2mlhjdce77zs6cpg7`). The demo also checked the expected refusals (an owner
+`Patch` of protected `main`, a `Merge` before the timelock, an early `Execute`, a deployer `Patch` of the DAO's
+`main`, a `Post` by a non-signer); on mainnet these were simulated with `gnokey -simulate only`, not broadcast
+(simulated, logged in [docs/mainnet-log.md](docs/mainnet-log.md)). The deployer's balance went from 50 to 21.618
+GNOT (fees, package deposits, and 5.6836 GNOT sent to the four demo accounts and the 4th member's wallet). How it was deployed and rehearsed:
+[docs/mainnet-plan.md](docs/mainnet-plan.md), [docs/mainnet-rehearsal.md](docs/mainnet-rehearsal.md).
+
+**Demo video (mainnet):** TODO: mainnet demo video v2 link (to be added by the author)
+
+**onyx-1 demo video (3:28, recorded on the testnet):** https://youtu.be/xQELrWjdFbU
 
 Development note: the first-day commits (2026-12-06) are large because the first version was written and tested
 with AI assistance that same day and committed in a few big steps; later work is in smaller commits.
 
-## Live on onyx-1
+## 60-second mainnet tour
 
-Deployed 2026-12-06 11:58–12:04 UTC: 7 packages. The full demo ran 12:07–12:16 UTC: 48 steps,
-39 OK, 9 expected rejections, 0 surprises. Every tx is logged in [docs/onyx-deploy-log.md](docs/onyx-deploy-log.md)
-and [docs/onyx-demo-log.md](docs/onyx-demo-log.md). Times in this README are UTC; the raw logs in `docs/` record
-UTC+8.
+No wallet needed; every page is rendered by the contracts through gnoweb.
 
-Base URL `https://onyx.testnets.gno.land`, realm `gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0`,
-demo repo `g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter`. A Render path follows `:`, and `/-/` separates the
-repo id from the page.
+1. **[Demo repo `handbook`](https://gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/handbook)**:
+   branches, files, signatures and a commit graph drawn by the contract; `main` is marked protected.
+2. **[Merge request !1](https://gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/handbook/-/mr/1)**:
+   the policy `allof(timelock 20 blocks, 2-of-3)` with each rule's state, the two approvals, and the merge after the
+   timelock opened.
+3. **[Redline v1 → main of HANDBOOK.md](https://gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/handbook/-/diff/30f0a5ed..main/HANDBOOK.md)**
+   (word-level ~~old~~ **new**) and **[blame](https://gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/handbook/-/blame/main/HANDBOOK.md)**
+   (which commit and author wrote each line).
+4. **[charterdao/v1](https://gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1)**: a DAO that owns
+   its charter repo, its members, who signed which version, and its proposals; then
+   **[proposal #1](https://gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1:p/1)**, executed with
+   3 yes of 4 members.
+5. **[The charter's history](https://gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1/charter/-/log)**
+   and the **[v1 → v2 redline](https://gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1/charter/-/diff/67a736cf..982aa03b/CHARTER.md)**:
+   `main` moved only when `Execute` merged the passed amendment (v2 head `982aa03b`).
+6. **[signgate](https://gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/signgate)**: a board where only
+   addresses that signed the current charter head may post.
+7. **[Web page](https://yfdcbigb.github.io/redline/app/)**: the same charterdao/v1 state read from mainnet in the
+   browser. Then [docs/mainnet-log.md](docs/mainnet-log.md) for every tx and the simulated refusals.
 
-| Page | URL |
-|---|---|
-| Redline home (all repos, create form) | [redline/v0](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0) |
-| Demo repo: branches, files, signatures, forms | [:…/charter](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter) |
-| Commit graph (SVG) | [/-/graph](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/graph) |
-| History of main | [/-/log](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/log) |
-| File at main | [/-/blob/main/CHARTER.md](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/blob/main/CHARTER.md) |
-| Blame | [/-/blame/main/CHARTER.md](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/blame/main/CHARTER.md) |
-| Redline v1 → main (word-level diff) | [/-/diff/0c6066b1..main/CHARTER.md](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/diff/0c6066b1..main/CHARTER.md) |
-| Merge commit of !1 | [/-/commit/3d8a23b3…](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/commit/3d8a23b365a501c3e70a5ff77656a346bff11f076dd6bd1baa721e98abf56a07) |
-| Merge requests | [/-/mrs](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/mrs) |
-| !1 clean MR, merged after the timelock | [/-/mr/1](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/mr/1) |
-| !2 conflicting MR, refreshed, region resolved, merged | [/-/mr/2](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/mr/2) |
-| !3 open MR (merge checks, review forms) | [/-/mr/3](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/mr/3) |
-| charterdao: who signed which version, votes | [charterdao](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao) |
-| charterdao/v1: DAO-owned charter, members, signatures, proposals | [charterdao/v1](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1) |
-| charterdao/v1 proposal #1 (amendment, executed by a non-member after the vote) | [charterdao/v1:p/1](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1:p/1) |
-| The DAO-owned charter repo (owner = the charterdao/v1 realm) | [:…/charterdao/v1/charter](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1/charter) |
-| Web page: charterdao/v1 charter, members, proposals; Adena actions (static, no backend) | [yfdcbigb.github.io/redline/app](https://yfdcbigb.github.io/redline/app/) |
-| signgate: posts only from addresses that signed the current charter | [signgate](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/signgate) |
-| Realm source, function forms | [v0$source](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0$source), [v0$help](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0$help) |
-| p/ packages | [pack](https://onyx.testnets.gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/pack), [diff](https://onyx.testnets.gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/diff), [merge3](https://onyx.testnets.gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/merge3), [chunk](https://onyx.testnets.gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/chunk), [policy](https://onyx.testnets.gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/policy) |
-
-All of these URLs returned HTTP 200 with rendered content on 2026-12-06; the four charterdao/v1 and signgate rows
-were added and checked (HTTP 200) on 2026-12-12, as was the web page row. Their deploy and amendment cycle (15 txs,
-UTC times) is logged in [docs/onyx-charterdao-v1-log.md](docs/onyx-charterdao-v1-log.md).
-
-**Demo video (3:28):** https://youtu.be/xQELrWjdFbU
-
-[![Redline demo video](https://img.youtube.com/vi/xQELrWjdFbU/maxresdefault.jpg)](https://youtu.be/xQELrWjdFbU)
-
-**Two things in the demo data that look inconsistent.** (a) Article 8.4 of the live charter says an amendment waits
-"a timelock of 100 blocks". That is prose from the sample charter ([examples/charter.md](examples/charter.md)); the
-contract never reads it. What it enforces is the repo policy, `allof:timelock:40:nofm:2:<alice>,<bob>,<carol>`, so
-40 blocks. (b) MR !2 is titled "Quorum of one quarter" because that was bob's proposal (Art. 6.4, "one third" →
-"one quarter"). Meanwhile the owner changed `main` to "two fifths" (v3, demo-log step 26), so !2 conflicted. Bob
-resolved the region as "three tenths", the reviewers approved that ("three tenths is the compromise"), and it was
-merged. Redline has no call to rename a merge request, so the title and the merge commit message keep the original
-proposal; the merged text says three tenths.
-
-### Web page (Adena)
+## Web page (Adena)
 
 [https://yfdcbigb.github.io/redline/app/](https://yfdcbigb.github.io/redline/app/) ([source](docs/app/)) is a static page on GitHub Pages: no backend, no build step, no external
-scripts. It reads the charter, members, signatures and proposals of `charterdao/v1` straight from the public onyx-1
-RPC, so without a wallet it is read-only. With the [Adena](https://adena.app) extension it can also send
-transactions, each one approved in Adena's own popup; the page never sees keys. A connected member can sign the
-current charter head on `redline/v0`, propose an amendment (from a branch that already exists in the charter repo),
-propose adding or removing a member, and vote; anyone connected on onyx-1 can execute a proposal after its voting
-period. Only the DAO's members can propose or vote: the founding members are the project's demo accounts alice, bob
-and carol, and a 4th member (the author's own Adena account) was added on chain by the passed add-member proposal #2
-(see [docs/onyx-charterdao-v1-log.md](docs/onyx-charterdao-v1-log.md)). For other visitors the page stays a viewer
-plus Execute. Status: wallet flow implemented and checked against a
-mock Adena in a headless browser, and tested with the real extension on 2026-12-12 16:18 UTC: the 4th member signed charter v2 from Adena (`HasSignedHead` is true for that account).
-The page picks its network from `?chain=gnoland-1` (Gno.land mainnet) or `?chain=onyx-1` (also `?net=mainnet|testnet`); without one it uses mainnet only if `charterdao/v1` is deployed there, else onyx-1, and it has a switch at the top.
-
-### Deployed v0 vs source HEAD
-
-Deployed packages are immutable. The redline packages above run the code deployed on 2026-12-06. This repo's
-source has moved on since. `charterdao/v1` and `signgate` were deployed on 2026-12-12 on top of that same
-`redline/v0`; the other items are **in source only** (tested, not on onyx-1):
-
-| Item | Where | Status |
-|---|---|---|
-| Protected `main` (`ProtectMain`, `MainProtected`): `main` moves only by `Merge`, owner included | `r/redline/v0` | source only; ships only with a new realm version |
-| `charterdao/v1`: a DAO realm owns the charter repo, no admin, amendments merged only by vote ([design](docs/charterdao-v1.md)) | `r/charterdao/v1` | **deployed on onyx-1** 2026-12-12, block 1797402 ([live](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1), [log](docs/onyx-charterdao-v1-log.md)); runs on the deployed `redline/v0` |
-| `signgate`: ~40-line example realm, `Post` only after signing the current charter head | `r/signgate` | **deployed on onyx-1** 2026-12-12, block 1797432 ([live](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/signgate)); uses only deployed `redline/v0` reads |
-| Web page: read-only view of `charterdao/v1`, plus sign / propose / vote / execute through Adena | `docs/app` | **on GitHub Pages** ([page](https://yfdcbigb.github.io/redline/app/)); reads checked against onyx-1; wallet flow implemented, first in-browser test with Adena pending |
-| charterdao no-charter fix: Render explains a missing charter instead of panicking | `r/charterdao` | source only; the live page is unaffected (charter set) |
-
-## 60-second tour for judges
-
-1. **[charterdao](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao)**: the
-   charter's current version, who signed which version (and so who may vote), the proposals and votes, and the
-   latest amendment as a redline rendered by the Redline realm (a cross-realm `Render` call).
-2. **[Demo repo](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter)**:
-   branches, files, signatures, and a ready gnokey command plus a gnoweb form link for every action.
-3. **[Commit graph](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/graph)**:
-   an SVG drawn by the contract, with the two merges.
-4. **[Redline v1 → main](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/diff/0c6066b1..main/CHARTER.md)**
-   (word-level ~~old~~ **new**) and **[blame](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/blame/main/CHARTER.md)**
-   (which commit and author wrote each line).
-5. **[Merge requests](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/mrs)**:
-   open [!2](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/mr/2)
-   (a conflict with main, resolved region by region, merged after a 40-block timelock) and
-   [!3](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/mr/3)
-   (still open: the policy checks and the review forms).
-6. **[docs/onyx-demo-log.md](docs/onyx-demo-log.md)**: the same story as transactions, including the merges the
-   timelock refused (`timelock: 33 more blocks`) and the votes charterdao rejected for stale signatures.
+scripts. It reads the charter, members, signatures and proposals of `charterdao/v1` straight from the public RPC
+of the selected network, so without a wallet it is read-only. The network comes from `?chain=gnoland-1` (Gno.land
+mainnet) or `?chain=onyx-1` (also `?net=mainnet|testnet`); without one the page uses mainnet if `charterdao/v1`
+answers there, else onyx-1, and it has a switch at the top. With the [Adena](https://adena.app) extension it can
+also send transactions, each one approved in Adena's own popup; the page never sees keys. A connected member can
+sign the current charter head on `redline/v0`, propose an amendment (from a branch that already exists in the
+charter repo), propose adding or removing a member, and vote; anyone connected can execute a proposal after its
+voting period. Only the DAO's members can propose or vote: the project's demo accounts alice, bob and carol, and a
+4th member, the project author's own wallet (a founding member on mainnet; on onyx-1 it was added by the passed
+add-member proposal #2, see [docs/onyx-charterdao-v1-log.md](docs/onyx-charterdao-v1-log.md)). For other visitors
+the page stays a viewer plus Execute. Status: wallet flow checked against a mock Adena in a headless browser, and
+tested with the real extension on onyx-1 on 2026-12-12 16:18 UTC: the 4th member signed charter v2 from Adena
+(`HasSignedHead` is true for that account).
 
 ## Who would use this
 
@@ -173,7 +124,7 @@ Intended users; outside the demo, nobody uses Redline yet.
 
 Gating a realm on a signed document takes a few lines (a sketch; `HasSignedHead` is the deployed v0 read function
 `HasSignedHead(repo, branch string, who address) bool`). A complete, tested example is
-[`r/signgate`](r/signgate/signgate.gno) ([live](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/signgate)): a message board where `Post` works only for
+[`r/signgate`](r/signgate/signgate.gno) ([live](https://gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/signgate)): a message board where `Post` works only for
 addresses that signed the current head of the `charterdao/v1` charter.
 
 ```go
@@ -217,16 +168,16 @@ func Use(cur realm) {
   merge with conflict regions), `chunk` (content-defined chunking: a file is stored as chunks keyed by sha256, so
   an amendment stores only the chunks it touches), `policy` (merge policies and their parser), `pack` (compact
   varint records, because every stored byte costs a deposit).
-- **`r/redline/v0`**, the realm. Write API (crossing): `CreateRepo`, `SetPolicy`, `ProtectMain` (source HEAD), `Commit`, `Patch`, `Branch`,
+- **`r/redline/v0`**, the realm. Write API (crossing): `CreateRepo`, `SetPolicy`, `ProtectMain` (mainnet build; not in the onyx-1 v0), `Commit`, `Patch`, `Branch`,
   `Sign`, `OpenMR`, `Review`, `Resolve`, `ResolveRegion`, `Refresh`, `Close`, `Merge`. Read API (plain values, for
   other realms and `vm/qeval`): `Head`, `Read`, `Files`, `Log`, `Diff`, `Blame`, `SignedCommit`, `HasSignedHead`,
-  `Signatures`, `Version`, `Stats`, `CommitInfo`, `MRInfo`, `MergeBase`, `MainProtected` (source HEAD). `Render` serves the home page, namespace,
+  `Signatures`, `Version`, `Stats`, `CommitInfo`, `MRInfo`, `MergeBase`, `MainProtected` (mainnet build). `Render` serves the home page, namespace,
   repo, graph, blob, blame, log, commit, diff, MR list and MR pages. Routes and storage layout: [docs/design.md](docs/design.md).
-- **`r/charterdao`**, a minimal consumer: `Propose` and `Vote` require `redline.HasSignedHead(charter, "main",
+- **`r/charterdao`** (onyx-1 only), a minimal consumer: `Propose` and `Vote` require `redline.HasSignedHead(charter, "main",
   caller)`, so after every amendment each member must read the redline and sign again.
-- **`r/charterdao/v1`** (deployed on onyx-1): a DAO realm that creates and owns its charter repo, with no admin; members
+- **`r/charterdao/v1`** (on mainnet and onyx-1): a DAO realm that creates and owns its charter repo, with no admin; members
   propose and vote, and `main` changes only when `Execute` merges a passed amendment ([docs/charterdao-v1.md](docs/charterdao-v1.md)).
-- **`r/signgate`** (deployed on onyx-1): the smallest import example, a board whose `Post` requires `HasSignedHead` on the
+- **`r/signgate`** (on mainnet and onyx-1): the smallest import example, a board whose `Post` requires `HasSignedHead` on the
   `charterdao/v1` charter.
 - **`cmd/redline`**, the off-chain CLI (below).
 
@@ -248,17 +199,20 @@ diffs characters only; Redline needed a line-level one (SPIKES.md §7).
 | `allof:<spec>\|<spec>` | every sub-policy holds |
 
 Only reviewers named in the policy may review, never the MR's author, and only while the MR is up to date. The
-timelock clock starts at `OpenMR` and restarts on every content change: new commits on the source branch
-(`Refresh`) and conflict resolutions (`Resolve`, `ResolveRegion`). Those changes also clear the reviews, so
-approvals always refer to the content that will be merged. `Merge` refuses an MR that is stale, has unresolved
-conflicts or does not satisfy the policy at the current block height, for example
+timelock clock starts at `OpenMR` and restarts on every change to the proposed content: new commits on the source
+branch (picked up by `Refresh`) and conflict resolutions (`Resolve`, `ResolveRegion`). Those changes also clear
+the reviews. When only the target branch moves, `Refresh` recomputes the merge (and any conflicts) but keeps the
+existing approvals and the timelock clock ([r/redline/v0/mr.gno](r/redline/v0/mr.gno), `Refresh`), so an approval
+refers to the source branch as approved, not necessarily to the exact merge result. `Merge` refuses an MR that is
+stale, has unresolved conflicts or does not satisfy the policy at the current block height, for example
 `redline: cannot merge !1 yet: timelock: 33 more blocks (policy allof(timelock(40,2-of-3(…))))`. The MR page
-shows each rule with its state, including the block at which the lock opens. The demo repo uses
-`allof:timelock:40:nofm:2:<alice>,<bob>,<carol>`.
+shows each rule with its state, including the block at which the lock opens. The mainnet `handbook` repo uses
+`allof:timelock:20:nofm:2:<alice>,<bob>,<carol>`; the onyx-1 demo repo uses `allof:timelock:40:nofm:2:<alice>,<bob>,<carol>`.
 
-**These rules bind everyone except the repo owner** in the deployed v0: the owner can commit to `main` directly and
-can change the policy with `SetPolicy`. When the owner is a realm with no such calls, as for the `charterdao/v1`
-charter, nobody can use that bypass. See [Known limitations](#known-limitations) for details and the fixes.
+**Who the rules bind.** Until `main` is protected, the repo owner can commit to `main` directly and can change the
+policy with `SetPolicy`, so the rules bind only non-owners. `ProtectMain` (mainnet build) ends that for good: `main`
+then moves only by `Merge`, for the owner too, and the policy is frozen. When the owner is a realm with no write
+calls, as for the `charterdao/v1` charter, nobody can use the bypass either. See [Known limitations](#known-limitations).
 
 **What is signed.** `Sign(repo, ref)` resolves `ref` (a branch or commit id) to one commit at that moment and
 stores, for the caller, that commit id and the block height. The caller is `cur.Previous()`: the account that
@@ -309,7 +263,204 @@ changed between two package versions ([gnolang/gno#6455](https://github.com/gnol
 sample outputs: [cmd/redline/README.md](cmd/redline/README.md), [docs/pkgdiff-onyx.txt](docs/pkgdiff-onyx.txt),
 [docs/push-local.txt](docs/push-local.txt).
 
-## Try it on onyx-1
+## Tests
+
+**96 Gno tests and 23 Go tests, all passing** (re-run one package at a time on 2026-12-12 with gno v1.8.1;
+`gno lint`, `go vet` clean):
+
+| Package | Tests |
+|---|---:|
+| `p/redline/pack` | 3 |
+| `p/redline/diff` (including a golden test shared with the Go port) | 9 |
+| `p/redline/merge3` (15 table cases + 75 property checks) | 4 |
+| `p/redline/chunk` | 8 |
+| `p/redline/policy` | 7 |
+| `r/redline/v0` (including 4 protected-`main` tests) | 38 |
+| `r/charterdao` | 4 |
+| `r/charterdao/v1` | 20 |
+| `r/signgate` | 3 |
+| `cmd/redline` (Go) | 23 |
+
+```sh
+for p in p/redline/pack p/redline/diff p/redline/merge3 p/redline/chunk p/redline/policy r/redline/v0 r/charterdao \
+         r/charterdao/v1 r/signgate; do
+  gno test ./$p
+done
+(cd cmd/redline && go test ./...)
+```
+
+On Windows use the patched `gno` from `scripts/build-gno-windows.sh` (see [docs/development.md](docs/development.md)).
+The local chain, the full local demo and the onyx deploy scripts are described there too. The code is 9,125 lines
+of Gno in `p/` and `r/` and 2,216 lines of Go in `cmd/redline`.
+
+## Upstream contributions
+
+Found while building Redline on Windows and filed against gnolang/gno (state checked 2026-12-06):
+
+- [gnolang/gno#6581](https://github.com/gnolang/gno/pull/6581) "fix(gnovm): use slash-separated import path for
+  modcache packages": **open**. Fixes `gno test` on Windows for packages with external imports.
+- [gnolang/gno#6582](https://github.com/gnolang/gno/pull/6582) "fix(gnovm): avoid nil FileInfo deref in
+  fileExists/dirExists": **open**. Fixes a nil-pointer crash that hid type-check errors.
+- [gnolang/gno#6455](https://github.com/gnolang/gno/issues/6455) "gnoweb: show source diffs between package
+  versions" (open issue, not ours): `redline pkgdiff` addresses it from the command line today.
+
+## Known limitations
+
+- **The owner of an unprotected repo can bypass the merge policy.** `checkWrite`
+  ([r/redline/v0/redline.gno:247-255](r/redline/v0/redline.gno#L247-L255)) lets the repo owner, like a branch's
+  creator, `Commit` or `Patch` any branch directly, `main` included, unless `main` is protected. `SetPolicy`
+  ([redline.gno:113-121](r/redline/v0/redline.gno#L113-L121)) lets the owner replace the policy at any time until
+  then. So in an unprotected repo the timelock and the N-of-M review bind only non-owners. The onyx-1 v0 build has
+  no `ProtectMain`, and its demo shows this: v2 ("add the repair café", demo-log step 15) and v3 ("quorum two
+  fifths", step 26) are direct owner Patches to `main` with no merge request, and v3 is the change that made !2
+  conflict. Article 8.2 of the sample charter ("an amendment is proposed as a branch and a merge request") is
+  therefore not enforced against the owner there. There are two fixes, both deployed on mainnet:
+  - (a) Let a realm with no write entry point own the repo. `CreateRepo` called from a realm makes that realm the
+    owner ([redline.gno:82-88](r/redline/v0/redline.gno#L82-L88)). If the realm has no function that calls `Commit`,
+    `Patch` or `SetPolicy`, nobody can use the owner rights, and `main` changes only through merge requests under
+    the policy. A DAO realm built this way, [`r/charterdao/v1`](docs/charterdao-v1.md), needs no new redline
+    version, so it also runs on the onyx-1 v0. It was deployed on onyx-1 on 2026-12-12 and ran one amendment cycle
+    there: bob proposed, the three members voted yes, dave (not a member) executed it after the 40-block window, and
+    `main` moved from v1 to v2; a `Patch` of `main` by the deployer was refused ([log](docs/onyx-charterdao-v1-log.md)).
+    On mainnet, proposal #1 was executed the same way, and a deployer `Patch` of `main` was refused (simulated,
+    logged in [docs/mainnet-log.md](docs/mainnet-log.md)). This covers only repos owned by such a realm.
+    [`r/signgate`](https://gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/signgate) shows another realm gating
+    on that charter.
+  - (b) Protected `main` (mainnet build; not in the onyx-1 v0). `ProtectMain(repo)` is a one-way owner call: there
+    is no function that turns it off. Afterwards `Commit` and `Patch` to `main` fail for everyone, owner included
+    (`main of <id> is protected: it changes only by Merge`), except the first commit on an empty `main`; `main`
+    moves only by `Merge` of a merge request; and `SetPolicy` fails (`the merge policy is frozen`), so the review
+    rule cannot be weakened afterwards: set the final policy first, then protect. Other branches are unaffected.
+    The repo page shows "🔒 main protected" and `MainProtected(repo)` reads the flag. With the option off nothing
+    changes. Tests: `r/redline/v0/protect_test.gno`. The mainnet `handbook` repo is protected; an owner `Patch` of
+    its `main` was refused (simulated, logged in [docs/mainnet-log.md](docs/mainnet-log.md)). Protection is opt-in:
+    a person-owned repo whose owner never calls `ProtectMain` keeps the bypass.
+- **gnokey hints on gnoweb pages name gnodev and onyx-1, not mainnet.** The gnokey commands that the realm prints
+  on its home, repo, file and merge-request pages use `-chainid $CHAINID -remote $REMOTE`, and the line saying what
+  to set them to offers only gnodev and onyx-1 values; the home page's help text likewise names
+  `-chainid dev` and `-chainid onyx-1` ([render.gno](r/redline/v0/render.gno), `gnokeyEnv` and `renderHome`). On
+  mainnet use `-chainid gnoland-1 -remote https://rpc.gno.land:443`. Deployed packages are immutable, so fixing the
+  text needs a new realm version.
+- **A branch named like a short commit id shadows that commit.** Wherever a ref is accepted, `resolve`
+  ([redline.gno:497-517](r/redline/v0/redline.gno#L497-L517)) looks up a branch of that name first and only then
+  treats the ref as a commit id or a unique id prefix of 7 or more hex characters. Branch names may be any
+  `[a-z0-9][a-z0-9/-]{0,39}`, so a branch named, say, `982aa03b` takes precedence over the commit with that prefix:
+  in `Read`, `Files`, `Log`, `Diff`, `Blame`, `CommitInfo`, `Version`, `MergeBase`, `Sign`, `Branch` (its `from`)
+  and in gnoweb pages such as `/-/commit/…`, `/-/blob/…` and `/-/diff/<a>..<b>/…`, whose links use 8-character
+  short ids. A full 64-character commit id can never
+  be a branch name (40 characters at most), so check and sign full commit ids; `Sign` returns the full id it
+  recorded. A fix is planned for a later version.
+- **onyx-1's first charterdao panics without a charter.** The `r/charterdao` deployed on onyx-1 (not on mainnet)
+  starts out pointing at `<deployer>/charter`; until the admin calls `SetCharter` with an existing repo, its Render
+  page panics with `redline: unknown repo`, because `redline.Head` panics for an unknown repo id. On onyx-1 the
+  charter was set at height 1665681, so the live page works. Fixed in this repo's source: Render now shows "No
+  charter set yet - the admin must call SetCharter …" and `Propose`/`Vote` fail with the same message (test
+  `TestNoCharterYet`). The check asks `redline.Render`, which never panics, so it works against the deployed
+  `redline/v0` unchanged. Deployed packages are immutable, so the fix takes effect on the next deploy.
+- **Signature history is partial.** Each address keeps one current signature per repo; signing again replaces
+  it. Earlier signatures survive only as `Signed` events in the tx results, not in queryable state.
+- **onyx-1 is a testnet** and may be reset; the onyx-1 links and tx hashes would then disappear. The logs in
+  `docs/` keep the record, and `scripts/onyx/` can redeploy and rerun the demo.
+- **File limits**: 64 KiB, 1,000 lines and 2,000 bytes per line per file, 96-byte paths, 200-byte messages.
+  Text only; there is no binary content and no rename tracking.
+- **Storage deposit dominates cost**: creating a repo locks 0.57–0.75 GNOT (measured) and a 123-line first commit
+  1.16 GNOT; amendments that touch few chunks are cheap (0.2 GNOT for a 1-line change).
+- **charterdao Render is the heaviest page** (95.5M gas, 3.2% of the query cap): each `version` lookup walks
+  main's first-parent history. Fine at demo scale; a long history would need a cache.
+- **`redline push -broadcast`** only works for keys with an empty password, and its default gas flags are sized
+  for gnodev; on onyx use the dry run and send with simulated gas (see [CLI](#cli)).
+- **gno v1.8.1 on Windows** needs the patched `gno` for tests (upstream fixes pending, see above).
+
+## Appendix: onyx-1 testnet
+
+The first deployment, on the onyx-1 testnet. It stays up unchanged and runs the older v0 build (no `ProtectMain`).
+
+### Live on onyx-1
+
+Deployed 2026-12-06 11:58–12:04 UTC: 7 packages. The full demo ran 12:07–12:16 UTC: 48 steps,
+39 OK, 9 expected rejections, 0 surprises. Every tx is logged in [docs/onyx-deploy-log.md](docs/onyx-deploy-log.md)
+and [docs/onyx-demo-log.md](docs/onyx-demo-log.md). Times in this README are UTC; the raw logs in `docs/` record
+UTC+8.
+
+Base URL `https://onyx.testnets.gno.land`, realm `gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0`,
+demo repo `g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter`. A Render path follows `:`, and `/-/` separates the
+repo id from the page.
+
+| Page | URL |
+|---|---|
+| Redline home (all repos, create form) | [redline/v0](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0) |
+| Demo repo: branches, files, signatures, forms | [:…/charter](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter) |
+| Commit graph (SVG) | [/-/graph](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/graph) |
+| History of main | [/-/log](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/log) |
+| File at main | [/-/blob/main/CHARTER.md](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/blob/main/CHARTER.md) |
+| Blame | [/-/blame/main/CHARTER.md](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/blame/main/CHARTER.md) |
+| Redline v1 → main (word-level diff) | [/-/diff/0c6066b1..main/CHARTER.md](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/diff/0c6066b1..main/CHARTER.md) |
+| Merge commit of !1 | [/-/commit/3d8a23b3…](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/commit/3d8a23b365a501c3e70a5ff77656a346bff11f076dd6bd1baa721e98abf56a07) |
+| Merge requests | [/-/mrs](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/mrs) |
+| !1 clean MR, merged after the timelock | [/-/mr/1](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/mr/1) |
+| !2 conflicting MR, refreshed, region resolved, merged | [/-/mr/2](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/mr/2) |
+| !3 open MR (merge checks, review forms) | [/-/mr/3](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/mr/3) |
+| charterdao: who signed which version, votes | [charterdao](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao) |
+| charterdao/v1: DAO-owned charter, members, signatures, proposals | [charterdao/v1](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1) |
+| charterdao/v1 proposal #1 (amendment, executed by a non-member after the vote) | [charterdao/v1:p/1](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1:p/1) |
+| The DAO-owned charter repo (owner = the charterdao/v1 realm) | [:…/charterdao/v1/charter](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1/charter) |
+| Web page: charterdao/v1 charter, members, proposals; Adena actions (static, no backend) | [yfdcbigb.github.io/redline/app/?chain=onyx-1](https://yfdcbigb.github.io/redline/app/?chain=onyx-1) |
+| signgate: posts only from addresses that signed the current charter | [signgate](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/signgate) |
+| Realm source, function forms | [v0$source](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0$source), [v0$help](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0$help) |
+| p/ packages | [pack](https://onyx.testnets.gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/pack), [diff](https://onyx.testnets.gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/diff), [merge3](https://onyx.testnets.gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/merge3), [chunk](https://onyx.testnets.gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/chunk), [policy](https://onyx.testnets.gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/policy) |
+
+All of these URLs returned HTTP 200 with rendered content on 2026-12-06; the four charterdao/v1 and signgate rows
+were added and checked (HTTP 200) on 2026-12-12, as was the web page row. Their deploy and amendment cycle (15 txs,
+UTC times) is logged in [docs/onyx-charterdao-v1-log.md](docs/onyx-charterdao-v1-log.md).
+
+**onyx-1 demo video (3:28):** https://youtu.be/xQELrWjdFbU
+
+[![Redline onyx-1 demo video](https://img.youtube.com/vi/xQELrWjdFbU/maxresdefault.jpg)](https://youtu.be/xQELrWjdFbU)
+
+**Two things in the demo data that look inconsistent.** (a) Article 8.4 of the live charter says an amendment waits
+"a timelock of 100 blocks". That is prose from the sample charter ([examples/charter.md](examples/charter.md)); the
+contract never reads it. What it enforces is the repo policy, `allof:timelock:40:nofm:2:<alice>,<bob>,<carol>`, so
+40 blocks. (b) MR !2 is titled "Quorum of one quarter" because that was bob's proposal (Art. 6.4, "one third" →
+"one quarter"). Meanwhile the owner changed `main` to "two fifths" (v3, demo-log step 26), so !2 conflicted. Bob
+resolved the region as "three tenths", the reviewers approved that ("three tenths is the compromise"), and it was
+merged. Redline has no call to rename a merge request, so the title and the merge commit message keep the original
+proposal; the merged text says three tenths.
+
+### onyx-1 v0 vs mainnet build
+
+Deployed packages are immutable. On onyx-1 the redline packages run the code deployed on 2026-12-06;
+`charterdao/v1` and `signgate` were added there on 2026-12-12 on top of that same `redline/v0`. The mainnet
+packages were built later from source HEAD, so the two differ:
+
+| Item | onyx-1 | gnoland-1 (mainnet) |
+|---|---|---|
+| Protected `main` (`ProtectMain`, `MainProtected`): `main` moves only by `Merge`, owner included | not in the 2026-12-06 v0 | deployed; the `handbook` demo repo uses it |
+| `charterdao/v1`: a DAO realm owns the charter repo, no admin, amendments merged only by vote ([design](docs/charterdao-v1.md)) | deployed 2026-12-12, block 1797402 ([live](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1), [log](docs/onyx-charterdao-v1-log.md)); the 4th member joined by proposal #2 | deployed; the 4th member is a founding member; proposal #1 executed |
+| `signgate`: ~40-line example realm, `Post` only after signing the current charter head | deployed 2026-12-12, block 1797432 ([live](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/signgate)) | deployed |
+| `r/charterdao` (first consumer, admin-set charter) | deployed 2026-12-06; the no-charter fix (Render explains a missing charter instead of panicking) is in source only | not deployed |
+| Web page: read-only view of `charterdao/v1`, plus sign / propose / vote / execute through Adena ([page](https://yfdcbigb.github.io/redline/app/)) | `?chain=onyx-1`; tested with the real Adena extension on 2026-12-12 | the default network |
+
+### 60-second tour on onyx-1
+
+1. **[charterdao](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao)**: the
+   charter's current version, who signed which version (and so who may vote), the proposals and votes, and the
+   latest amendment as a redline rendered by the Redline realm (a cross-realm `Render` call).
+2. **[Demo repo](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter)**:
+   branches, files, signatures, and a ready gnokey command plus a gnoweb form link for every action.
+3. **[Commit graph](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/graph)**:
+   an SVG drawn by the contract, with the two merges.
+4. **[Redline v1 → main](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/diff/0c6066b1..main/CHARTER.md)**
+   (word-level ~~old~~ **new**) and **[blame](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/blame/main/CHARTER.md)**
+   (which commit and author wrote each line).
+5. **[Merge requests](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/mrs)**:
+   open [!2](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/mr/2)
+   (a conflict with main, resolved region by region, merged after a 40-block timelock) and
+   [!3](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/charter/-/mr/3)
+   (still open: the policy checks and the review forms).
+6. **[docs/onyx-demo-log.md](docs/onyx-demo-log.md)**: the same story as transactions, including the merges the
+   timelock refused (`timelock: 33 more blocks`) and the votes charterdao rejected for stale signatures.
+
+### Try it on onyx-1
 
 **Verified on onyx-1 on 2026-12-06 between 13:43:39 and 13:44:37 UTC**: the block below ran in order, with
 two existing demo keys standing in for `me` and `friend`. All 9 txs and the 3 queries succeeded (repo
@@ -379,37 +530,7 @@ gnoweb forms. For a long file, `redline push` (above) computes the Patch or Comm
 `""` (owner only), `unanimous:g1a,g1b`, `timelock:40:nofm:2:g1a,g1b,g1c` (merge allowed 40 blocks, about 2.5
 minutes on onyx-1, after the MR's last change), `allof:<spec>|<spec>`. See [the policy table](#how-the-timelock-and-signatures-work).
 
-## Tests
-
-**96 Gno tests and 23 Go tests, all passing** (re-run one package at a time on 2026-12-12 with gno v1.8.1;
-`gno lint`, `go vet` clean). Packages marked "source only" are not deployed:
-
-| Package | Tests |
-|---|---:|
-| `p/redline/pack` | 3 |
-| `p/redline/diff` (including a golden test shared with the Go port) | 9 |
-| `p/redline/merge3` (15 table cases + 75 property checks) | 4 |
-| `p/redline/chunk` | 8 |
-| `p/redline/policy` | 7 |
-| `r/redline/v0` (including 4 protected-`main` tests, source only) | 38 |
-| `r/charterdao` | 4 |
-| `r/charterdao/v1` | 20 |
-| `r/signgate` | 3 |
-| `cmd/redline` (Go) | 23 |
-
-```sh
-for p in p/redline/pack p/redline/diff p/redline/merge3 p/redline/chunk p/redline/policy r/redline/v0 r/charterdao \
-         r/charterdao/v1 r/signgate; do
-  gno test ./$p
-done
-(cd cmd/redline && go test ./...)
-```
-
-On Windows use the patched `gno` from `scripts/build-gno-windows.sh` (see [docs/development.md](docs/development.md)).
-The local chain, the full local demo and the onyx deploy scripts are described there too. The code is 9,125 lines
-of Gno in `p/` and `r/` and 2,216 lines of Go in `cmd/redline`.
-
-## Gas and cost on onyx-1
+### Gas and cost on onyx-1
 
 Gas price 1 ugnot per 1000 gas, storage 100 ugnot per byte (deposit, locked while the data exists). From
 [docs/onyx-deploy-log.md](docs/onyx-deploy-log.md) and [docs/onyx-demo-log.md](docs/onyx-demo-log.md):
@@ -452,70 +573,9 @@ txs: realm deploy `KDuCaOgU4PYS/7FS8/v/rBR6lJg6INKrpZhg7LluhWM=`, 1-line Patch
 `/2b4KtQBXaDRcGB9ShG1A0QgAbCh8GdLkFBoMQArlBs=`. How the costs came down during development (a 1-line amendment
 went from 355.9M gas and 12,951 B to 18.1M gas and 2,220 B): [docs/development.md](docs/development.md#how-the-gas-came-down).
 
-## Upstream contributions
-
-Found while building Redline on Windows and filed against gnolang/gno (state checked 2026-12-06):
-
-- [gnolang/gno#6581](https://github.com/gnolang/gno/pull/6581) "fix(gnovm): use slash-separated import path for
-  modcache packages": **open**. Fixes `gno test` on Windows for packages with external imports.
-- [gnolang/gno#6582](https://github.com/gnolang/gno/pull/6582) "fix(gnovm): avoid nil FileInfo deref in
-  fileExists/dirExists": **open**. Fixes a nil-pointer crash that hid type-check errors.
-- [gnolang/gno#6455](https://github.com/gnolang/gno/issues/6455) "gnoweb: show source diffs between package
-  versions" (open issue, not ours): `redline pkgdiff` addresses it from the command line today.
-
-## Known limitations
-
-- **The repo owner can bypass the merge policy (deployed v0).** `checkWrite`
-  ([r/redline/v0/redline.gno:247-252](r/redline/v0/redline.gno#L247-L252)) lets the repo owner, like a branch's
-  creator, `Commit` or `Patch` any branch directly, `main` included. `SetPolicy`
-  ([redline.gno:113-116](r/redline/v0/redline.gno#L113-L116)) lets the owner replace the policy at any time. So the
-  timelock and the N-of-M review bind only non-owners. The demo shows this: v2 ("add the repair café", demo-log
-  step 15) and v3 ("quorum two fifths", step 26) are direct owner Patches to `main` with no merge request, and v3 is
-  the change that made !2 conflict. Article 8.2 of the sample charter ("an amendment is proposed as a branch and a
-  merge request") is therefore not enforced against the owner. There are two fixes. (a) is deployed for the
-  `charterdao/v1` charter; (b) is in source only (see [Deployed v0 vs source HEAD](#deployed-v0-vs-source-head)):
-  - (a) Let a realm with no write entry point own the repo. `CreateRepo` called from a realm makes that realm the
-    owner ([redline.gno:82-88](r/redline/v0/redline.gno#L82-L88)). If the realm has no function that calls `Commit`,
-    `Patch` or `SetPolicy`, nobody can use the owner rights, and `main` changes only through merge requests under
-    the policy. A DAO realm built this way, [`r/charterdao/v1`](docs/charterdao-v1.md), runs on the deployed
-    `redline/v0` as is, so this fix needs no new redline version. It was deployed on onyx-1 on 2026-12-12 and ran one
-    amendment cycle there. bob proposed, the three members voted yes, dave (not a member) executed it after the
-    40-block window, and `main` moved from v1 to v2. A `Patch` of `main` by the deployer was refused
-    ([log](docs/onyx-charterdao-v1-log.md)). This covers only repos owned by such a realm: a repo owned by a person,
-    like the demo repo, keeps the owner bypass. [`r/signgate`](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/signgate) shows another realm gating on that
-    charter.
-  - (b) Protected `main` (source HEAD, not deployed). `ProtectMain(repo)` is a one-way owner call: there is no
-    function that turns it off. Afterwards `Commit` and `Patch` to `main` fail for everyone, owner included
-    (`main of <id> is protected: it changes only by Merge`), except the first commit on an empty `main`; `main`
-    moves only by `Merge` of a merge request; and `SetPolicy` fails (`the merge policy is frozen`), so the review
-    rule cannot be weakened afterwards: set the final policy first, then protect. Other branches are unaffected.
-    The repo page shows "🔒 main protected" and `MainProtected(repo)` reads the flag. With the option off nothing
-    changes. Tests: `r/redline/v0/protect_test.gno`. Deployed packages are immutable, so this ships only with a new
-    realm version.
-- **Deployed charterdao panics without a charter.** The `r/charterdao` deployed on onyx-1 starts out pointing at
-  `<deployer>/charter`; until the admin calls `SetCharter` with an existing repo, its Render page panics with
-  `redline: unknown repo`, because `redline.Head` panics for an unknown repo id. On onyx-1 the charter was set at
-  height 1665681, so the live page works. Fixed in this repo's source: Render now shows "No charter set yet - the
-  admin must call SetCharter …" and `Propose`/`Vote` fail with the same message (test `TestNoCharterYet`). The
-  check asks `redline.Render`, which never panics, so it works against the deployed `redline/v0` unchanged.
-  Deployed packages are immutable, so the fix takes effect on the next deploy.
-- **Signature history is partial.** Each address keeps one current signature per repo; signing again replaces
-  it. Earlier signatures survive only as `Signed` events in the tx results, not in queryable state.
-- **onyx-1 is a testnet** and may be reset; the links and tx hashes above would then disappear. The logs in
-  `docs/` keep the record, and `scripts/onyx/` can redeploy and rerun the demo.
-- **File limits**: 64 KiB, 1,000 lines and 2,000 bytes per line per file, 96-byte paths, 200-byte messages.
-  Text only; there is no binary content and no rename tracking.
-- **Storage deposit dominates cost**: creating a repo locks 0.57–0.75 GNOT (measured) and a 123-line first commit
-  1.16 GNOT; amendments that touch few chunks are cheap (0.2 GNOT for a 1-line change).
-- **charterdao Render is the heaviest page** (95.5M gas, 3.2% of the query cap): each `version` lookup walks
-  main's first-parent history. Fine at demo scale; a long history would need a cache.
-- **`redline push -broadcast`** only works for keys with an empty password, and its default gas flags are sized
-  for gnodev; on onyx use the dry run and send with simulated gas (see [CLI](#cli)).
-- **gno v1.8.1 on Windows** needs the patched `gno` for tests (upstream fixes pending, see above).
-
 ## Credits
 
-The demo video's narration was generated offline with [Piper TTS](https://github.com/rhasspy/piper) (MIT; the
+The onyx-1 demo video's narration was generated offline with [Piper TTS](https://github.com/rhasspy/piper) (MIT; the
 `piper-tts` 1.9.0 package used comes from its successor [OHF-Voice/piper1-gpl](https://github.com/OHF-Voice/piper1-gpl),
 GPL-3.0-or-later), voice `en_US-ljspeech-high` from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/ljspeech/high).
 That voice's [model card](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/high/MODEL_CARD) names
