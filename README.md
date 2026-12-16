@@ -3,10 +3,10 @@
 **Version control, review and signatures for DAO charters, inside a gno.land contract.**
 
 - **What:** a DAO charter kept as a repository in a realm: commits, branches, merge requests under a review policy with a timelock, and signatures on an exact commit.
-- **Live on onyx-1:** the [redline/v0 realm](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0) with a demo charter repo, and [charterdao](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao), where only members who signed the current charter may vote. Since 2026-12-12 also [charterdao/v1](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1), a DAO realm that owns its charter repo (one amendment proposed, voted and executed live), and [signgate](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/signgate).
+- **Live on mainnet (gnoland-1):** see the [table below](#on-gnoland-mainnet-gnoland-1). **Also live on onyx-1 (testnet):** the [redline/v0 realm](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0) with a demo charter repo, and [charterdao](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao), where only members who signed the current charter may vote. Since 2026-12-12 also [charterdao/v1](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1), a DAO realm that owns its charter repo (one amendment proposed, voted and executed live), and [signgate](https://onyx.testnets.gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/signgate).
 - **Gno-native:** diff, three-way merge and blame run inside the contract, and `HasSignedHead(repo, branch, who)` is a plain read that any realm can import to gate an action on "signed the exact current text".
-- **Verify in 2 minutes:** open the [web page](https://yfdcbigb.github.io/redline/app/) (live charterdao/v1 state from onyx-1, read-only without a wallet; [details](#web-page-adena)), click through the [60-second tour](#60-second-tour-for-judges) (no wallet), or run [Try it](#try-it-on-onyx-1) (copy-paste gnokey block, 9 txs; it took about a minute on onyx-1).
-- **Caveat:** in the deployed v0 the owner of a repo can commit to `main` and change the policy directly, so for repos owned by a person (like the demo repo) the timelock and 2-of-3 bind only non-owners ([Known limitations](#known-limitations)). The DAO-owned charter of `charterdao/v1` on onyx-1 has no such backdoor: its owner is the realm, which has no function that writes `main` or the policy, and a direct `Patch` of `main` by the deployer is refused. The protected-`main` option for person-owned repos is still in source only ([deployed vs source](#deployed-v0-vs-source-head)).
+- **Verify in 2 minutes:** open the [web page](https://yfdcbigb.github.io/redline/app/) (live charterdao/v1 state from Gno.land mainnet by default, `?chain=onyx-1` for the testnet; read-only without a wallet; [details](#web-page-adena)), click through the [60-second tour](#60-second-tour-for-judges) (no wallet), or run [Try it](#try-it-on-onyx-1) (copy-paste gnokey block, 9 txs; it took about a minute on onyx-1).
+- **Caveat:** in the deployed v0 the owner of a repo can commit to `main` and change the policy directly, so for repos owned by a person (like the onyx-1 demo repo) the timelock and 2-of-3 bind only non-owners ([Known limitations](#known-limitations)). The DAO-owned charter of `charterdao/v1` on onyx-1 has no such backdoor: its owner is the realm, which has no function that writes `main` or the policy, and a direct `Patch` of `main` by the deployer is refused. The mainnet build is source HEAD and has `ProtectMain`: the mainnet demo repo `handbook` uses it, so even its owner can change `main` only by a merge request ([deployed vs source](#deployed-v0-vs-source-head)).
 
 A DAO's charter, bylaws or a contract between members is usually an opaque blob: a PDF on a website, or a hash
 of one stored on chain. Nobody can see on chain what changed between two versions, who wrote which clause, who
@@ -23,6 +23,35 @@ and gas is cheap enough to run Myers diff, three-way merge and blame on chain (a
 123-line charter costs about 0.02 GNOT in fees on onyx-1).
 
 > Redline is an independent hackathon project, not an official Gno.land / Gnolang product.
+
+> **TL;DR** Redline is git for a DAO's charter, inside a gno.land realm: commits, word-level diffs, blame,
+> merge requests with on-chain policies (timelock, n-of-m review, protected `main`), and signatures on an exact
+> version that other realms can check (`HasSignedHead`). It is deployed on **Gno.land mainnet (gnoland-1)**,
+> together with a DAO that owns its own charter and a board only signers of the current charter may post to.
+
+## On Gno.land mainnet (gnoland-1)
+
+Deployed 2026-12-12 (submitted; enabled by the package approvals oracle on 2026-12-14/15) from
+`g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt` (the same key as on onyx-1), source HEAD with `ProtectMain`. Demo data written 2026-12-16 13:35-13:49 (北京时间).
+
+| What | Link |
+|---|---|
+| Redline core realm | https://gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0 |
+| Charter DAO v1 (owns its charter repo, no admin) | https://gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1 |
+| Its charter repo (v2 after proposal #1) | https://gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1/charter |
+| Amendment proposal #1 (executed, 3 of 4 yes) | https://gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/charterdao/v1:p/1 |
+| signgate (sign-gated board) | https://gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/signgate |
+| Demo repo `handbook` (protected main, 20-block timelock + 2-of-3 review, MR !1 merged) | https://gno.land/r/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/v0:g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j/handbook |
+| Wallet page (Adena), defaults to mainnet | https://yfdcbigb.github.io/redline/app/ (`?chain=gnoland-1` to force) |
+| Library packages | `gno.land/p/g1a39g87mv43s5v8kwpmmpv844g2j3tn6uq3zcyt/redline/{pack,diff,policy,merge3,chunk}` |
+| Every mainnet tx (heights, gas, deposits) | [docs/mainnet-log.md](docs/mainnet-log.md) |
+
+charterdao/v1's founding members on mainnet are three demo accounts and the author's Adena account
+(`g1nv4pwas6xd76u9sdxvkrw2mlhjdce77zs6cpg7`). The onyx-1 testnet deployment below stays up unchanged.
+How it was deployed and rehearsed: [docs/mainnet-plan.md](docs/mainnet-plan.md), [docs/mainnet-rehearsal.md](docs/mainnet-rehearsal.md).
+
+Development note: the first-day commits (2026-12-06) are large because the first version was written and tested
+with AI assistance that same day and committed in a few big steps; later work is in smaller commits.
 
 ## Live on onyx-1
 
