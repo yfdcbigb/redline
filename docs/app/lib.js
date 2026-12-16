@@ -273,7 +273,7 @@ export function shortAddr(a) {
   return a.length < 12 ? a : a.slice(0, 6) + "…" + a.slice(-4);
 }
 
-// Labels for the project's demo accounts (the founding members). Display
+// Labels for the project's demo accounts (three of the founding members). Display
 // only: membership itself is always read from the chain.
 export const DEMO_LABELS = {
   g1u59fdzszzlkf5put245euvdnn4dml5v8ljs42j: "alice",
