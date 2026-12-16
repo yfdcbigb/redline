@@ -335,6 +335,23 @@ if has gate; then
   signed_head "$DREPO" "$DAVE" || refuse "d. gate" dave "has not signed the current head" "$GATE" Post "hello"
 fi
 
+# ---- e. video: the state for recording the mainnet video (demo accounts only, never the author) ----
+# bob and carol sign the current charter head (alice did in d), and bob prepares a branch the author
+# can propose live from the wallet page. Never signs or votes as the author.
+if has video; then
+  VB=bob/jun-live-proposal
+  VTITLE="State when voting ends"
+  VTEXT='2.2 Voting on a proposal lasts 40 blocks from the block it was made in; the proposal page shows the last block.'
+  for k in alice bob carol; do
+    if signed_head "$DREPO" "${A[$k]}"; then say "  $k already signed the current charter head, skipped"
+    else call "e. video" "$k" "$RL" Sign "$DREPO" main; fi
+  done
+  if [ -n "$(rhead "$DREPO" "$VB")" ]; then say "  branch $VB exists, skipped"
+  else call "e. video" bob "$RL" Branch "$DREPO" main "$VB"; fi
+  if [ "$(rhead "$DREPO" "$VB")" != "$(rhead "$DREPO" main)" ]; then say "  $VB already patched, skipped"
+  else call "e. video" bob "$RL" Patch "$DREPO" "$VB" CHARTER.md 18 18 "$VTEXT" "$(rhead "$DREPO" main)" "$VTITLE"; fi
+fi
+
 {
   printf '\nThis run: %s txs broadcast, %s gas, fees %s ugnot, deposits %s ugnot: **%s GNOT**; sent from %s: %s GNOT.\n' \
     "$N" "$TOT_GAS" "$TOT_FEE" "$TOT_DEP" "$(gnot $((TOT_FEE + TOT_DEP)))" "$KEY" "$(gnot "$TOT_SENT")"
