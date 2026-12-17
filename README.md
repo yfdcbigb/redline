@@ -56,7 +56,7 @@ own wallet (`g1nv4pwas6xd76u9sdxvkrw2mlhjdce77zs6cpg7`). The demo also checked t
 GNOT (fees, package deposits, and 5.6836 GNOT sent to the four demo accounts and the 4th member's wallet). How it was deployed and rehearsed:
 [docs/mainnet-plan.md](docs/mainnet-plan.md), [docs/mainnet-rehearsal.md](docs/mainnet-rehearsal.md).
 
-**Demo video (mainnet):** TODO: mainnet demo video v2 link (to be added by the author)
+**Demo video (mainnet):** https://youtu.be/nKY-eesbDck (read-only walkthrough of the live mainnet deployment; no wallet session)
 
 **onyx-1 demo video (3:28, recorded on the testnet):** https://youtu.be/xQELrWjdFbU
 
